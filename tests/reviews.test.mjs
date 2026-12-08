@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {validateGame} from '../src/validate.mjs';
+const game={title:'Game',status:'playing',rating:null,poster:'',developer:'',release:'',genre:'',synopsis:''};
+test('Reviews support old games, multiline text and backup round trips',()=>{assert.doesNotThrow(()=>validateGame(game));const review='Loved the ending.\nA beautiful world. 🎮';assert.equal(validateGame(JSON.parse(JSON.stringify({...game,review}))).review,review);assert.doesNotThrow(()=>validateGame({...game,review:''}));assert.throws(()=>validateGame({...game,review:42}));assert.throws(()=>validateGame({...game,review:'a'.repeat(10001)}));});

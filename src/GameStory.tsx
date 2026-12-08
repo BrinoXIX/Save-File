@@ -1,0 +1,4 @@
+import {ChevronDown,MessageSquare,Pencil} from 'lucide-react';
+export default function GameStory({synopsis,review,onEdit,shared=false}:{synopsis:string;review?:string;onEdit?:()=>void;shared?:boolean}){
+ return <div className="game-story"><details className="about-accordion"><summary><span>About the game<small>Story, world & gameplay</small></span><ChevronDown size={21}/></summary><div className="about-content"><p>{synopsis||'No synopsis added yet.'}</p></div></details><section className="personal-review"><div className="review-heading"><h3><MessageSquare size={19}/>{shared?'Player review':'My review'}</h3>{onEdit&&<button className="review-edit" onClick={onEdit}><Pencil size={15}/>{review?'Edit review':'Write a review'}</button>}</div>{review?.trim()?<p className="review-copy">{review}</p>:<p className="review-empty">{shared?'No review written yet.':'What stayed with you? Your thoughts, favorite moments, and final verdict belong here.'}</p>}</section></div>
+}

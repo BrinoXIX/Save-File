@@ -7,5 +7,6 @@ export function validateGame(game){
  if(game.poster&&!/^https?:\/\//i.test(game.poster))throw Error('Poster links must start with http:// or https://.');
  if(game.release&&!/^\d{4}-\d{2}-\d{2}$/.test(game.release))throw Error('Release date must be YYYY-MM-DD.');
  if(game.rawgId!==undefined&&(!Number.isSafeInteger(game.rawgId)||game.rawgId<=0))throw Error('Invalid RAWG game ID.');
+ if(game.review!==undefined&&(typeof game.review!=='string'||game.review.length>10000))throw Error('Review must be text with at most 10,000 characters.');
  return game;
 }

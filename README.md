@@ -1,6 +1,6 @@
 # SaveFile
 
-Your personal gaming library for iPhone and desktop. Steam-inspired design, light/dark themes, editable covers and ratings, RAWG discovery, and a private online collection.
+Your personal gaming library for iPhone and desktop. Netflix-inspired cinematic banners and Steam-inspired library navigation, light/dark themes, editable covers and ratings, personal reviews, RAWG discovery, and an online collection with optional read-only sharing.
 
 **This is a standalone GitHub-ready edition.** It does not depend on ChatGPT Sites, its sign-in system, or its database. Your existing hosted SaveFile remains separate; migrate games with Export/Import below.
 
@@ -167,3 +167,13 @@ Apply `supabase/sharing.sql` once to an existing database (already applied to th
 The capability RPC intentionally uses SECURITY DEFINER with an empty search path to return only allowlisted game fields and the featured logo for one enabled random token. Both source tables remain inaccessible to anonymous users. Supabase's anonymous/authenticated security-definer advisories are expected for this deliberate public read endpoint; tests cover missing/wrong tokens, owner isolation, write denial and revocation. No email, other auth metadata or previous video URLs are returned.
 
 Banner settings now accept a featured game and logo only. Existing logos are preserved; video/GIF URLs are ignored and no video requests are made.
+
+## Library design and personal reviews
+
+The library uses cinematic game banners, a desktop collection sidebar, responsive shelves, and red/blue accents in both themes. Featured game logos remain customizable; video backgrounds are not supported.
+
+Saved game details stay read-only. Expand **About the game** with its arrow to read the synopsis. **My review** appears below it; choose **Write a review** or **Edit review** to open the editor, then save. Reviews support plain text and line breaks up to 10,000 characters, sync with the game, and are included in backups and enabled shared collections.
+
+For a new database, apply `supabase/schema.sql`, then `supabase/sharing.sql`, then `supabase/reviews.sql`. For an existing installation with sharing, apply only `supabase/reviews.sql` once. The review migration is already applied to the hosted Save-File project. Existing games without reviews remain valid.
+
+Tests cover review validation, backup roundtrips, database constraints, and public review reads without permitting anonymous writes.
