@@ -159,3 +159,11 @@ This bundle is built and locally checked, but live Supabase login, live cross-de
 - RAWG: https://rawg.io/apidocs
 
 The UI credits and links to RAWG wherever game discovery data is shown. Sample cover images are externally hosted Steam artwork. Game titles and artwork belong to their respective rights holders. Sample entries are clearly marked Preview and are not automatically saved to your account.
+
+## Read-only collection sharing
+
+Apply `supabase/sharing.sql` once to an existing database (already applied to the hosted Save-File project). Use the header Share icon to create and copy an unlisted collection link. Visitors need no account or keys. They can filter, search and read game details; updates are fetched every 30 seconds. Turning sharing off invalidates the link; enabling it again creates a new token. Anyone receiving or forwarding a valid link can view the shared collection.
+
+The capability RPC intentionally uses SECURITY DEFINER with an empty search path to return only allowlisted game fields and the featured logo for one enabled random token. Both source tables remain inaccessible to anonymous users. Supabase's anonymous/authenticated security-definer advisories are expected for this deliberate public read endpoint; tests cover missing/wrong tokens, owner isolation, write denial and revocation. No email, other auth metadata or previous video URLs are returned.
+
+Banner settings now accept a featured game and logo only. Existing logos are preserved; video/GIF URLs are ignored and no video requests are made.
