@@ -1,10 +1,13 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {PGlite} from '@electric-sql/pglite';import {readFile} from 'node:fs/promises';
 test('Blogs: owner CRUD, validation, private drafts, published token reads and revocation',async()=>{const db=new PGlite();try{
 await db.exec(`create schema auth;create role anon;create role authenticated;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated;create publication supabase_realtime;`);
-for(const f of ['schema','sharing','blogs'])await db.exec(await readFile(new URL(`../supabase/${f}.sql`,import.meta.url),'utf8'));
+for(const f of ['schema','sharing','blogs','blog_images'])await db.exec(await readFile(new URL(`../supabase/${f}.sql`,import.meta.url),'utf8'));
 const owner='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002';await db.query('insert into auth.users(id) values($1),($2)',[owner,other]);await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[owner]);
 const token=(await db.query('insert into savefile_shares(user_id) values($1) returning token',[owner])).rows[0].token;
 const post=(await db.query("insert into savefile_posts(user_id,title,content,image) values($1,'My story','First paragraph.\nSecond paragraph.','https://example.com/cover.jpg') returning *",[owner])).rows[0];assert.equal(post.published,false);
+await db.query("update savefile_posts set image=$1 where id=$2",['data:image/jpeg;base64,/9j/AA==',post.id]);
+await assert.rejects(db.query("update savefile_posts set image=$1 where id=$2",['data:image/svg+xml;base64,AAAA',post.id]));
+await assert.rejects(db.query("update savefile_posts set image=$1 where id=$2",['data:image/jpeg;base64,'+'A'.repeat(700001),post.id]));
 await assert.rejects(db.query("insert into savefile_posts(user_id,title,content) values($1,' ','Body')",[owner]));await assert.rejects(db.query("update savefile_posts set image='javascript:alert(1)' where id=$1",[post.id]));await assert.rejects(db.query('update savefile_posts set user_id=$1 where id=$2',[other,post.id]));
 await db.query("select set_config('request.jwt.claim.sub',$1,false)",[other]);assert.equal((await db.query('select * from savefile_posts')).rows.length,0);assert.equal((await db.query('delete from savefile_posts where id=$1 returning id',[post.id])).rows.length,0);
 await db.exec('reset role;set role anon');await assert.rejects(db.query('select * from savefile_posts'));await assert.rejects(db.query('delete from savefile_posts'));const shared=async t=>(await db.query('select savefile_shared_posts($1) as posts',[t])).rows[0].posts;assert.deepEqual(await shared(token),[]);

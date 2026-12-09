@@ -185,3 +185,9 @@ Apply `supabase/blogs.sql` after `sharing.sql` (already applied on the hosted pr
 Posts start as private drafts. Tick **Publish to my shared collection** to include a post in your existing enabled share link. Visitors need no login or RAWG key and cannot edit. Unpublish a post or disable collection sharing to remove public access on the next refresh. The public RPC returns only published content for a valid token; table access remains owner-only under RLS. The security-definer advisory is intentional for this capability endpoint, with grants restricted and an empty search path. Tests cover isolation, private drafts, validation, published reads and token revocation.
 
 Posts sync on tab focus, reconnect, visibility changes, and every 30 seconds while visible. They are stored separately from games; the current game Export/Import does not include blog posts. Unsaved writing is not an offline draft; save before refreshing or leaving.
+
+### Journal photo imports
+
+Journal replaces the Blogs & stories label and adds story search, private/published filters, and a featured story layout. Choose **Import a photo** in the post editor, pick JPG/PNG/WebP (up to 20 MB / 50 MP), choose landscape, square, portrait or original proportions, adjust zoom and horizontal/vertical position, then choose an output width and **Use photo**. Save the post to sync it. Original photos are unchanged; HEIC must be exported as JPG first. Cropping currently applies to imported journal covers, not external image links or game posters.
+
+Apply `supabase/blog_images.sql` after `blogs.sql`. Imported covers are optimized JPEGs capped at 700,000 encoded characters and stored with the post, inheriting its draft privacy and published sharing. Smaller sources are not upscaled. This avoids public upload URLs for private drafts; it is intended for a personal journal, not a large photo archive. HTTPS image links remain supported. Game backup exports still exclude journal posts.
