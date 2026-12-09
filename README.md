@@ -177,3 +177,11 @@ Saved game details stay read-only. Expand **About the game** with its arrow to r
 For a new database, apply `supabase/schema.sql`, then `supabase/sharing.sql`, then `supabase/reviews.sql`. For an existing installation with sharing, apply only `supabase/reviews.sql` once. The review migration is already applied to the hosted Save-File project. Existing games without reviews remain valid.
 
 Tests cover review validation, backup roundtrips, database constraints, and public review reads without permitting anonymous writes.
+
+## Blogs & stories
+
+Apply `supabase/blogs.sql` after `sharing.sql` (already applied on the hosted project). Open **Blogs & stories** in the sidebar, or **My blogs** on mobile. **Write a post** accepts a title, an optional direct HTTPS cover image URL, and plain-text content with preserved line breaks. Images are linked, not uploaded. Saved posts open read-only with Edit and Delete controls for the owner. Delete asks for confirmation.
+
+Posts start as private drafts. Tick **Publish to my shared collection** to include a post in your existing enabled share link. Visitors need no login or RAWG key and cannot edit. Unpublish a post or disable collection sharing to remove public access on the next refresh. The public RPC returns only published content for a valid token; table access remains owner-only under RLS. The security-definer advisory is intentional for this capability endpoint, with grants restricted and an empty search path. Tests cover isolation, private drafts, validation, published reads and token revocation.
+
+Posts sync on tab focus, reconnect, visibility changes, and every 30 seconds while visible. They are stored separately from games; the current game Export/Import does not include blog posts. Unsaved writing is not an offline draft; save before refreshing or leaving.
