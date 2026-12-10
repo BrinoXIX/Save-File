@@ -201,3 +201,9 @@ Set **TMDB_API_KEY** in the SaveFile Vercel project's server environment and red
 Features: movie/series search and metadata import; separate watchlist, watching, completed and on-hold filters; personal ratings/reviews; season/episode progress; editable poster, backdrop and logo links; read-only saved details with explicit editing; Christmas decorations and optional animations; light/dark modes. The featured title is the most recently updated currently-watching title, otherwise the most recently updated title. Collections refresh every 15 seconds and on focus/online/visibility return. ScreenFile is currently private and is not included in the SaveFile public share link or game backup export.
 
 Validation: `npm test` covers owner isolation, duplicate TMDB IDs scoped by movie/TV, constraints, API authentication, TMDB filtering and server-only credentials. `npm run build` checks TypeScript and the production bundle.
+
+## Owner-authored Updates feed
+
+At the bottom of SaveFile, below the Journal, use **Write an update** to create a feature announcement, improvement, bug fix, or general announcement. Add an app label, optional version, and optional ScreenFile/SaveFile button. Saved drafts remain private; checking **Publish this update** includes it in the existing enabled collection share link. The owner can edit, unpublish, and delete entries. Updates refresh every 15 seconds and on return to the page; the animated connection indicator reflects successful refreshes, not server health monitoring.
+
+For new installations run `supabase/updates.sql` after `supabase/sharing.sql`. Ownership RLS protects the table. The intentionally public `savefile_shared_updates` RPC accepts only an enabled share token and returns published entries without owner IDs. Disabling the share link revokes reads. Tests cover owner isolation, validation, draft privacy, publication and revocation. Updates are separate from game backup exports.
