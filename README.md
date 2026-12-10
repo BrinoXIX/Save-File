@@ -191,3 +191,13 @@ Posts sync on tab focus, reconnect, visibility changes, and every 30 seconds whi
 Journal replaces the Blogs & stories label and adds story search, private/published filters, and a featured story layout. Choose **Import a photo** in the post editor, pick JPG/PNG/WebP (up to 20 MB / 50 MP), choose landscape, square, portrait or original proportions, adjust zoom and horizontal/vertical position, then choose an output width and **Use photo**. Save the post to sync it. Original photos are unchanged; HEIC must be exported as JPG first. Cropping currently applies to imported journal covers, not external image links or game posters.
 
 Apply `supabase/blog_images.sql` after `blogs.sql`. Imported covers are optimized JPEGs capped at 700,000 encoded characters and stored with the post, inheriting its draft privacy and published sharing. Smaller sources are not upscaled. This avoids public upload URLs for private drafts; it is intended for a personal journal, not a large photo archive. HTTPS image links remain supported. Game backup exports still exclude journal posts.
+
+## ScreenFile — movies and series inside SaveFile
+
+Choose **ScreenFile** in the SaveFile header, or open `/#screenfile`. Return using **SaveFile**. It uses the same Supabase session, with its own `screenfile_titles` table and owner-only RLS. The production migration was applied separately; for a new installation, run `supabase/screenfile.sql` after the main schema.
+
+Set **TMDB_API_KEY** in the SaveFile Vercel project's server environment and redeploy. Alternatively set **TMDB_READ_ACCESS_TOKEN** (preferred if using a TMDB read token). Do not prefix either with `VITE_`, commit them, or put them in client code. `/api/tmdb` verifies the Supabase user before calling TMDB. Manual entry works without a TMDB key.
+
+Features: movie/series search and metadata import; separate watchlist, watching, completed and on-hold filters; personal ratings/reviews; season/episode progress; editable poster, backdrop and logo links; read-only saved details with explicit editing; Christmas decorations and optional animations; light/dark modes. The featured title is the most recently updated currently-watching title, otherwise the most recently updated title. Collections refresh every 15 seconds and on focus/online/visibility return. ScreenFile is currently private and is not included in the SaveFile public share link or game backup export.
+
+Validation: `npm test` covers owner isolation, duplicate TMDB IDs scoped by movie/TV, constraints, API authentication, TMDB filtering and server-only credentials. `npm run build` checks TypeScript and the production bundle.

@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import handler from '../api/tmdb.mjs';
+test('TMDB auth, key isolation, movie/TV filtering, details and validation',async()=>{
+process.env.VITE_SUPABASE_URL='https://test.supabase.co';process.env.VITE_SUPABASE_PUBLISHABLE_KEY='publishable-test';process.env.TMDB_API_KEY='secret-test';const original=global.fetch;const calls=[];
+global.fetch=async(input,options)=>{const url=String(input);calls.push({url,options});if(url.includes('/auth/v1/user'))return Response.json({id:'test-user',app_metadata:{},user_metadata:{},aud:'authenticated',created_at:''});return Response.json({results:[{id:1,media_type:'person'},{id:2,media_type:'movie'},{id:3,media_type:'tv'}]});};
+const run=async(url,auth=true,method='GET')=>{let status,body;const res={setHeader(){},status(n){status=n;return this},json(d){body=d;return this}};await handler({url,method,headers:auth?{authorization:'Bearer test-token'}:{}},res);return {status,body}};
+try{assert.equal((await run('/api/tmdb?search=test',false)).status,401);assert.equal(calls.length,0);const r=await run('/api/tmdb?search=test');assert.equal(r.status,200);assert.deepEqual(r.body.results.map(x=>x.media_type),['movie','tv']);assert.ok(!JSON.stringify(r.body).includes('secret-test'));assert.ok(calls.some(c=>c.url.includes('api_key=secret-test')));
+assert.equal((await run('/api/tmdb?id=../secret&type=movie')).status,400);assert.equal((await run('/api/tmdb?id=1&type=person')).status,400);assert.equal((await run('/api/tmdb?search=')).status,400);assert.equal((await run('/api/tmdb',true,'POST')).status,405);
+process.env.TMDB_READ_ACCESS_TOKEN='read-test';await run('/api/tmdb?id=1&type=tv');const last=calls.at(-1);assert.equal(last.options.headers.Authorization,'Bearer read-test');assert.ok(last.url.includes('/tv/1'));assert.ok(!last.url.includes('api_key='));
+delete process.env.TMDB_API_KEY;delete process.env.TMDB_READ_ACCESS_TOKEN;assert.equal((await run('/api/tmdb?search=test')).status,503);
+global.fetch=async()=>Response.json({message:'invalid'},{status:401});assert.equal((await run('/api/tmdb?search=test')).status,401);
+}finally{global.fetch=original;delete process.env.TMDB_API_KEY;delete process.env.TMDB_READ_ACCESS_TOKEN;}});
