@@ -1,6 +1,6 @@
 # SaveFile
 
-Your personal gaming library for iPhone and desktop. Netflix-inspired cinematic banners and Steam-inspired library navigation, light/dark themes, editable covers and ratings, personal reviews, RAWG discovery, and an online collection with optional read-only sharing.
+A personal collection club for games, movies, series, and journals. Includes a member dashboard, email sign-up/sign-in, private account collections, light/dark themes, cinematic banners, and Christmas decorations.
 
 **This is a standalone GitHub-ready edition.** It does not depend on ChatGPT Sites, its sign-in system, or its database. Your existing hosted SaveFile remains separate; migrate games with Export/Import below.
 
@@ -18,8 +18,8 @@ Your personal gaming library for iPhone and desktop. Netflix-inspired cinematic 
 2. Open **SQL Editor → New query**. Paste the complete contents of `supabase/schema.sql` and run it **once**. This creates the table, validation rules, owner-only row-level security (RLS), and Realtime publication.
 3. Open the project's **Connect** dialog or **Settings → API Keys**. Copy the **Project URL** and **publishable key** (`sb_publishable_...`). A legacy `anon` key also works. These two values are designed for browser use with RLS. Do **not** use a secret or `service_role` key.
 4. In **Authentication → Users**, choose **Add user → Create new user**. Create your personal email/password account and enable auto-confirm if offered. Use a strong password.
-5. For a personal-only app, disable **Allow new users to sign up** in the authentication settings after creating your user. The app intentionally has no public signup screen.
-6. After deployment in step 3 below, set **Authentication → URL Configuration → Site URL** to your final `https://...vercel.app` URL. Add the exact same origin (with trailing `/`) to allowed Redirect URLs. Add `http://localhost:5173/` only if developing locally. These settings are needed for password-reset emails.
+5. Keep **Allow new users to sign up** and the **Email** provider enabled. The public **Create account** form collects a display name, email, and password. Keep email confirmation enabled and configure custom SMTP for confirmation and password-reset delivery to members outside your Supabase team. The built-in mail service has recipient restrictions and quotas.
+6. After deployment in step 3 below, set **Authentication → URL Configuration → Site URL** to your final `https://...vercel.app` URL. Add the exact same origin (with trailing `/`) to allowed Redirect URLs. Add `http://localhost:5173/` only if developing locally. These settings are needed for confirmation and password-reset emails.
 
 Keep RLS enabled. The schema does not allow anonymous reads or writes; signed-in accounts can only read and change their own rows.
 
@@ -170,7 +170,7 @@ Banner settings now accept a featured game and logo only. Existing logos are pre
 
 ## Library design and personal reviews
 
-The library uses cinematic game banners, a desktop collection sidebar, responsive shelves, and red/blue accents in both themes. Featured game logos remain customizable; video backgrounds are not supported.
+The library uses a sidebar-free top navigation, a personal dashboard, cinematic game banners, responsive shelves, and tangerine/sage accents in ink and ivory themes. Featured game logos remain customizable; video backgrounds are not supported.
 
 Saved game details stay read-only. Expand **About the game** with its arrow to read the synopsis. **My review** appears below it; choose **Write a review** or **Edit review** to open the editor, then save. Reviews support plain text and line breaks up to 10,000 characters, sync with the game, and are included in backups and enabled shared collections.
 
@@ -180,7 +180,7 @@ Tests cover review validation, backup roundtrips, database constraints, and publ
 
 ## Blogs & stories
 
-Apply `supabase/blogs.sql` after `sharing.sql` (already applied on the hosted project). Open **Blogs & stories** in the sidebar, or **My blogs** on mobile. **Write a post** accepts a title, an optional direct HTTPS cover image URL, and plain-text content with preserved line breaks. Images are linked, not uploaded. Saved posts open read-only with Edit and Delete controls for the owner. Delete asks for confirmation.
+Apply `supabase/blogs.sql` after `sharing.sql` (already applied on the hosted project). Open **Journal** in the top navigation or your dashboard. **Write a post** accepts a title, an optional direct HTTPS cover image URL, and plain-text content with preserved line breaks. Images are linked, not uploaded. Saved posts open read-only with Edit and Delete controls for the owner. Delete asks for confirmation.
 
 Posts start as private drafts. Tick **Publish to my shared collection** to include a post in your existing enabled share link. Visitors need no login or RAWG key and cannot edit. Unpublish a post or disable collection sharing to remove public access on the next refresh. The public RPC returns only published content for a valid token; table access remains owner-only under RLS. The security-definer advisory is intentional for this capability endpoint, with grants restricted and an empty search path. Tests cover isolation, private drafts, validation, published reads and token revocation.
 
@@ -207,3 +207,12 @@ Validation: `npm test` covers owner isolation, duplicate TMDB IDs scoped by movi
 At the bottom of SaveFile, below the Journal, use **Write an update** to create a feature announcement, improvement, bug fix, or general announcement. Add an app label, optional version, and optional ScreenFile/SaveFile button. Saved drafts remain private; checking **Publish this update** includes it in the existing enabled collection share link. The owner can edit, unpublish, and delete entries. Updates refresh every 15 seconds and on return to the page; the animated connection indicator reflects successful refreshes, not server health monitoring.
 
 For new installations run `supabase/updates.sql` after `supabase/sharing.sql`. Ownership RLS protects the table. The intentionally public `savefile_shared_updates` RPC accepts only an enabled share token and returns published entries without owner IDs. Disabling the share link revokes reads. Tests cover owner isolation, validation, draft privacy, publication and revocation. Updates are separate from game backup exports.
+
+
+## Collection Club member edition
+
+- `#dashboard` (also the default signed-in route) shows the member name, exact owner-filtered collection counts, and recent saved games. Games, ScreenFile, Journal, and Updates remain accessible without sidebars.
+- Sign-up uses Supabase Auth `signUp`, not an administrative API. Display names are presentation-only metadata; they never grant permissions. Email confirmation remains enabled. A no-session signup displays confirmation instructions.
+- New members start with empty personal collections. Existing games, screen titles, posts, updates, custom banners, and share links are retained. No data migration or copying between members occurs.
+- Dashboard queries explicitly filter by the signed-in user ID; database RLS independently enforces ownership. Sign-in persists across refreshes with the existing Supabase session client.
+- Verification: production build and 12 database/transport tests pass; desktop/mobile, light/dark, navigation, and simulated signup-confirmation flow checked. Real email delivery requires the project's SMTP provider and was not exercised by the UI fixture.
