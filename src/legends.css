@@ -1,0 +1,28 @@
+.legends-splash{--legend-color:#eea768;position:fixed;inset:0;z-index:100000;isolation:isolate;overflow:hidden;background:#080b10;color:#fff;font-family:inherit;opacity:1;transition:opacity .3s ease;min-height:100dvh}
+.legends-splash.legends-leaving{opacity:0;pointer-events:none}
+.legends-art,.legends-shade,.legends-snow{position:absolute;inset:0;pointer-events:none}
+.legends-art{left:15%;animation:legend-drift 4s ease-out both}
+.legends-art img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.legends-shade{background:linear-gradient(90deg,#080b10 0%,#080b10d9 22%,#080b1040 70%),linear-gradient(0deg,#080b10 0%,transparent 55%,#080b1070 100%)}
+.legends-orbit{position:absolute;width:70vw;height:70vw;top:10%;left:35%;border:1px solid #ffffff0c;border-radius:50%;box-shadow:0 0 160px #ffffff05;pointer-events:none}
+.legends-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(24px,4vw,64px);padding-top:max(24px,env(safe-area-inset-top));z-index:2}
+.legends-brand{font-size:18px;font-weight:900;letter-spacing:-.5px}.legends-brand>span{font-weight:400;letter-spacing:4px;font-size:12px;margin-left:8px;color:var(--legend-color)}
+.legends-edition{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:2.3px;color:#c3c7ce;margin-top:10px}
+.legends-splash .legends-skip{display:flex;align-items:center;gap:12px;background:#080b1060;border:1px solid #ffffff40;color:#fff;padding:12px 18px;border-radius:30px;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(12px)}
+.legends-skip:hover{background:#ffffff20!important}.legends-skip:focus-visible{outline:2px solid var(--legend-color);outline-offset:4px}
+.legends-copy{position:absolute;left:clamp(24px,7vw,110px);right:24px;top:35%;max-width:780px;animation:legend-enter .7s ease-out both}
+.legends-kicker{font-size:10px;letter-spacing:3.4px;color:var(--legend-color);font-weight:700;margin:0 0 18px}
+.legends-splash h1{font-size:clamp(44px,7.5vw,108px);font-weight:850;letter-spacing:-.06em;line-height:1.02;margin:0;color:#fff;text-shadow:0 4px 35px #0005}
+.legends-game{margin:16px 0 24px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#c7ccd3}
+.legends-splash blockquote{margin:0;border:0;padding:0;max-width:580px;min-height:100px;font-size:clamp(20px,2.6vw,34px);font-weight:400;line-height:1.4;color:#f4f3ef}
+.legends-cursor{display:inline-block;width:2px;height:.9em;margin:0 3px;background:var(--legend-color);animation:legend-blink .65s steps(1) infinite}
+.legends-bottom{position:absolute;bottom:max(30px,env(safe-area-inset-bottom));left:clamp(24px,7vw,110px);right:clamp(24px,7vw,110px);border:0;padding:0;background:none}
+.legends-load-label,.legends-caption{display:flex;justify-content:space-between;gap:15px;font-size:10px;letter-spacing:2px;color:#d3d8df}.legends-load-label{margin-bottom:14px}.legends-load-label span:last-child{color:var(--legend-color);font-variant-numeric:tabular-nums}
+.legends-track{height:3px;background:#ffffff20;overflow:hidden}.legends-track>span{display:block;height:100%;width:100%;transform-origin:left;background:var(--legend-color);box-shadow:0 0 15px var(--legend-color)}
+.legends-caption{font-size:10px;letter-spacing:.5px;color:#9da7b6;margin-top:15px}
+.legends-snow i{position:absolute;top:-10px;width:3px;height:3px;background:white;border-radius:50%;opacity:.45;animation:legend-snow linear infinite}
+.legends-art-failed .legends-art{display:none}.legends-art-failed{background:radial-gradient(ellipse at 75% 35%,#283d4c,#080b10 70%)}
+@keyframes legend-drift{from{transform:scale(1.07)}to{transform:scale(1)}}@keyframes legend-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}@keyframes legend-blink{50%{opacity:0}}@keyframes legend-snow{to{transform:translate(50px,105vh)}}
+@media(max-width:600px){.legends-art{left:0}.legends-art img{opacity:.65}.legends-shade{background:linear-gradient(0deg,#080b10 5%,#080b10dc 35%,#080b1030 80%,#080b10aa)}.legends-copy{top:auto;bottom:24%;left:24px;right:24px}.legends-kicker{font-size:8px;letter-spacing:2px}.legends-game{font-size:10px;letter-spacing:1.5px}.legends-brand{font-size:14px}.legends-brand>span{font-size:10px;letter-spacing:2px;margin-left:4px}.legends-splash .legends-skip{padding:10px 14px}.legends-caption{font-size:9px}.legends-splash blockquote{min-height:90px}.legends-load-label{font-size:9px}}
+@media(max-height:500px){.legends-copy{top:27%;bottom:auto}.legends-splash h1{font-size:36px}.legends-game{margin:8px 0}.legends-kicker{margin-bottom:8px}.legends-splash blockquote{font-size:20px;min-height:0}.legends-bottom{bottom:15px}.legends-caption{display:none}}
+@media(prefers-reduced-motion:reduce){.legends-art,.legends-copy,.legends-snow i,.legends-cursor{animation:none}.legends-splash{transition:none}.legends-cursor{display:none}}
