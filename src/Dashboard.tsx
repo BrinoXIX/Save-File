@@ -1,8 +1,10 @@
+import Spotlight from './Spotlight'
 import {useState,useEffect,useRef} from 'react'
 import type {User} from '@supabase/supabase-js'
 import {Plane,LogOut,Sun,Moon,Gamepad2,Film,BookOpen,Radio,ArrowUpRight,Snowflake} from 'lucide-react'
 import Library from './Library'
-import ScreenFile from './ScreenFile'
+import {lazy,Suspense} from 'react'
+const ScreenFile=lazy(()=>import('./ScreenFile'))
 import Blogs from './Blogs'
 import Updates from './Updates'
 import {supabase} from './supabase'
@@ -63,20 +65,20 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  useEffect(()=>{db.from('sf_profiles').select('*').eq('id',user.id).maybeSingle().then(({data,error})=>{if(error)return err(error.message);if(data)set(data);loaded(true)})},[user.id])
  useEffect(()=>{if(route==='#dashboard')Promise.all(['savefile_games','screenfile_titles','savefile_posts','savefile_updates'].map(async t=>(await db.from(t).select('id',{count:'exact',head:true})).count)).then(count)},[route])
  const avatar=profile.avatar?<img src={profile.avatar} alt=""/>:profile.display_name[0]
- return <div className="airport">
+ return <div className="airport" data-room={route.split('/')[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
  <header className="airnav"><a className="airbrand" href="#dashboard"><Plane fill="currentColor"/>SaveFile</a>
  <nav>{[['dashboard','Dashboard'],...gates.map(([n,,r])=>[r,n]),...(admin?[['admin','Admin']]:[])].map(([r,n])=><a key={r} aria-current={route.split('/')[0]==='#'+r?'page':undefined} href={'#'+r}>{n}</a>)}</nav>
  <button aria-label="Christmas snowfall" aria-pressed={snow} onClick={()=>{weather(!snow);localStorage.setItem('savefile-holiday-effects',snow?'off':'on')}}><Snowflake/></button>
  <button aria-label="Switch theme" onClick={()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('savefile-theme',t);toggle(t==='light')}}>{light?<Moon/>:<Sun/>}</button>
  <a className="avi" href="#dashboard" aria-label="My profile">{avatar}</a><button aria-label="Sign out" onClick={()=>db.auth.signOut({scope:'local'})}><LogOut/></button></header>
  {snow&&<div className="flurry" aria-hidden="true"/>}
- {route==='#games'?<Library userId={user.id} email={user.email||''}/>:route==='#screenfile'?<ScreenFile userId={user.id}/>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Admin/>:
+ {route.split('/')[0]==='#games'?<Library userId={user.id} email={user.email||''}/>:route.split('/')[0]==='#screenfile'?<Suspense fallback={<main className="terminal">Opening ScreenFile…</main>}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Admin/>:
  <main className="terminal">
- <div className="passport"><section><small>✈　 BOARDING PASS　 /　 CHRISTMAS EXPRESS</small><h1>Home for the holidays</h1>
+ <div className="passport"><section><small>WINTER EDITION　 /　 SAVEFILE</small><h1>After hours</h1>
  <div className="passenger"><span className="avi">{avatar}</span><div><strong>{profile.display_name}</strong><p>{profile.username?'@'+profile.username:'Set your username'}</p></div><button disabled={!ready} onClick={()=>edit(true)}>Edit profile</button></div>{error&&<p>{error}</p>}</section>
- <aside><small>FLIGHT　　 SEAT</small><b>SF025　12A</b><small>DESTINATION</small><b>North Pole</b><div className="barcode"/></aside></div>
- <h2 className="board">Departures <small>●　NOW BOARDING</small></h2>
- <div className="gates">{gates.map(([n,Icon,r],i)=><a href={'#'+r} key={r}><small>GATE 0{i+1}<ArrowUpRight/></small><Icon size={36}/><h2>{n}</h2><p>{counts[i]??'—'} {['games','movies & series','posts','updates'][i]}</p></a>)}</div>
+ <aside><small>LIBRARY</small><b>{counts[0]??'—'} games</b><small>SCREENFILE</small><b>{counts[1]??'—'} titles</b><div className="barcode"/></aside></div>
+ <Spotlight/><h2 className="board">Your space <small>❄　WINTER EDITION</small></h2>
+ <div className="gates">{gates.map(([n,Icon,r],i)=><a href={'#'+r} key={r}><small>0{i+1}<ArrowUpRight/></small><Icon size={36}/><h2>{n}</h2><p>{counts[i]??'—'} {['games','movies & series','posts','updates'][i]}</p></a>)}</div>
  {editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p)set(p);edit(false)}}/>}</main>}
  </div>
 }
