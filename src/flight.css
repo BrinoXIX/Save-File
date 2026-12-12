@@ -1,0 +1,88 @@
+:root:root,[data-theme=dark]:root{--club-bg:#071729;--club-panel:#102941;--club-text:#eff8ff;--club-line:#87c5ef38;--club-muted:#a5bed3;--club-accent:#89deff;--signal:#ff4861;--wash:#13416a}
+:root[data-theme=light]{--club-bg:#eaf4fa;--club-panel:white;--club-text:#092441;--club-line:#194e782e;--club-muted:#445f79;--club-accent:#006a95;--wash:#c7eafa}
+body .winter-snow,body .holiday-lights,body .santa-flight,body .christmas-scene,body .snowman,body .winter-nook,body .snow-bank,body .wordmark-hat,body .sf-tree,body .sf-header,body .sf-strip-holiday{display:none!important}
+.airport{background:var(--club-bg);min-height:100dvh;color:var(--club-text)}
+.airnav,.airnav nav,.airbrand,.passenger,.board,.member,.gates small{display:flex;align-items:center;gap:18px}
+.airnav{position:sticky;top:0;z-index:100;background:var(--club-panel);padding:14px 5%;border-bottom:1px solid var(--club-line);gap:12px}
+.airnav a,.gates a{text-decoration:none;color:inherit}
+.airnav .airbrand{font-size:24px;font-weight:900;letter-spacing:-1.3px;gap:9px}
+.airbrand svg{color:var(--signal);transform:rotate(15deg);width:31px;height:31px}
+.airnav nav{margin:auto;gap:clamp(10px,2vw,34px)}
+.airnav nav a{color:var(--club-muted);font-weight:700;font-size:14px;padding:10px 0;white-space:nowrap}
+.airnav nav :is(a:hover,[aria-current]){box-shadow:inset 0 -3px var(--signal);color:var(--club-text)}
+.airnav button{color:inherit;display:grid;place-items:center;width:32px;height:38px}
+.airnav button svg{width:19px}
+.avi{flex:none;display:grid;place-items:center;background:#b32042;color:#fff!important;border-radius:50%;width:40px;height:40px;font-weight:bold;overflow:hidden}
+.avi img{width:100%;height:100%;object-fit:cover}
+.terminal{width:min(90%,1360px);margin:auto;padding:clamp(24px,4vw,64px) 0 80px}
+.terminal small,.airnav .avi,.club-eyebrow,.sf-kicker,.section-kicker,.eyebrow,.auth-visual span{font:700 12px/1.6 monospace!important;letter-spacing:.1em}
+.passport{display:grid;grid-template-columns:1fr 230px;overflow:hidden;border-radius:18px;box-shadow:0 20px 45px #00153126}
+.passport section{background:linear-gradient(90deg,#072046 0%,#062048da 30%,transparent 77%),url(/polar.svg) right center/cover;color:white;padding:clamp(30px,4vw,70px);min-width:0}
+.passport h1{font-size:clamp(42px,5.5vw,82px);max-width:9em;letter-spacing:-.055em;line-height:1.02;margin:32px 0 42px}
+.passport aside{display:grid;padding:34px;align-content:center;gap:10px;background:#e8f7ff;color:#062447;border-left:2px dashed #88aabe}
+.passport b{font-size:24px;margin-bottom:15px}
+.barcode{height:52px;background:repeating-linear-gradient(90deg,#072346 0 2px,transparent 2px 5px,#072346 5px 9px,transparent 9px 11px,#072346 11px 12px,transparent 12px 16px,#072346 16px 22px,transparent 22px 24px)}
+.passenger{flex-wrap:wrap;overflow-wrap:anywhere}
+.passenger .avi{width:62px;height:62px;border:2px solid white;font-size:24px}
+.passenger button{background:white;color:#062447;border-radius:7px;padding:10px 15px;font-weight:bold}
+.passenger p{color:#d3edff;font-size:14px}
+.board{justify-content:space-between;margin:45px 0 18px;font-size:clamp(22px,3vw,34px);letter-spacing:-.04em}
+.board small,.gates small,.journal-layout aside small{color:var(--club-accent)}
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.gates a,.member{background:var(--club-panel);padding:24px;border:1px solid var(--club-line);border-radius:12px;transition:.25s}
+.gates a:hover,.gates a:focus-visible{transform:translateY(-5px);border-color:var(--club-accent);background:var(--wash)}
+.gates small{justify-content:space-between;border-bottom:1px dashed var(--club-line);padding-bottom:15px;margin-bottom:26px}
+.gates h2{margin:16px 0 6px;letter-spacing:-.04em}
+.gates p,.member small{color:var(--club-muted)}
+.member{margin:16px 0;flex-wrap:wrap;overflow-wrap:anywhere}.member div{margin-right:auto}
+.flurry{pointer-events:none;position:fixed;inset:0;z-index:101;background:radial-gradient(circle,#fff9 1px,transparent 2px) 0 0/183px 159px,radial-gradient(circle,#91daf799 1px,transparent 2.5px) 0 0/277px 251px;animation:drift 15s linear infinite}
+@keyframes drift{to{background-position:183px 477px,0 502px}}
+@media(prefers-reduced-motion:reduce){.flurry{animation:none}}
+body .auth-shell.holiday-auth{background:linear-gradient(90deg,#061936ee,#06193636),url(/polar.svg) center/cover!important}
+body .holiday-auth .auth-visual :is(h2,p,span){color:white!important}
+body .auth-shell .auth-card,body dialog .modal,body .sf-modal{background:var(--club-panel)!important;border-radius:12px!important;border-top:6px solid var(--signal);color:var(--club-text)}
+body dialog .modal-heading,.details-top,.sf-page-heading,.club-library-heading{border-bottom:2px dashed var(--club-line)!important;padding-bottom:20px}
+body dialog .details-cover{border-radius:6px;transform:rotate(-2deg);box-shadow:5px 5px var(--wash)}
+body .details-meta{background:var(--club-bg);padding:18px;border-left:2px dashed var(--club-line);border-radius:10px}
+body .game-details .personal-review,body .game-details .about-accordion{background:var(--club-bg);border-color:var(--club-line)}
+body .airport :is(.club-primary,.primary,.sf-primary,.holiday-primary,.collection-chips button.active,.sf-tabs button.active,.sf-kind button.active,.sf-rating,.sf-reveal-icon),body .auth-card :is(.primary,.club-auth-tabs .active){background:#95e2ff!important;color:#062345!important;border-radius:7px!important}
+body .airport .screenfile,body .airport .holiday-app{background:var(--club-bg)!important;color:var(--club-text)!important}
+body .airport :is(.sf-hero,.cinematic-hero.winter-hero){border-radius:14px!important;outline:1px solid #ffffff24;outline-offset:-8px;border:0!important;background-color:#0c3153!important}
+body .airport .winter-wash{background:linear-gradient(90deg,#051c38fa,transparent),linear-gradient(0deg,#051c38ce,transparent)!important}
+body .airport .sf-hero .sf-kicker{color:#fff!important;background:#95213f!important;border-color:#ff6277!important}
+body .airport .sf-card:hover .sf-poster{box-shadow:0 0 0 2px var(--club-accent)!important}
+body .airport :is(.sf-holiday-pill,.club-eyebrow){color:var(--club-accent)!important}
+.club-library-heading{flex-wrap:wrap}.club-library-heading>div:first-child{margin-right:auto}
+body .airport :is(.film-caption,.sf-card>strong){padding-top:10px;border-top:1px dashed var(--club-line)}
+body #blogs.blogs-section,body #updates.updates-section{background:none!important;padding:0!important;border:none!important;margin:0!important;box-shadow:none!important;overflow:visible}
+.journal-layout{display:grid;grid-template-columns:minmax(0,1fr) 26%;gap:6%;align-items:start;overflow-wrap:anywhere}
+.journal-layout aside{position:sticky;top:120px;border-top:4px solid var(--signal);padding:18px 0}
+.journal-layout aside button{display:block;text-align:left;width:100%;padding:20px 0;border-bottom:1px dashed var(--club-line);font-size:18px;font-weight:750;color:inherit}
+.journal-layout aside button:hover,.journal-layout aside button[aria-current=true]{color:var(--club-accent)}
+.journal-layout aside small{display:block;margin-bottom:8px}
+.journal-layout .blog-article{display:flex;flex-direction:column;gap:20px;margin-top:24px;max-width:none;padding:0}
+.journal-layout .blog-article h1{font-size:clamp(32px,4vw,68px);line-height:1.1;letter-spacing:-.045em;order:-2}
+.journal-layout .blog-article>small{order:-1}
+body .journal-layout .blog-reading-cover,body .journal-layout .blog-reading-cover img{width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain}
+.journal-layout .blog-body{max-width:70ch;white-space:pre-wrap;line-height:1.85;font-size:18px}
+.journal-layout .blog-actions{position:static;background:none}
+@media(max-width:1000px){
+.airnav{flex-wrap:wrap;gap:6px}.airbrand{margin-right:auto}.airnav nav{order:5;width:100%;overflow:auto;justify-content:space-between;gap:20px}.airnav{padding-block:8px 0}
+.gates{grid-template-columns:1fr 1fr}.passport{grid-template-columns:1fr}.passport aside{display:flex;align-items:center;flex-wrap:wrap;padding:16px;border-left:none;border-top:2px dashed #88aabe}.passport b{margin:0;font-size:17px}.barcode{flex:1;min-width:60px;height:30px}
+.journal-layout{display:block}.journal-layout aside{margin-top:40px;position:static}
+}
+@media(max-width:660px){
+.airnav .airbrand{font-size:19px}.airnav .avi{width:32px;height:32px}.airnav nav a{font-size:13px}
+.passport section{background:linear-gradient(0deg,#061e40 10%,#061e4055 80%),url(/polar.svg) 85% top/auto 78% no-repeat,#061e40;padding:24px 18px}
+.passport h1{margin:80px 0 26px;font-size:38px;max-width:8em}.passenger{gap:10px}.passenger .avi{width:42px;height:42px}.passenger button{font-size:12px}.passport small,.board small{font-size:10px!important}
+.gates{gap:10px}.gates a{padding:14px}.gates h2{font-size:19px}.gates p{font-size:12px}
+.club-library-heading>div:first-child{width:100%}.airport .club-library-heading{gap:8px;display:flex!important}
+body .airport :is(.sf-hero,.cinematic-hero.winter-hero){padding:64px 20px 32px!important}
+body .holiday-auth .auth-visual{display:block!important}body .holiday-auth .auth-visual h2{font-size:32px!important;letter-spacing:-1px;margin:8px 0!important}body .holiday-auth .auth-visual p{display:none}
+}
+body .airport .christmas-invitation{background:linear-gradient(90deg,#082143 25%,#08214350),url(/polar.svg) right 63%/cover!important;color:white;border-radius:12px;padding:30px!important}
+body .airport .christmas-invitation p{color:white}
+body .airport .invitation-snowman{display:none}
+body .airport .club-library-heading{flex-direction:row;align-items:center}
+body .airport .club-library-heading button{white-space:nowrap}
+@media(max-width:660px){body .airport .club-library-heading button{width:auto!important;font-size:13px;padding:10px!important}}
