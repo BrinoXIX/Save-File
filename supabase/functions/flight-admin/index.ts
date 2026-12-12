@@ -14,9 +14,7 @@ Deno.serve(async req=>{
  if(action==='list'&&Number.isInteger(page)&&page>0){
  const {data,error}=await admin.listUsers({page,perPage:30})
  if(error)return reply({},500)
- const {data:profiles,error:e}=await db.from('sf_profiles').select('id,display_name,username').in('id',data.users.map(u=>u.id))
- if(e)return reply({},500)
- return reply(data.users.map(u=>({id:u.id,email:u.email,joined:u.created_at,banned:Date.parse(u.banned_until||'')>Date.now(),...profiles?.find(p=>p.id===u.id)})))
+ return reply(data.users.map(u=>({id:u.id,email:u.email,joined:u.created_at,banned:Date.parse(u.banned_until||'')>Date.now()})))
  }
  if(typeof id!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/.test(id)||id===owner||!['ban','unban','remove'].includes(action))return reply({},400)
  const {error}=action==='remove'?await admin.deleteUser(id):await admin.updateUserById(id,{ban_duration:action==='ban'?'876000h':'none'})
