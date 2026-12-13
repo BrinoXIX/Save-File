@@ -1,3 +1,4 @@
+import {tilt,resetTilt} from './depth'
 import Feature,{visit,useRestore} from './Feature'
 import Updates from './Updates';
 import Blogs from './Blogs';
@@ -75,7 +76,7 @@ const heroImage=featured?.poster?.includes('library_600x900_2x.jpg')?featured.po
 const shelfTitles:Record<string,string>={playing:'Continue your adventure',completed:'The ones worth remembering',hold:'Back on your radar'};
 const shelfDescriptions:Record<string,string>={playing:'Pick up right where the story left off.',completed:'Finished games. Unforgettable worlds.',hold:'Ready whenever you are.'};
 function surprise(){const pool=collection.filter(g=>g.status!=='completed');const choices=pool.length?pool:collection;if(choices.length)details(choices[Math.floor(Math.random()*choices.length)]);else open('search')}
-function card(g:Game){const Icon=statusIcons[g.status];return <button className="film-card" key={g.id} onClick={()=>details(g)} aria-label={`View ${g.title}`}><div className="film-art"><img src={g.poster||'/favicon.svg'} alt={g.title+' cover'} loading="lazy" onError={e=>{e.currentTarget.src='/favicon.svg';e.currentTarget.classList.add('fallback')}}/><span className={'film-status '+g.status}><Icon size={12}/>{g.status==='playing'?'Playing':labels[g.status]}</span><span className="film-open"><Info size={17}/>View details</span>{g.rating!==null&&<span className="film-rating"><Star size={12}/>{g.rating}<small>/10</small></span>}</div><div className="film-caption"><h3>{g.title}</h3><p>{g.genre.split(',')[0]||'Game'}<span>·</span>{g.release.slice(0,4)||'TBA'}</p></div></button>}
+function card(g:Game){const Icon=statusIcons[g.status];return <button onPointerMove={tilt} onPointerLeave={resetTilt} className="film-card" key={g.id} onClick={()=>details(g)} aria-label={`View ${g.title}`}><div className="film-art"><img src={g.poster||'/favicon.svg'} alt={g.title+' cover'} loading="lazy" onError={e=>{e.currentTarget.src='/favicon.svg';e.currentTarget.classList.add('fallback')}}/>{g.poster&&<img className="popLayer" src={g.poster} alt="" aria-hidden="true" loading="lazy" onError={ev=>ev.currentTarget.style.display='none'}/>}<span className={'film-status '+g.status}><Icon size={12}/>{g.status==='playing'?'Playing':labels[g.status]}</span><span className="film-open"><Info size={17}/>View details</span>{g.rating!==null&&<span className="film-rating"><Star size={12}/>{g.rating}<small>/10</small></span>}</div><div className="film-caption"><h3>{g.title}</h3><p>{g.genre.split(',')[0]||'Game'}<span>·</span>{g.release.slice(0,4)||'TBA'}</p></div></button>}
 useRestore('games')
 const target=location.hash.split('/')[1], current=collection.find(g=>g.id===target)
 return <div className="holiday-app" data-effects={effects?'on':'off'}><Snowfall/>

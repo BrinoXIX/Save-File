@@ -122,3 +122,64 @@ body .airport .focusView .panorama .focusActions button:last-child{color:white}
 body .airport .focusView .frameRail button{background:#0c1827}
 body .airport .screenfile .focusView{--sf-text:var(--club-text);--sf-muted:var(--club-muted)}
 @media(max-width:600px){body .airport .airnav{gap:4px}.airport .airnav button{width:30px}.airport .airbrand{gap:5px}}
+
+/* Keep artwork and metadata inside the same page gutters. */
+body .airport .focusView .panorama{
+ width:min(96%,1680px);margin:26px auto 0;border-radius:24px;
+ border:1px solid var(--club-line);overflow:hidden;contain:paint
+}
+body .airport .focusView .wide{width:min(96%,1680px);margin:24px auto 0}
+body .airport .focusView .facts{margin:0;overflow-wrap:anywhere}
+body .airport .focusView .portraitScene{
+ background:radial-gradient(ellipse at 75% 40%,#355a7a,transparent 62%),linear-gradient(125deg,#061329,#18243f)
+}
+body .airport .portraitScene .scene{
+ inset:6% 6% auto auto;height:88%;width:37%;object-fit:contain;object-position:center;
+ animation:none!important;transform:none;filter:drop-shadow(0 20px 24px #02071680);z-index:0
+}
+.portraitScene .focusName,.portraitScene .goBack{position:relative;z-index:1}
+.portraitScene .focusName{max-width:54%}
+.portraitScene .focusName h1{font-size:clamp(36px,5vw,82px)}
+body .airport .panorama:not(.portraitScene) .scene{object-position:center 30%}
+@media(max-width:740px){
+ body .airport .focusView .panorama{margin-top:16px;border-radius:17px}
+ body .airport .focusView .wide{width:92%;margin-top:16px}
+ body .airport .focusView .portraitScene{gap:22px;padding:18px 5% 28px;min-height:0}
+ body .airport .portraitScene .scene{position:relative;inset:auto;order:1;height:min(40svh,350px);width:100%}
+ .portraitScene .focusName{order:2;max-width:100%}
+}
+
+/* Two matching planes. Only the masked foreground clears the top edge. */
+body .airport :is(.film-art,.sf-poster) img.popLayer{display:none}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body .airport .film-rail{padding-top:76px!important;margin-top:-52px!important;scroll-padding-inline:12px}
+ body .airport .shelf-heading{position:relative;z-index:4;pointer-events:none}
+ body .airport .shelf-heading :is(button,a,.shelf-controls){pointer-events:auto}
+ body .airport :is(.film-card,.sf-card){position:relative;overflow:visible;perspective:850px}
+ body .airport :is(.film-card,.sf-card):hover{transform:translateY(-3px)!important;z-index:6}
+ body .airport :is(.film-art,.sf-poster){overflow:visible!important;isolation:isolate;transform-origin:center 72%;transition:transform .36s ease-out,box-shadow .42s!important}
+ body .airport :is(.film-card,.sf-card):hover :is(.film-art,.sf-poster){
+ transform:perspective(720px) rotateX(var(--lean,9deg)) rotateY(var(--turn,0deg))!important;
+ box-shadow:0 1px 0 1px #b9f9ff,0 8px 0 -2px #296486,0 30px 38px -12px #020718bb!important
+ }
+ body .airport :is(.film-art,.sf-poster)>img:not(.popLayer){border-radius:inherit;clip-path:inset(0 round 15px);transform-origin:center bottom;transition:transform .5s cubic-bezier(.18,.85,.28,1.15),clip-path .5s cubic-bezier(.18,.85,.28,1.15),filter .45s!important}
+ body .airport :is(.film-card,.sf-card):hover :is(.film-art,.sf-poster)>img:not(.popLayer){
+ transform:scale(1.17)!important;filter:brightness(.67) saturate(1.12);clip-path:inset(14.53% 7.265% 0 round 13px)
+ }
+ body .airport :is(.film-art,.sf-poster) img.popLayer{
+ display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ pointer-events:none;clip-path:none!important;z-index:1;opacity:0;transform-origin:center bottom;
+ mask-image:radial-gradient(ellipse 43% 71% at 50% 13%,black 48%,transparent 98%);
+ -webkit-mask-image:radial-gradient(ellipse 43% 71% at 50% 13%,black 48%,transparent 98%);
+ transition:transform .5s cubic-bezier(.18,.85,.28,1.15),opacity .28s!important
+ }
+ body .airport :is(.film-card,.sf-card):hover img.popLayer{opacity:1;transform:scale(1.17)!important;filter:contrast(1.06) saturate(1.12)}
+ body .airport :is(.film-art,.sf-poster)>span{z-index:3}
+ body .airport .sf-poster .sf-card-reveal,body .airport .sf-poster .sf-card-shine{overflow:hidden;border-radius:inherit}
+ body .airport :is(.film-art,.sf-poster)::before{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;opacity:0;transition:opacity .4s;
+ background:radial-gradient(ellipse at var(--shine,50%) 0%,#dcffff44,transparent 55%)
+ }
+ body .airport :is(.film-card,.sf-card):hover :is(.film-art,.sf-poster)::before{opacity:1}
+ body .airport .cinema-list .film-card .film-art img.popLayer{display:none!important}
+}

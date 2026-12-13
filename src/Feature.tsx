@@ -35,10 +35,12 @@ async function resize(file:File){
 }
 export default function Feature({entry:e,status,edit,others,remove}:{entry:Entry;status:string;edit:()=>void;others:Entry[];remove?:()=>void}){
  const film=!!e.kind,group=film?'screenfile':'games',key=film?'film':'game',sample=e.id.startsWith('sample')
- const [mine,setMine]=useState<Shot[]>([]),[catalog,setCatalog]=useState<Shot[]>([]),[active,show]=useState<Shot>(),[note,message]=useState(''),[busy,lock]=useState(false),[pending,wait]=useState(true),[broken,fail]=useState(false)
+ const [mine,setMine]=useState<Shot[]>([]),[catalog,setCatalog]=useState<Shot[]>([]),[active,show]=useState<Shot>(),[note,message]=useState(''),[busy,lock]=useState(false),[pending,wait]=useState(true),[failed,fail]=useState(''),[landscape,ready]=useState('')
  const dialog=useRef<HTMLDialogElement>(null)
  const shots=[...mine,...catalog],index=shots.findIndex(s=>s.image===active?.image)
  const cover=e.backdrop||catalog[0]?.image||e.poster?.replace('library_600x900_2x.jpg','library_hero.jpg')
+ const source=cover===failed?e.poster:cover
+ const compact=!source||landscape!==source
  useEffect(()=>{
  const signal=new AbortController()
  const refresh=async()=>{
@@ -85,8 +87,8 @@ export default function Feature({entry:e,status,edit,others,remove}:{entry:Entry
  }
  function next(n:number){if(!busy&&shots.length)show(shots[(index+n+shots.length)%shots.length])}
  return <main className="focusView">
- <section className="panorama">
- {(broken?e.poster:cover)&&<img className="scene" src={broken?e.poster:cover} alt="" onError={()=>fail(true)}/>}
+ <section className={compact?"panorama portraitScene":"panorama"}>
+ {source&&source!==failed&&<img key={source} className="scene" src={source} alt="" onLoad={({currentTarget:img})=>ready(img.naturalWidth>=img.naturalHeight*1.28?source:'')} onError={()=>fail(source)}/>}
  <a className="goBack" href={'#'+group}><ChevronLeft size={18}/>{film?'ScreenFile':'Game library'}</a>
  <div className="focusName"><small>{film?e.kind==='tv'?'SERIES':'FILM':'GAME'}　 /　 {status}</small>
  <h1>{e.title}</h1>
