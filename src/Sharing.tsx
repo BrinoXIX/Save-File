@@ -17,7 +17,7 @@ export function ShareButton({userId}:{userId:string}){
 }
 type Game={id:string;title:string;poster:string;developer:string;release:string;genre:string;synopsis:string;status:string;rating:number|null;review?:string};
 type Collection={games:Game[];banner:{gameId?:string;logo?:string}};
-const labels:Record<string,string>={all:'All games',playing:'Currently playing',completed:'Completed',hold:'On hold'};
+const labels:Record<string,string>={all:'All games',playing:'Currently playing',completed:'Completed',hold:'On hold',backlog:'Backlog',wishlist:'Wishlist'};
 const safeImage=(url:unknown)=>typeof url==='string'&&/^https?:\/\//i.test(url)?url:'';
 export default function SharedCollection({token}:{token:string}){
  const [data,setData]=useState<Collection|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[filter,setFilter]=useState('all'),[query,setQuery]=useState(''),[selected,setSelected]=useState<Game|null>(null),[theme,setTheme]=useState(localStorage.getItem('savefile-theme')||'dark'),[logoFailed,setLogoFailed]=useState(false);

@@ -1,9 +1,13 @@
+import {Home,Stats} from './Archive'
+import {Social,Inbox} from './Social'
+import {Bell,Layers} from 'lucide-react'
 import Spotlight from './Spotlight'
 import {useState,useEffect,useRef} from 'react'
 import type {User} from '@supabase/supabase-js'
 import {Plane,LogOut,Sun,Moon,Gamepad2,Film,BookOpen,Radio,ArrowUpRight,Snowflake} from 'lucide-react'
 import Library from './Library'
 import {lazy,Suspense} from 'react'
+const Operations=lazy(()=>import('./Operations'))
 const ScreenFile=lazy(()=>import('./ScreenFile'))
 import Blogs from './Blogs'
 import Updates from './Updates'
@@ -41,19 +45,20 @@ function Editor({profile,id,finish}:{profile:Profile;id:string;finish:(p?:Profil
 }
 type Member=Partial<Profile>&{email:string;id:string;joined:string;banned:boolean}
 function Admin(){
+ const [term,search]=useState(''),[status,filter]=useState('All')
  const [rows,list]=useState<Member[]>([]),[page,go]=useState(1),[busy,lock]=useState(false),[error,err]=useState('')
  async function run(action='list',m?:Member){
  if(m&&!confirm(action==='remove'?'Permanently delete '+m.email+' and their collection? This cannot be undone.':action+' '+m.email+'?'))return
  lock(true);err('')
  try{
  const call=async(body:object)=>{const r=await db.functions.invoke('flight-admin',{body});if(r.error)throw r.error;return r.data}
- if(m){const result=await call({action,id:m.id});if(result.warning)err(result.warning)}
+ if(m){const result=await call({action,id:m.id});const logged=await db.from('sf_log').insert({action:action+' · '+m.id});if(result.warning||logged.error)err(result.warning||'Account changed but logging failed.')}
  const data=await call({action:'list',page});list(data)
  }catch{err('Request failed. Refresh the list to check account status.')}finally{lock(false)}
  }
  useEffect(()=>{void run()},[page])
- return <main className="terminal"><small>OPERATIONS / ADMIN</small><h1>Members</h1>{error&&<p role="alert">{error}</p>}
- {rows.map(m=><div className="member" key={m.id}><div><strong>{m.display_name} {m.username&&'@'+m.username}</strong><p>{m.email}</p><small>Joined {new Date(m.joined).toLocaleDateString()} · {m.id===owner?'Owner':m.banned?'Banned':'Active'}</small></div>
+ return <main className="members"><div className="refine"><input placeholder="Search this page" aria-label="Search members" value={term} onChange={e=>search(e.target.value)}/><select aria-label="Member status" onChange={e=>filter(e.target.value)}><option>All</option><option>Active</option><option>Banned</option></select></div>{error&&<p role="alert">{error}</p>}
+ {rows.filter(m=>(m.email||"").toLowerCase().includes(term.toLowerCase())&&(status==="All"||m.banned===(status==="Banned"))).map(m=><div className="member" key={m.id}><div><strong>{m.display_name} {m.username&&'@'+m.username}</strong><p>{m.email}</p><small>Joined {new Date(m.joined).toLocaleDateString()} · {m.id===owner?'Owner':m.banned?'Banned':'Active'}</small></div>
  {m.id!==owner&&<><button className="secondary" disabled={busy} onClick={()=>run(m.banned?'unban':'ban',m)}>{m.banned?'Unban':'Ban'}</button><button disabled={busy} className="danger" onClick={()=>run('remove',m)}>Remove</button></>}</div>)}
  <button className="secondary" disabled={busy||page===1} onClick={()=>go(page-1)}>Previous</button> <button className="secondary" disabled={busy} onClick={()=>run()}>{busy?'Loading…':'Refresh'}</button> <button disabled={busy||rows.length<30} className="secondary" onClick={()=>go(page+1)}>Next</button></main>
 }
@@ -65,20 +70,21 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  useEffect(()=>{db.from('sf_profiles').select('*').eq('id',user.id).maybeSingle().then(({data,error})=>{if(error)return err(error.message);if(data)set(data);loaded(true)})},[user.id])
  useEffect(()=>{if(route==='#dashboard')Promise.all(['savefile_games','screenfile_titles','savefile_posts','savefile_updates'].map(async t=>(await db.from(t).select('id',{count:'exact',head:true})).count)).then(count)},[route])
  const avatar=profile.avatar?<img src={profile.avatar} alt=""/>:profile.display_name[0]
- return <div className="airport" data-room={route.split('/')[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
- <header className="airnav"><a className="airbrand" href="#dashboard"><Plane fill="currentColor"/>SaveFile</a>
- <nav>{[['dashboard','Dashboard'],...gates.map(([n,,r])=>[r,n]),...(admin?[['admin','Admin']]:[])].map(([r,n])=><a key={r} aria-current={route.split('/')[0]==='#'+r?'page':undefined} href={'#'+r}>{n}</a>)}</nav>
+ return <div className="airport" data-room={route.split(/[/?]/)[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
+ <header className="airnav"><a className="airbrand" href="#home"><Layers/>SAVEFILE</a>
+ <nav>{[['home','Home'],['dashboard','Dashboard'],['community','Community'],...gates.map(([n,,r])=>[r,n]),...(admin?[['admin','Admin']]:[])].map(([r,n])=><a key={r} aria-current={route.split(/[/?]/)[0]==='#'+r?'page':undefined} href={'#'+r}>{n}</a>)}</nav>
  <button aria-label="Christmas snowfall" aria-pressed={snow} onClick={()=>{weather(!snow);localStorage.setItem('savefile-holiday-effects',snow?'off':'on')}}><Snowflake/></button>
  <button aria-label="Switch theme" onClick={()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('savefile-theme',t);toggle(t==='light')}}>{light?<Moon/>:<Sun/>}</button>
- <a className="avi" href="#dashboard" aria-label="My profile">{avatar}</a><button aria-label="Sign out" onClick={()=>db.auth.signOut({scope:'local'})}><LogOut/></button></header>
+ <a href="#inbox" aria-label="Notifications"><Bell size={19}/></a><a className="avi" href="#dashboard" aria-label="My profile">{avatar}</a><button aria-label="Sign out" onClick={()=>db.auth.signOut({scope:'local'})}><LogOut/></button></header>
  {snow&&<div className="flurry" aria-hidden="true"/>}
- {route.split('/')[0]==='#games'?<Library userId={user.id} email={user.email||''}/>:route.split('/')[0]==='#screenfile'?<Suspense fallback={<main className="terminal">Opening ScreenFile…</main>}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Admin/>:
+ {route.split(/[/?]/)[0]==='#games'?<Suspense fallback={<main className="sketch">Loading games…</main>}><Library userId={user.id} email={user.email||''}/></Suspense>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={<main className="terminal">Opening ScreenFile…</main>}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Suspense fallback={<p>Opening operations…</p>}><Operations members={<Admin/>}/></Suspense>:route==='#home'?<Home/>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#community'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
  <main className="terminal">
- <div className="passport"><section><small>WINTER EDITION　 /　 SAVEFILE</small><h1>After hours</h1>
+ <div className="passport"><section><small>WINTER EDITION　 /　 SAVEFILE</small><h1>Welcome, {profile.display_name}</h1>
  <div className="passenger"><span className="avi">{avatar}</span><div><strong>{profile.display_name}</strong><p>{profile.username?'@'+profile.username:'Set your username'}</p></div><button disabled={!ready} onClick={()=>edit(true)}>Edit profile</button></div>{error&&<p>{error}</p>}</section>
  <aside><small>LIBRARY</small><b>{counts[0]??'—'} games</b><small>SCREENFILE</small><b>{counts[1]??'—'} titles</b><div className="barcode"/></aside></div>
- <Spotlight/><h2 className="board">Your space <small>❄　WINTER EDITION</small></h2>
+ <div className="refine"><a href="#community">Public profile</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div><Stats/><Spotlight/><h2 className="board">Your space <small>❄　WINTER EDITION</small></h2>
  <div className="gates">{gates.map(([n,Icon,r],i)=><a href={'#'+r} key={r}><small>0{i+1}<ArrowUpRight/></small><Icon size={36}/><h2>{n}</h2><p>{counts[i]??'—'} {['games','movies & series','posts','updates'][i]}</p></a>)}</div>
  {editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p)set(p);edit(false)}}/>}</main>}
+ <footer className="endmark"><a href="#home">SAVEFILE</a><span>Games by <a href="https://rawg.io">RAWG</a>　 ·　 Film & TV by <a href="https://www.themoviedb.org">TMDB</a></span><a href="#blogs">Journal</a><a href="#updates">Updates</a><button onClick={()=>window.scrollTo(0,0)}>Back to top ↑</button></footer>
  </div>
 }

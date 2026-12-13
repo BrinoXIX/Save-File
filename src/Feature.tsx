@@ -1,8 +1,9 @@
+import {Extras,Game} from './Archive'
 import {useEffect,useState,useRef} from 'react'
 import {ChevronLeft,ChevronRight,X,Star,ImagePlus,Pencil,Expand,Trash2} from 'lucide-react'
 import {supabase} from './supabase'
 
-type Entry={id:string;title:string;poster:string;rating:number|null;release:string;review?:string;synopsis:string;genre?:string;developer?:string;rawgId?:number;tmdb_id?:number|null;kind?:string;backdrop?:string;genres?:string;season?:number;episode?:number;credits?:string;logo?:string}
+type Entry={id:string;status:string;title:string;poster:string;rating:number|null;release:string;review?:string;synopsis:string;genre?:string;developer?:string;rawgId?:number;tmdb_id?:number|null;kind?:string;backdrop?:string;genres?:string;season?:number;episode?:number;credits?:string;logo?:string}
 type Shot={image:string;slot?:number;id?:string}
 const db=supabase!
 export function visit(group:string,id:string){
@@ -99,7 +100,7 @@ export default function Feature({entry:e,status,edit,others,remove}:{entry:Entry
  <section className="facts"><div><small>{film?'Collection':'Developer'}</small>{film?e.kind==='tv'?'Series':'Movies':e.developer||'Unknown'}</div><div><small>Released</small>{e.release||'Unknown'}</div><div><small>{e.kind==='tv'?'Progress':'Status'}</small>{e.kind==='tv'?'Season '+e.season+' · Episode '+e.episode:status}</div></section>
  <details className="overview"><summary>About the {film?e.kind==='tv'?'series':'movie':'game'}</summary><p>{e.synopsis||'No synopsis added.'}</p>{e.credits&&<p>Cast · {e.credits}</p>}</details>
  <section className="myTake"><h2>My review</h2><p>{e.review||'No review yet.'}</p><button onClick={edit}>{e.review?'Edit review':'Write a review'}</button></section>
- <section id="frames"><div className="frameTop"><h2>Screenshots</h2>{!sample&&<label><ImagePlus size={18}/>{busy?'Saving…':mine.length===6?'6 / 6 saved':'Upload · '+mine.length+'/6'}<input type="file" accept="image/*" disabled={busy||mine.length===6} onChange={ev=>{const f=ev.target.files?.[0];if(f)void upload(f);ev.target.value=''}}/></label>}</div>
+ {!film&&!sample&&<Extras game={e as Game}/>}<section id="frames"><div className="frameTop"><h2>Screenshots</h2>{!sample&&<label><ImagePlus size={18}/>{busy?'Saving…':mine.length===6?'6 / 6 saved':'Upload · '+mine.length+'/6'}<input type="file" accept="image/*" disabled={busy||mine.length===6} onChange={ev=>{const f=ev.target.files?.[0];if(f)void upload(f);ev.target.value=''}}/></label>}</div>
  <p role="status">{note||(!shots.length?(pending?'Loading gallery…':sample?'Save this game to upload screenshots.':'No screenshots yet.'):'')}{!sample&&' Your uploads are private.'}</p>
  <div className="frameRail">{shots.map((s,i)=><button key={s.id||s.image} aria-label={'Expand screenshot '+(i+1)} onClick={()=>{show(s);dialog.current?.showModal()}}><img loading="lazy" src={s.image} alt=""/><span>{s.id?'Mine':film?'TMDB':'RAWG'} <Expand size={15}/></span></button>)}</div></section>
  {!!others.length&&<section><h2>More from your library</h2><div className="nextRail">{others.slice(0,8).map(o=><button key={o.id} onClick={()=>visit(group,o.id)}><img loading="lazy" src={o.poster||'/favicon.svg'} alt=""/>{o.title}</button>)}</div></section>}

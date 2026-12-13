@@ -1,0 +1,182 @@
+/* SaveFile • Winter issue */
+:root:root:root:root{
+ --club-bg:#10100f;--club-panel:#1c1b19;--club-line:#ede5d623;--club-muted:#b4afa6;--club-text:#f6f1e7;--club-accent:#ff9153;
+ --glass:linear-gradient(125deg,#24221ff5,#191916f5);--frost:#151412ed;--wash:#352920;--signal:#ee7736;
+ --surface2:#2a2723;--field:#131311;--blue-bg:#352920;--gold:#e7b789;--red:#e97840;--heading:'Manrope',Arial,sans-serif;
+ --bg:var(--club-bg);--line:var(--club-line);--text:var(--club-text);--muted:var(--club-muted);--surface:var(--club-panel);--blue:var(--club-accent)
+}
+:root:root:root[data-theme=light]{--club-bg:#eeeae2;--club-panel:#fffdf7;--club-line:#35251530;--club-muted:#655e53;--club-text:#221f1b;--club-accent:#a74009;--glass:linear-gradient(130deg,#fffdf9,#f5f0e7);--frost:#faf6edef;--wash:#f2dcc8;--surface2:#e7e1d7;--field:#fffdf7;--blue-bg:#eedac8}
+html{scroll-padding-top:110px}
+body{font-family:'DM Sans',Arial,sans-serif;background:var(--club-bg)}
+body .airport{background:var(--club-bg);--haze:transparent;--signal:#ef803e;overflow-wrap:anywhere}
+body .airport[data-room=screenfile]{--signal:#dd9757}
+body .airport .airnav{top:0;width:100%;border:none;border-bottom:1px solid var(--club-line);border-radius:0!important;background:var(--frost)!important;padding:14px 4%!important;gap:12px;box-shadow:none}
+.airport .airnav nav{gap:clamp(12px,1.6vw,32px)}
+.airport .airnav nav a{font-size:13px;font-weight:650}
+.airport .airbrand,.airport .endmark>a:first-child,body .auth-shell .auth-card .christmas-wordmark{font:900 24px/1 var(--heading)!important;letter-spacing:-1.5px;text-transform:uppercase}
+.airbrand svg{filter:none;transform:none;color:var(--signal)}
+.airport .airnav .avi,.airport .passenger .avi{background:#75432b}
+.airport .scrollMeter{background:#fc8543}
+.airport .flurry{opacity:.3;z-index:2;background:radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/245px 228px}
+body .auth-shell.holiday-auth{position:relative;isolation:isolate;background:linear-gradient(90deg,#0e0d0ade,#15110b33 50%,#110e0be6),linear-gradient(0deg,#0e0c09ed,transparent 72%),url('https://cdn.akamai.steamstatic.com/steam/apps/1174180/library_hero.jpg') 55% center/cover,#2d2118!important;padding:6% 7%!important}
+body .auth-shell.holiday-auth .auth-visual h2{font:800 clamp(54px,7.4vw,130px)/.98 var(--heading)!important;letter-spacing:-.07em!important}
+body .auth-shell.holiday-auth .auth-card,body dialog .modal,body dialog .sf-modal{background:var(--frost)!important;border:1px solid var(--club-line)!important;border-radius:16px!important;box-shadow:0 24px 80px #0004}
+body .auth-shell .auth-card .auth-submit,body .auth-card .club-auth-tabs .active,body .airport .ember,body .airport .focusActions button:first-child,body .airport :is(.club-primary,.primary,.sf-primary,.holiday-primary,.collection-chips button.active,.sf-tabs button.active,.sf-kind button.active,.sf-rating,.sf-reveal-icon),body .airport .screenfile :is(.sf-primary,.sf-rating,.sf-kind button.active,.sf-tabs button.active){
+ background:#f78a46!important;color:#20160f!important;border:0!important;border-radius:6px!important;font-weight:800;box-shadow:none!important
+}
+.airport a{text-decoration:none;color:inherit}
+.airport button{font-family:inherit}
+.airport :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid var(--club-accent);outline-offset:4px}
+.airport :is(h1,h2,h3){font-family:var(--heading);letter-spacing:-.045em;line-height:1.1}
+.airport .terminal,.airport .folio{width:min(90%,1580px);padding:48px 0 80px;margin:auto}
+.airport .terminal>h1,.ops h1{font-size:clamp(44px,5vw,86px);margin:14px 0 28px}
+body .airport .edition{padding:0;max-width:none;margin:0}
+.coverStory{position:relative;min-height:clamp(510px,75svh,950px);overflow:hidden;isolation:isolate;display:flex;align-items:end;padding:6% 5%;color:#fff9ee;background:radial-gradient(ellipse at 78% 25%,#8c5436,#1e1915 70%)}
+.coverStory>img,.coverStory:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;z-index:-2}
+.coverStory:after{content:'';z-index:-1;background:linear-gradient(90deg,#0d0c0aed 0%,#0e0c0a99 37%,transparent 82%),linear-gradient(0deg,#0d0c0ae6,transparent 65%)}
+.coverText{max-width:66%;position:relative}
+.airport .coverText h1{font-size:clamp(60px,7.6vw,150px);letter-spacing:-.073em;line-height:.98;max-width:10.7em;margin:20px 0 24px;text-wrap:balance}
+.coverText p{max-width:52ch;font-size:clamp(16px,1.25vw,21px);line-height:1.55;margin:12px 0 28px;color:#ded9cf}
+.coverText b{font-size:14px;letter-spacing:.025em}
+.airport :is(.coverText,.spread,.terminal,.ops,.miniGrid,.dispatch,.stories,.metrics,.facts,.focusName) small,.airport .section-kicker,.airport .club-eyebrow,.airport .sf-kicker{font:700 11px/1.55 ui-monospace,monospace!important;letter-spacing:.14em;text-transform:uppercase;color:var(--club-accent)!important}
+.airport :is(.coverText,.focusName,.passport,.spotLead) small{color:#ffac76!important}
+.ember,.quiet,.refine>*:not(input,select),.indices button,.records button,.dispatch button{display:inline-flex;gap:10px;align-items:center;justify-content:center;padding:13px 20px;border:1px solid var(--club-line);border-radius:6px;font-size:14px;font-weight:700;min-height:44px;transition:transform .22s,background .22s,opacity .22s}
+.ember,.quiet{min-height:52px;vertical-align:middle}
+.quiet,.indices button{background:#211b17ab;border-color:#ffffff3d;color:#fff9ef;backdrop-filter:blur(16px)}
+.indices{display:flex;align-items:center;gap:18px;position:absolute;bottom:10%;right:5%;font:600 13px ui-monospace,monospace}
+.indices button{width:48px;height:48px;border-radius:50%;padding:0}
+.airport .folio{padding-top:5px}
+.spread,.endmark,.identity,.refine{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.spread{justify-content:space-between;margin:58px 0 22px;align-items:end;padding-top:22px;border-top:1px solid var(--club-line)}
+.airport .spread h2,.airport .board,.ops h2{font-size:clamp(28px,3.1vw,55px);margin-top:9px}
+.spread a,.endmark a,.endmark button{font-size:14px;font-weight:650}
+.spread a{display:flex;gap:8px;align-items:center}
+.strip{display:flex;gap:clamp(12px,1.5vw,28px);overflow:auto;scroll-snap-type:x proximity;padding:10px 0 22px;scrollbar-width:thin;scrollbar-color:var(--club-line) transparent}
+.strip a{flex:0 0 clamp(166px,15.2vw,275px);scroll-snap-align:start;display:grid;align-content:start;gap:6px;transition:transform .32s}
+.strip img,.stories img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:9px;background:var(--surface2);margin-bottom:9px;transition:filter .32s}
+.strip b{font-size:17px;letter-spacing:-.025em}
+.strip span,.airport :is(.social,.ops,.miniGrid,.terminal,.folio)>p,.miniGrid p,.dispatch p,.endmark{font-size:15px;line-height:1.65;color:var(--club-muted)}
+.miniGrid,.stories,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.stories img{aspect-ratio:16/9}
+.stories a:only-child{grid-column:1/-1;max-width:920px}
+.airport :is(.miniGrid,.dispatch,.stories) h3{font-size:clamp(21px,1.8vw,34px);margin:12px 0}
+.miniGrid a,.dispatch,.metrics>div,.ops .edit-form,.histogram{padding:clamp(18px,2vw,36px);background:var(--club-panel);border:1px solid var(--club-line);border-radius:12px}
+.miniGrid p{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:30px}
+.metrics strong{display:block;font:800 clamp(35px,4vw,80px)/1 var(--heading);letter-spacing:-.07em;margin-top:20px}
+.refine{margin:18px 0;gap:9px}
+.refine :is(a,button,span){background:var(--club-panel);color:var(--club-text);text-transform:capitalize}
+.refine :is([aria-pressed=true],.earned){background:var(--wash);color:var(--club-accent)}
+.airport .refine :is(input,select),.ops :is(input,select),.terminal>select,.social input[type=search]{width:auto;max-width:100%;min-width:0;flex:0 1 auto;padding:11px 16px;min-height:44px;border-radius:7px;border:1px solid var(--club-line);background:var(--field);color:var(--club-text);font:inherit;font-size:14px}
+.airport input[type=checkbox]{vertical-align:middle;width:20px;height:20px;accent-color:var(--club-accent)}
+.airport .terminal>p{margin:16px auto}
+.histogram{display:flex;align-items:end;gap:2%;margin:22px 0;overflow-x:auto}
+.histogram div{display:grid;flex:1;min-width:24px;justify-items:center;gap:10px;font:600 12px monospace}
+.histogram i{background:linear-gradient(#fa974e,#b45c30);width:70%;transform-origin:bottom;border-radius:3px}
+.airport .identity img{width:86px;height:86px;object-fit:cover;border-radius:50%}
+.identity h2{font-size:clamp(36px,5vw,76px)}
+.airport .social .myTake{margin:32px 0}
+.social label{display:block;margin-top:20px}
+.social textarea{display:block;width:100%;background:var(--field);border:1px solid var(--club-line);padding:14px;min-height:100px;font:inherit;color:inherit}
+.social [role=status]:not(:empty){position:sticky;bottom:16px;padding:16px;background:var(--wash);border-radius:6px}
+.dispatch{display:flex;gap:24px;margin:14px 0;align-items:start}
+.dispatch img{width:clamp(90px,16%,186px);aspect-ratio:2/3;object-fit:cover;border-radius:7px}
+.dispatch p{white-space:pre-wrap;margin:14px 0}
+.rank{list-style:decimal-leading-zero;padding-left:28px;line-height:2.2}
+.rank li::marker{color:var(--club-accent);font-family:monospace}
+.ops{max-width:1700px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:4vw;padding:48px 4%;min-height:75svh}
+.ops aside{position:sticky;top:112px;align-self:start;display:grid;gap:5px;background:var(--club-panel);padding:16px;border:1px solid var(--club-line);border-radius:12px}
+.ops aside small{padding:16px 10px}
+.ops aside button{font-size:15px;text-align:left;padding:14px;border-radius:6px}
+.ops aside [aria-pressed=true],.ops aside button:hover{background:var(--wash);color:var(--club-accent)}
+.ops .members{padding:0}
+.ops .members>.secondary{display:inline-flex;margin-right:8px}
+.ops .member{padding:20px}
+.ops .records{overflow:auto}
+.ops table{border-collapse:collapse;width:100%;min-width:580px;text-align:left}
+.ops th,.ops td{padding:18px 12px;border-bottom:1px solid var(--club-line);max-width:32ch;line-height:1.5}
+.ops th{color:var(--club-muted);text-transform:uppercase;font:700 11px monospace;letter-spacing:.1em}
+.ops td{font-size:14px;vertical-align:top}
+.ops td button{padding:8px;min-height:38px;margin:3px}
+.ops .edit-form{margin-bottom:24px}
+.ops [role=status]:not(:empty){margin-bottom:14px;color:var(--club-accent)}
+.airport .endmark{margin:44px 5% 0;padding:34px 0 60px;border-top:1px solid var(--club-line);justify-content:space-between}
+.airport .endmark>a:first-child{color:var(--club-text)}
+body .airport .passport{background:linear-gradient(90deg,#11100ff5,#21170e80),url('https://cdn.akamai.steamstatic.com/steam/apps/1593500/library_hero.jpg') center 32%/cover,#30251d;border-radius:14px}
+body .airport .passport aside{background:#14120fa8}
+.airport .passport h1{font-size:clamp(35px,4.5vw,75px);max-width:100%;overflow-wrap:anywhere}
+body .airport .passport section{flex:1}
+body .airport :is(.sf-hero,.cinematic-hero.winter-hero,.panorama,.portraitScene,.christmas-invitation,.spotLead){background-color:#241f1a!important;border-radius:14px!important}
+body .airport .focusView .portraitScene{background:radial-gradient(ellipse at 75% 40%,#635042,#211c18 64%,#121110)}
+body .airport .cinematic-hero.winter-hero .winter-wash,.airport .panorama:after,.airport .spotLead:after{background:linear-gradient(90deg,#0d0c0be8,transparent 92%),linear-gradient(0deg,#100e0dbd,transparent 65%)!important}
+body .airport .screenfile .sf-hero .sf-kicker{color:#f9c897!important;background:#432714b8!important;border-color:#dc9958!important}
+body .airport .screenfile{--sf-gold:var(--club-accent);--sf-bg:var(--club-bg);--sf-panel:var(--club-panel);--sf-text:var(--club-text);--sf-muted:var(--club-muted)}
+body .airport :is(.sf-page-heading h2 span,.sf-reveal-genres,.credits b,.updates-title-dot){color:#ed9865!important}
+body .airport .christmas-invitation{background:linear-gradient(90deg,#1b1614,#32211688),url(/polar.svg) right 60%/cover!important}
+body .airport .collection-chips{max-width:100%;overflow:auto}
+body .airport .cinema-toolbar{flex-wrap:wrap;gap:12px}
+body .airport .cinema-tools{max-width:100%;flex-wrap:wrap}
+body .airport :is(.collection-chips button,.sf-tabs button){white-space:nowrap;flex-shrink:0}
+body .airport :is(.myTake,.overview,.facts,.member,.gates a,.blog-card,.update-card){border-radius:12px!important;box-shadow:none}
+body .airport :is(.film-card,.sf-card):hover :is(.film-art,.sf-poster){box-shadow:0 1px 0 #f5ccac,0 6px 0 -2px #926342,0 24px 42px #0007!important}
+body .airport .cinema-footer,body .airport .sf-footer{border:0}
+body .airport .cinema-footer{display:none}
+body .airport .edition img{color:transparent}
+@keyframes turnPage{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes expandBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes slidePanel{from{opacity:0;transform:translateX(-14px)}}
+@keyframes dissolve{from{opacity:.15;transform:scale(1.035)}}
+@keyframes shine{to{background-position:-200%}}
+.sketch{border-radius:12px;min-height:240px;padding:45px;background:linear-gradient(105deg,var(--club-panel) 30%,var(--wash),var(--club-panel) 70%);background-size:200%;animation:shine 1.6s linear infinite}
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ .airport :is(.terminal,.edition,.coverText,.metrics strong,.ops>section,.dispatch),body dialog[open]{animation:turnPage .42s ease-out backwards}
+ .airport .ops aside{animation:slidePanel .42s ease-out}
+ .histogram i{animation:expandBar .68s ease-out backwards}
+ .coverStory>img{animation:dissolve .85s ease-out}
+ @supports(animation-timeline:view()){
+ .coverStory>img{animation:floatScene linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+ .folio :is(.strip,.stories,.miniGrid){animation:shelfIn linear both;animation-timeline:view();animation-range:entry 0% entry 25%}
+ }}
+@media(hover:hover){
+ .airport :is(.refine a,.refine button,.strip a,.ember,.quiet,.indices button):hover{transform:translateY(-3px);filter:brightness(1.1)}
+ .airport :is(.strip a,.stories a):hover img{filter:saturate(1.2) brightness(1.09)}
+ .airport :is(.rank a,.dispatch a,.endmark a,.spread a):hover{color:var(--club-accent)}
+}
+@media(max-width:1200px){
+ body .airport .airnav{flex-wrap:wrap;padding:9px 4% 0!important;gap:5px}
+ .airport .airnav .airbrand{margin-right:auto}
+ .airport .airnav nav{order:5;width:100%;overflow:auto;justify-content:space-between;gap:22px;scrollbar-width:none}
+ .ops{grid-template-columns:minmax(0,1fr);gap:24px}
+ .ops aside{display:flex;position:static;overflow:auto;padding:5px}
+ .ops aside button{white-space:nowrap}
+ .ops aside small{display:none}
+ .coverText{max-width:84%}
+}
+@media(max-width:760px){
+ .coverStory{min-height:70svh;padding:200px 5% 88px}
+ .coverStory:after{background:linear-gradient(0deg,#0c0b0afa 4%,#11100ec9 47%,transparent 94%)}
+ .coverStory>img{object-position:58% center}
+ .airport .coverText h1{font-size:clamp(44px,11.5vw,74px)}
+ .coverText{max-width:100%}.coverText p{font-size:15px}
+ .indices{bottom:19px;left:5%;right:auto}
+ .indices button{width:40px;height:40px}
+ .ember,.quiet{font-size:14px;padding:10px 13px;min-height:46px}
+ .airport .airnav .airbrand{font-size:18px!important;gap:3px}
+ .airnav .airbrand svg{width:21px}
+ .airport .airnav button,.airport .airnav>a:not(.airbrand){width:30px;display:grid;place-items:center}
+ .airport .terminal{padding:26px 0}
+ .metrics{grid-template-columns:1fr 1fr}
+ .miniGrid,.stories{grid-template-columns:minmax(0,1fr)}
+ .strip a{flex-basis:41%}
+ .spread{margin-top:30px}
+ .dispatch{padding:14px;gap:12px}
+ .dispatch img{width:24%}
+ .histogram{padding:12px 6px;gap:1%}.histogram div{min-width:20px;font-size:10px}
+ .ops{padding:22px 4%}
+ .refine>*{max-width:100%}
+ body .auth-shell.holiday-auth{padding:40px 5%!important}
+ body .auth-shell.holiday-auth .auth-visual h2{font-size:44px!important}
+ .airport .endmark{display:grid;margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sketch,.airport *{animation:none!important;transition:none!important}}
