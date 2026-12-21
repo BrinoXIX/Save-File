@@ -18,7 +18,7 @@ body .airport .airnav{top:0;width:100%;border:none;border-bottom:1px solid var(-
 .airport .airnav .avi,.airport .passenger .avi{background:#75432b}
 .airport .scrollMeter{background:#fc8543}
 .airport .flurry{opacity:.3;z-index:2;background:radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/245px 228px}
-body .auth-shell.holiday-auth{position:relative;isolation:isolate;background:linear-gradient(90deg,#0e0d0ade,#15110b33 50%,#110e0be6),linear-gradient(0deg,#0e0c09ed,transparent 72%),url('https://cdn.akamai.steamstatic.com/steam/apps/1174180/library_hero.jpg') 55% center/cover,#2d2118!important;padding:6% 7%!important}
+body .auth-shell.holiday-auth{position:relative;isolation:isolate;background:linear-gradient(90deg,#0e0d0ade,#15110b33 50%,#110e0be6),linear-gradient(0deg,#0e0c09ed,transparent 72%),var(--login-art,url('https://cdn.akamai.steamstatic.com/steam/apps/1174180/library_hero.jpg')) 55% center/cover,#2d2118!important;padding:6% 7%!important}
 body .auth-shell.holiday-auth .auth-visual h2{font:800 clamp(54px,7.4vw,130px)/.98 var(--heading)!important;letter-spacing:-.07em!important}
 body .auth-shell.holiday-auth .auth-card,body dialog .modal,body dialog .sf-modal{background:var(--frost)!important;border:1px solid var(--club-line)!important;border-radius:16px!important;box-shadow:0 24px 80px #0004}
 body .auth-shell .auth-card .auth-submit,body .auth-card .club-auth-tabs .active,body .airport .ember,body .airport .focusActions button:first-child,body .airport :is(.club-primary,.primary,.sf-primary,.holiday-primary,.collection-chips button.active,.sf-tabs button.active,.sf-kind button.active,.sf-rating,.sf-reveal-icon),body .airport .screenfile :is(.sf-primary,.sf-rating,.sf-kind button.active,.sf-tabs button.active){
