@@ -1,3 +1,4 @@
+import {useVisits,Progress,Faces,disconnect} from './Club'
 import Brand from './Brand'
 import {Ideas} from './Discussion'
 import {Stats} from './Archive'
@@ -43,7 +44,7 @@ function Editor({profile,id,finish}:{profile:Profile;id:string;finish:(p?:Profil
  {(form.avatar||img)&&<button type="button" onClick={()=>{image(undefined);set({...form,avatar:''})}}>Remove photo</button>}
 </section><div><h3>{form.display_name}</h3><p>@{form.username||'username'}</p> <label>Name<input required maxLength={50} value={form.display_name} onChange={e=>set({...form,display_name:e.target.value})}/></label>
  <label>Username<input required pattern="[a-z0-9_]{3,25}" title="3–25 letters, digits or underscores" value={form.username} onChange={e=>set({...form,username:e.target.value.toLowerCase()})}/></label>
-<p>3–25 lowercase letters, numbers or underscores.</p><p>Your profile works across Games and ScreenFile. Manage public visibility in Community.</p></div></div><footer> {error&&<p role="alert">{error}</p>}
+<p>3–25 lowercase letters, numbers or underscores.</p><p>Your profile works across Games and ScreenFile. Manage public visibility in Community.</p></div></div><Faces disabled={busy} pick={avatar=>{image(undefined);set({...form,avatar});err('')}}/><footer> {error&&<p role="alert">{error}</p>}
  <button disabled={busy} className="primary">Save profile</button><button disabled={busy} type="button" className="secondary" onClick={()=>finish()}>Cancel</button></footer></form></dialog>
 }
 type Member=Partial<Profile>&{email:string;id:string;joined:string;banned:boolean}
@@ -56,37 +57,40 @@ function Admin(){
  try{
  const call=async(body:object)=>{const r=await db.functions.invoke('flight-admin',{body});if(r.error)throw r.error;return r.data}
  if(m){const result=await call({action,id:m.id});const logged=await db.from('sf_log').insert({action:action+' · '+m.id});if(result.warning||logged.error)err(result.warning||'Account changed but logging failed.')}
- const data=await call({action:'list',page});list(data)
+ const data:Member[]=await call({action:'list',page})
+ const faces=await db.rpc('member_faces',{ids:data.map(m=>m.id)})
+ if(faces.error)err('Profile photos unavailable. Refresh to retry.')
+ list(data.map(m=>({...m,...faces.data?.find((p:Member)=>p.id===m.id)})))
  }catch{err('Request failed. Refresh the list to check account status.')}finally{lock(false)}
  }
  useEffect(()=>{void run()},[page])
  return <main className="members"><div className="refine"><input placeholder="Search this page" aria-label="Search members" value={term} onChange={e=>search(e.target.value)}/><select aria-label="Member status" onChange={e=>filter(e.target.value)}><option>All</option><option>Active</option><option>Banned</option></select></div>{error&&<p role="alert">{error}</p>}
- {rows.filter(m=>(m.email||"").toLowerCase().includes(term.toLowerCase())&&(status==="All"||m.banned===(status==="Banned"))).map(m=><div className="member" key={m.id}><div><strong>{m.display_name} {m.username&&'@'+m.username}</strong><p>{m.email}</p><small>Joined {new Date(m.joined).toLocaleDateString()} · {m.id===owner?'Owner':m.banned?'Banned':'Active'}</small></div>
+ {rows.filter(m=>(m.email||"").toLowerCase().includes(term.toLowerCase())&&(status==="All"||m.banned===(status==="Banned"))).map(m=><div className="member" key={m.id}><span className="memberFace">{m.avatar?<img alt="" loading="lazy" src={m.avatar}/>:<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><circle cx="16" cy="10" r="6"/><path d="M4 28Q4 17 16 17T28 28Z"/></svg>}</span><div><strong>{m.display_name} {m.username&&'@'+m.username}</strong><p>{m.email}</p><small>Joined {new Date(m.joined).toLocaleDateString()} · {m.id===owner?'Owner':m.banned?'Banned':'Active'}</small></div>
  {m.id!==owner&&<><button className="secondary" disabled={busy} onClick={()=>run(m.banned?'unban':'ban',m)}>{m.banned?'Unban':'Ban'}</button><button disabled={busy} className="danger" onClick={()=>run('remove',m)}>Remove</button></>}</div>)}
  <button className="secondary" disabled={busy||page===1} onClick={()=>go(page-1)}>Previous</button> <button className="secondary" disabled={busy} onClick={()=>run()}>{busy?'Loading…':'Refresh'}</button> <button disabled={busy||rows.length<30} className="secondary" onClick={()=>go(page+1)}>Next</button></main>
 }
 const gates=[['Games',Gamepad2,'games'],['ScreenFile',Film,'screenfile'],['Journal',BookOpen,'blogs'],['Updates',Radio,'updates']] as const
 export default function Dashboard({user,route}:{user:User;route:string}){
  if(!['#games','#screenfile','#blogs','#updates','#community','#admin','#inbox','#player','#dashboard','#suggestions'].includes(route.split(/[/?]/)[0])||(route==='#admin'&&user.id!==owner))route='#dashboard'
- const admin=user.id===owner
+ const admin=user.id===owner,days=useVisits()
  const [profile,set]=useState<Profile>({display_name:String(user.user_metadata?.display_name||user.email?.split('@')[0]||'Player').slice(0,50),username:'',avatar:''}),[editing,edit]=useState(false),[counts,count]=useState<(number|null)[]>([]),[ready,loaded]=useState(false),[error,err]=useState('')
  const [light,toggle]=useState(document.documentElement.dataset.theme==='light'),[snow,weather]=useState(localStorage.getItem('savefile-holiday-effects')!=='off')
  useEffect(()=>{db.from('sf_profiles').select('*').eq('id',user.id).maybeSingle().then(({data,error})=>{if(error)return err(error.message);if(data)set(data);loaded(true)})},[user.id])
  useEffect(()=>{if(route==='#dashboard')Promise.all(['savefile_games','screenfile_titles','savefile_posts','savefile_updates'].map(async t=>(await db.from(t).select('id',{count:'exact',head:true})).count)).then(count)},[route])
  const avatar=profile.avatar?<img src={profile.avatar} alt=""/>:profile.display_name[0]
- return <div className="airport" data-room={route.split(/[/?]/)[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
+ return <div className="airport" data-frame={days<20?0:(Math.floor(days/20)-1)%6+1} data-room={route.split(/[/?]/)[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
  <header className="airnav"><a className="airbrand" href="#dashboard"><Brand screen={route.startsWith("#screenfile")}/></a>
  <nav>{[['dashboard','Dashboard'],['community','Community'],...gates.map(([n,,r])=>[r,n]),...(admin?[['admin','Admin']]:[])].map(([r,n])=><a key={r} aria-current={route.split(/[/?]/)[0]==='#'+r?'page':undefined} href={'#'+r}>{n}</a>)}</nav>
  <button aria-label="Christmas snowfall" aria-pressed={snow} onClick={()=>{weather(!snow);localStorage.setItem('savefile-holiday-effects',snow?'off':'on')}}><Snowflake/></button>
  <button aria-label="Switch theme" onClick={()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('savefile-theme',t);toggle(t==='light')}}>{light?<Moon/>:<Sun/>}</button>
- <a href="#inbox" aria-label="Notifications"><Bell size={19}/></a><a className="avi" href="#dashboard" aria-label="My profile">{avatar}</a><button aria-label="Sign out" onClick={()=>db.auth.signOut({scope:'local'})}><LogOut/></button></header>
+ <a href="#inbox" aria-label="Notifications"><Bell size={19}/></a><a className="avi" href="#dashboard" aria-label="My profile">{avatar}</a><button aria-label="Sign out" onClick={async()=>{await disconnect().catch(()=>{});await db.auth.signOut({scope:'local'})}}><LogOut/></button></header>
  {snow&&<div className="flurry" aria-hidden="true"/>}
  {route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library userId={user.id} email={user.email||''}/></Suspense>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs viewer={user.id} userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Suspense fallback={null}><Operations members={<Admin/>}/></Suspense>:route==='#suggestions'?<main className="terminal"><a href="#community">← Community</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#community'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
  <main className="terminal">
  <div className="passport"><section><small>SAVEFILE　 /　 PERSONAL ARCHIVE</small><h1>{profile.display_name}</h1>
  <div className="passenger"><span className="avi">{avatar}</span><div><strong>{admin?"Administrator":"Member"}</strong><p>{profile.username?'@'+profile.username:'Set your username'}</p></div><button disabled={!ready} onClick={()=>edit(true)}>Edit profile</button></div>{error&&<p>{error}</p>}</section>
  <aside><small>LIBRARY</small><b>{counts[0]??'—'} games</b><small>SCREENFILE</small><b>{counts[1]??'—'} titles</b><a href="#screenfile">Open ScreenFile ↗</a></aside></div>
- <div className="refine"><a href="#community">Public profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div><Spotlight/><Stats/><h2 className="board">Your space <small>❄　WINTER EDITION</small></h2>
+ <div className="refine"><a href="#community">Public profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div><Progress days={days}/><Spotlight/><Stats/><h2 className="board">Your space <small>❄　WINTER EDITION</small></h2>
  <div className="gates">{gates.map(([n,Icon,r],i)=><a href={'#'+r} key={r}><small>0{i+1}<ArrowUpRight/></small><Icon size={36}/><h2>{n}</h2><p>{counts[i]??'—'} {['games','movies & series','posts','updates'][i]}</p></a>)}</div>
  {editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p)set(p);edit(false)}}/>}</main>}
  <footer className="endmark"><a href="#dashboard"><Brand screen={route.startsWith("#screenfile")}/></a><span>Games by <a href="https://rawg.io">RAWG</a>　 ·　 Film & TV by <a href="https://www.themoviedb.org">TMDB</a></span><a href="#blogs">Journal</a><a href="#updates">Updates</a><button onClick={()=>window.scrollTo(0,0)}>Back to top ↑</button></footer>

@@ -1,3 +1,4 @@
+import {Alerts} from './Club'
 import {useState} from 'react'
 import {Heading,Loading,useRows,Game} from './Archive'
 import {supabase} from './supabase'
@@ -87,5 +88,5 @@ export function Inbox({uid}:{uid:string}){
  const updates=useRows('savefile_updates'),links=useRows('sf_links'),people=useRows('sf_people','id')
  const key='read-'+uid,[read,mark]=useState(localStorage.getItem(key)||'')
  const items=[...updates.rows.filter(r=>r.published).map(r=>({time:r.created_at,title:r.title,url:'#updates'})),...links.rows.filter(r=>r.target===uid).map(l=>({time:l.created_at,title:'New follower · @'+people.rows.find(p=>p.id===l.actor)?.handle,url:'#player/'+l.actor}))].sort((a,b)=>b.time.localeCompare(a.time))
- return <main className="terminal"><Heading tag="News and followers" title="Notifications"/><button className="ember" onClick={()=>{const stamp=new Date().toISOString();localStorage.setItem(key,stamp);mark(stamp)}}>Mark all read on this device</button>{items.map(r=><a className="dispatch" key={r.time+r.title} href={r.url}>{(!read||Date.parse(r.time)>Date.parse(read))&&'● '}{r.title} · {new Date(r.time).toLocaleDateString()}</a>)}{!items.length&&<p>No notifications yet.</p>}</main>
+ return <main className="terminal"><Heading tag="News and followers" title="Notifications"/><Alerts/><button className="ember" onClick={()=>{const stamp=new Date().toISOString();localStorage.setItem(key,stamp);mark(stamp)}}>Mark all read on this device</button>{items.map(r=><a className="dispatch" key={r.time+r.title} href={r.url}>{(!read||Date.parse(r.time)>Date.parse(read))&&'● '}{r.title} · {new Date(r.time).toLocaleDateString()}</a>)}{!items.length&&<p>No notifications yet.</p>}</main>
 }
