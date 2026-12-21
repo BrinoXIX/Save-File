@@ -147,3 +147,10 @@ body .airport .shelf-heading .shelf-controls{flex-shrink:0}
 .artPanel .refine{flex-wrap:wrap}
 .artPanel .photo-crop input{max-width:100%}
 .artPanel p{color:var(--club-accent)}
+.brandPair{display:inline-flex;vertical-align:middle;align-items:center}
+body .brandPair img{height:26px;width:auto;max-width:100%;border-radius:0;object-fit:contain}
+body .brandPair .inkLogo,html[data-theme=light] body .brandPair .boneLogo{display:none}
+html[data-theme=light] body .brandPair .inkLogo{display:block}
+body .auth-card .brandPair img{height:34px}
+@media(max-width:700px){body .airbrand .brandPair img{height:19px}}
+@media(max-width:365px){body .airbrand .brandPair img{height:15px}}
