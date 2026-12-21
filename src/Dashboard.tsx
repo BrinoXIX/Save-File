@@ -1,4 +1,5 @@
-import {Home,Stats} from './Archive'
+import {Ideas} from './Discussion'
+import {Stats} from './Archive'
 import {Social,Inbox} from './Social'
 import {Bell,Layers} from 'lucide-react'
 import Spotlight from './Spotlight'
@@ -21,27 +22,28 @@ function Editor({profile,id,finish}:{profile:Profile;id:string;finish:(p?:Profil
  useEffect(()=>{dialog.current?.showModal()},[])
  useEffect(()=>{if(img){const size=Math.min(img.width,img.height)/zoom
  canvas.current?.getContext('2d')?.drawImage(img,(img.width-size)*x/100,(img.height-size)*y/100,size,size,0,0,384,384)}},[img,x,y,zoom])
- return <dialog ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)finish()}}><form className="modal edit-form" onSubmit={async e=>{
- e.preventDefault();lock(true)
+ return <dialog className="profileSheet" aria-labelledby="edit-title" ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)finish()}}><form className="identity" onSubmit={async e=>{
+ e.preventDefault();if(!form.display_name.trim())return err('Enter a display name.');lock(true)
  const p={...form,display_name:form.display_name.trim(),avatar:img?canvas.current!.toDataURL('image/jpeg',.87):form.avatar}
  const {error}=await db.from('sf_profiles').upsert({...p,id})
  if(error){err(error.code==='23505'?'Username taken. Choose another.':error.message);lock(false)}else finish(p)
  }}>
- <small>PASSENGER DETAILS</small><h2>Edit profile</h2>
- <label>Name<input required maxLength={50} value={form.display_name} onChange={e=>set({...form,display_name:e.target.value})}/></label>
- <label>Username<input required pattern="[a-z0-9_]{3,25}" title="3–25 letters, digits or underscores" value={form.username} onChange={e=>set({...form,username:e.target.value.toLowerCase()})}/></label>
- <label>Profile photo<input type="file" accept="image/*" onChange={async e=>{
+<header><small>ACCOUNT　 /　 IDENTITY</small><h2 id="edit-title">Edit profile</h2></header>
+<div className="twoPane"><section>{!img&&(form.avatar?<img src={form.avatar} alt="Profile preview"/>:<b>{form.display_name[0]?.toUpperCase()||'?'}</b>)}
+ <label className="filePick">{img||form.avatar?"Change photo":"Upload photo"}<input disabled={busy} type="file" accept="image/*" onChange={async e=>{
  const f=e.target.files?.[0];if(!f)return
  const i=new Image();i.src=URL.createObjectURL(f);lock(true)
  try{await i.decode();image(i);z(1);X(50);Y(50);err('')}catch{err('Try a JPEG or PNG photo.')}finally{URL.revokeObjectURL(i.src);lock(false)}
  }}/></label>
- {img&&<><canvas ref={canvas} width="384" height="384" style={{width:150,borderRadius:'50%',margin:'auto'}}/>
+ {img&&<><canvas aria-label="Profile preview" ref={canvas} width="384" height="384" style={{width:150,borderRadius:'50%',margin:'auto'}}/>
  <label>Zoom<input type="range" min="1" max="5" step=".01" value={zoom} onChange={e=>z(+e.target.value)}/></label>
  <label>Horizontal position<input type="range" value={x} onChange={e=>X(+e.target.value)}/></label>
  <label>Vertical position<input type="range" value={y} onChange={e=>Y(+e.target.value)}/></label></>}
  {(form.avatar||img)&&<button type="button" onClick={()=>{image(undefined);set({...form,avatar:''})}}>Remove photo</button>}
- {error&&<p role="alert">{error}</p>}
- <button disabled={busy} className="primary">Save profile</button><button disabled={busy} type="button" className="secondary" onClick={()=>finish()}>Cancel</button></form></dialog>
+</section><div><h3>{form.display_name}</h3><p>@{form.username||'username'}</p> <label>Name<input required maxLength={50} value={form.display_name} onChange={e=>set({...form,display_name:e.target.value})}/></label>
+ <label>Username<input required pattern="[a-z0-9_]{3,25}" title="3–25 letters, digits or underscores" value={form.username} onChange={e=>set({...form,username:e.target.value.toLowerCase()})}/></label>
+<p>3–25 lowercase letters, numbers or underscores.</p><p>Your profile works across Games and ScreenFile. Manage public visibility in Community.</p></div></div><footer> {error&&<p role="alert">{error}</p>}
+ <button disabled={busy} className="primary">Save profile</button><button disabled={busy} type="button" className="secondary" onClick={()=>finish()}>Cancel</button></footer></form></dialog>
 }
 type Member=Partial<Profile>&{email:string;id:string;joined:string;banned:boolean}
 function Admin(){
@@ -64,6 +66,7 @@ function Admin(){
 }
 const gates=[['Games',Gamepad2,'games'],['ScreenFile',Film,'screenfile'],['Journal',BookOpen,'blogs'],['Updates',Radio,'updates']] as const
 export default function Dashboard({user,route}:{user:User;route:string}){
+ if(!['#games','#screenfile','#blogs','#updates','#community','#admin','#inbox','#player','#dashboard','#suggestions'].includes(route.split(/[/?]/)[0])||(route==='#admin'&&user.id!==owner))route='#dashboard'
  const admin=user.id===owner
  const [profile,set]=useState<Profile>({display_name:String(user.user_metadata?.display_name||user.email?.split('@')[0]||'Player').slice(0,50),username:'',avatar:''}),[editing,edit]=useState(false),[counts,count]=useState<(number|null)[]>([]),[ready,loaded]=useState(false),[error,err]=useState('')
  const [light,toggle]=useState(document.documentElement.dataset.theme==='light'),[snow,weather]=useState(localStorage.getItem('savefile-holiday-effects')!=='off')
@@ -71,20 +74,20 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  useEffect(()=>{if(route==='#dashboard')Promise.all(['savefile_games','screenfile_titles','savefile_posts','savefile_updates'].map(async t=>(await db.from(t).select('id',{count:'exact',head:true})).count)).then(count)},[route])
  const avatar=profile.avatar?<img src={profile.avatar} alt=""/>:profile.display_name[0]
  return <div className="airport" data-room={route.split(/[/?]/)[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
- <header className="airnav"><a className="airbrand" href="#home"><Layers/>SAVEFILE</a>
- <nav>{[['home','Home'],['dashboard','Dashboard'],['community','Community'],...gates.map(([n,,r])=>[r,n]),...(admin?[['admin','Admin']]:[])].map(([r,n])=><a key={r} aria-current={route.split(/[/?]/)[0]==='#'+r?'page':undefined} href={'#'+r}>{n}</a>)}</nav>
+ <header className="airnav"><a className="airbrand" href="#dashboard"><Layers/>SAVEFILE</a>
+ <nav>{[['dashboard','Dashboard'],['community','Community'],...gates.map(([n,,r])=>[r,n]),...(admin?[['admin','Admin']]:[])].map(([r,n])=><a key={r} aria-current={route.split(/[/?]/)[0]==='#'+r?'page':undefined} href={'#'+r}>{n}</a>)}</nav>
  <button aria-label="Christmas snowfall" aria-pressed={snow} onClick={()=>{weather(!snow);localStorage.setItem('savefile-holiday-effects',snow?'off':'on')}}><Snowflake/></button>
  <button aria-label="Switch theme" onClick={()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('savefile-theme',t);toggle(t==='light')}}>{light?<Moon/>:<Sun/>}</button>
  <a href="#inbox" aria-label="Notifications"><Bell size={19}/></a><a className="avi" href="#dashboard" aria-label="My profile">{avatar}</a><button aria-label="Sign out" onClick={()=>db.auth.signOut({scope:'local'})}><LogOut/></button></header>
  {snow&&<div className="flurry" aria-hidden="true"/>}
- {route.split(/[/?]/)[0]==='#games'?<Suspense fallback={<main className="sketch">Loading games…</main>}><Library userId={user.id} email={user.email||''}/></Suspense>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={<main className="terminal">Opening ScreenFile…</main>}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Suspense fallback={<p>Opening operations…</p>}><Operations members={<Admin/>}/></Suspense>:route==='#home'?<Home/>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#community'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
+ {route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library userId={user.id} email={user.email||''}/></Suspense>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs viewer={user.id} userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Suspense fallback={null}><Operations members={<Admin/>}/></Suspense>:route==='#suggestions'?<main className="terminal"><a href="#community">← Community</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#community'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
  <main className="terminal">
- <div className="passport"><section><small>WINTER EDITION　 /　 SAVEFILE</small><h1>Welcome, {profile.display_name}</h1>
- <div className="passenger"><span className="avi">{avatar}</span><div><strong>{profile.display_name}</strong><p>{profile.username?'@'+profile.username:'Set your username'}</p></div><button disabled={!ready} onClick={()=>edit(true)}>Edit profile</button></div>{error&&<p>{error}</p>}</section>
- <aside><small>LIBRARY</small><b>{counts[0]??'—'} games</b><small>SCREENFILE</small><b>{counts[1]??'—'} titles</b><div className="barcode"/></aside></div>
- <div className="refine"><a href="#community">Public profile</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div><Stats/><Spotlight/><h2 className="board">Your space <small>❄　WINTER EDITION</small></h2>
+ <div className="passport"><section><small>SAVEFILE　 /　 PERSONAL ARCHIVE</small><h1>{profile.display_name}</h1>
+ <div className="passenger"><span className="avi">{avatar}</span><div><strong>{admin?"Administrator":"Member"}</strong><p>{profile.username?'@'+profile.username:'Set your username'}</p></div><button disabled={!ready} onClick={()=>edit(true)}>Edit profile</button></div>{error&&<p>{error}</p>}</section>
+ <aside><small>LIBRARY</small><b>{counts[0]??'—'} games</b><small>SCREENFILE</small><b>{counts[1]??'—'} titles</b><a href="#screenfile">Open ScreenFile ↗</a></aside></div>
+ <div className="refine"><a href="#community">Public profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div><Spotlight/><Stats/><h2 className="board">Your space <small>❄　WINTER EDITION</small></h2>
  <div className="gates">{gates.map(([n,Icon,r],i)=><a href={'#'+r} key={r}><small>0{i+1}<ArrowUpRight/></small><Icon size={36}/><h2>{n}</h2><p>{counts[i]??'—'} {['games','movies & series','posts','updates'][i]}</p></a>)}</div>
  {editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p)set(p);edit(false)}}/>}</main>}
- <footer className="endmark"><a href="#home">SAVEFILE</a><span>Games by <a href="https://rawg.io">RAWG</a>　 ·　 Film & TV by <a href="https://www.themoviedb.org">TMDB</a></span><a href="#blogs">Journal</a><a href="#updates">Updates</a><button onClick={()=>window.scrollTo(0,0)}>Back to top ↑</button></footer>
+ <footer className="endmark"><a href="#dashboard">SAVEFILE</a><span>Games by <a href="https://rawg.io">RAWG</a>　 ·　 Film & TV by <a href="https://www.themoviedb.org">TMDB</a></span><a href="#blogs">Journal</a><a href="#updates">Updates</a><button onClick={()=>window.scrollTo(0,0)}>Back to top ↑</button></footer>
  </div>
 }

@@ -1,9 +1,10 @@
+import {Ideas} from './Discussion'
 import {useEffect,useState,ReactNode} from 'react'
 import {supabase} from './supabase'
 import {useRows,Bars,Metrics,Loading} from './Archive'
 const db=supabase!
 type Row=Record<string,any>
-const tabs=['Overview','Members','Catalogue','Community','Reports','Announcements','Settings','Activity log']
+const tabs=['Overview','Members','Suggestions','Catalogue','Community','Reports','Announcements','Settings','Activity log']
 const blank={title:'',art:'',poster:'',description:'',genre:'',featured:false}
 export default function Operations({members}:{members:ReactNode}){
  const [tab,choose]=useState('Overview'),[stats,set]=useState<Row>(),[message,msg]=useState(''),[draft,edit]=useState<Row|null>(null),[busy,lock]=useState(false),[filter,by]=useState('All'),[query,search]=useState(''),[page,go]=useState(0)
@@ -20,10 +21,10 @@ export default function Operations({members}:{members:ReactNode}){
  <section><small>Operations　/　{new Date().toLocaleDateString()}</small><h1>{tab}</h1>
  <p role="status">{message||data.error}</p>
  {tab==='Overview'?stats?<><Metrics items={{Members:stats.members,Games:stats.games,'Screen titles':stats.screen,'Play logs':stats.sessions}}/><h2>Signups · last 14 days (UTC)</h2><Bars values={Array.from({length:14},(_,i)=>{const day=new Date(Date.now()-(13-i)*86400000).toISOString().slice(0,10);return {label:day.slice(8),count:(stats.joins||[]).filter((v:string)=>v===day).length}})}/></>:!message&&<Loading error=""/>:
- tab==='Members'?members:
+ tab==='Members'?members:tab==='Suggestions'?<Ideas admin/>:
  tab==='Announcements'?<div className="refine"><a href="#updates">Manage updates & notifications ↗</a><a href="#blogs">Manage editorial posts ↗</a></div>:
- tab==='Settings'?data.rows[0]&&<form className="edit-form" key={JSON.stringify(data.rows[0])} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(confirm('Apply these settings across SaveFile?'))void save(db.from('sf_rules').update({headline:f.get('headline'),publishing:f.has('publish'),connections:f.has('connect')}).eq('id',1))}}>
- <label>Homepage kicker<input name="headline" required maxLength={90} defaultValue={data.rows[0].headline}/></label>
+ tab==='Settings'?data.rows[0]&&<form className="edit-form" key={JSON.stringify(data.rows[0])} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(confirm('Apply these settings across SaveFile?'))void save(db.from('sf_rules').update({publishing:f.has('publish'),connections:f.has('connect')}).eq('id',1))}}>
+ 
  <h2>Community security</h2><label><input type="checkbox" name="publish" defaultChecked={data.rows[0].publishing}/> Allow public profiles and game publishing</label>
  <label><input type="checkbox" name="connect" defaultChecked={data.rows[0].connections}/> Allow new follows</label><p>Disabling either option pauses new activity. Existing posts remain visible until unpublished.</p><button disabled={busy} className="ember">Save changes</button></form>:
  <>

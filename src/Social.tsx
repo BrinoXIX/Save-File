@@ -11,7 +11,7 @@ export function Social({uid='',player='',guest=false}:{uid?:string;player?:strin
  const [search,find]=useState('')
  if(people.loading||feed.loading||people.error||feed.error)return <Loading error={people.error||feed.error}/>
  const refresh=()=>{people.refresh();feed.refresh()}
- return <main className="terminal social">
+ return <main className="terminal social">{!guest&&!player&&<a className="ideaLink" href="#suggestions">Suggest a feature or improvement ↗</a>}
  {guest&&<a className="airbrand" href="/">SaveFile ↗</a>}
  {player?<>{person?<><Identity person={person}/><p>{person.bio}</p>
  <Heading title={collection||'Published games'} tag="Public archive"/>
@@ -46,8 +46,8 @@ function Network({uid,player,profiles,entries,refresh,msg}:{uid:string;player:st
  }
  function share(){
  const g=myGames.find(t=>t.id===game)
- if(!g||!confirm('Publish '+g.title+', cover, rating, review and collection name to the web? Private notes and screenshots stay private.'))return
- void act(async()=>await db.from('sf_entries').upsert({author:uid,game:g.id,title:g.title,poster:g.poster.startsWith('https://')?g.poster:'',rating:g.rating,review:g.review||'',shelf:g.shelf||'',created_at:new Date().toISOString()},{onConflict:'author,game'}))
+ if(!g||!confirm('Publish '+g.title+', cover, rating and collection name to the web? Private notes and screenshots stay private.'))return
+ void act(async()=>await db.from('sf_entries').upsert({author:uid,game:g.id,title:g.title,poster:g.poster.startsWith('https://')?g.poster:'',rating:g.rating,review:'',shelf:g.shelf||'',created_at:new Date().toISOString()},{onConflict:'author,game'}))
  }
  if(player)return <div className="refine"><a href="#community">← Players</a>{me&&player!==uid&&<button disabled={busy||(!following.includes(player)&&!rules.rows[0]?.connections)} onClick={()=>act(async()=>following.includes(player)?await db.from('sf_links').delete().eq('actor',uid).eq('target',player):await db.from('sf_links').insert({target:player}))}>{following.includes(player)?'Unfollow':'Follow'}</button>}{player!==uid&&<button onClick={()=>report(player,msg)}>Report profile</button>}</div>
  return <>
@@ -59,7 +59,7 @@ function Network({uid,player,profiles,entries,refresh,msg}:{uid:string;player:st
  <div className="refine"><button disabled={!canWrite||busy} onClick={publish}>{me?'Update public profile':'Publish profile'}</button>
  {!canWrite&&<span>Publishing paused</span>}
  {me&&<><a href={'#player/'+uid}>View profile</a><button onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+'/#player/'+uid);msg('Public link copied.')}catch{msg(location.origin+'/#player/'+uid)}}}>Copy public link</button><button disabled={busy} onClick={()=>{if(confirm('Unpublish profile, posts and follow connections? Your private library stays intact.'))void act(async()=>await db.from('sf_people').delete().eq('id',uid))}}>Go private</button></>}</div>
- {me&&<div className="refine"><select aria-label="Game to publish" value={game} onChange={e=>select(e.target.value)}><option value="">Choose a game</option>{myGames.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}</select><button disabled={!game||busy||!canWrite} onClick={share}>Publish game & review</button></div>}
+ {me&&<div className="refine"><select aria-label="Game to publish" value={game} onChange={e=>select(e.target.value)}><option value="">Choose a game</option>{myGames.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}</select><button disabled={!game||busy||!canWrite} onClick={share}>Publish game</button></div>}
  </section>
  <Heading title="Leaderboard" tag="Ranked by games published"/>
  <ol className="rank">{profiles.map(p=>({...p,total:entries.filter(e=>e.author===p.id).length} as Row)).sort((a,b)=>b.total-a.total).slice(0,10).map(p=><li key={p.id}><a href={'#player/'+p.id}>@{p.handle}</a> · {p.total} games</li>)}</ol>
