@@ -57,20 +57,21 @@ export function Alerts(){
  <p role="status">{message}</p></section>
 }
 export function useVisits(){
- const [days,set]=useState(0)
+ const [days,set]=useState(0),[award,show]=useState<number|null>(null)
  useEffect(()=>{
  let last=''
  const visit=async()=>{
  const day=new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})
  if(document.hidden||last===day)return
- const {data,error}=await db.rpc('club_visit')
- if(!error){set(data);last=day}
+ const {data,error}=await db.rpc('visit_receipt')
+ if(!error){set(data.days);show(old=>old&& !data.earned?old:data.earned);last=day}
  }
  void visit();document.addEventListener('visibilitychange',visit)
  window.addEventListener('focus',visit)
  return()=>{document.removeEventListener('visibilitychange',visit);window.removeEventListener('focus',visit)}
  },[])
- return days
+ useEffect(()=>{if(award===null)return;const t=setTimeout(()=>show(null),4800);return()=>clearTimeout(t)},[award])
+ return {days,award,dismiss:()=>show(null)}
 }
 const metals=['Copper','Jade','Sapphire','Ruby','Gold','Prism']
 export function Progress({days}:{days:number}){

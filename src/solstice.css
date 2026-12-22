@@ -1,0 +1,88 @@
+body .airport,body .auth-shell{
+ --club-bg:#120f1d;--club-panel:#211b31;--club-text:#fff5ed;--club-muted:#cbbfd7;--club-accent:#ff97b1;--club-line:#f5d4fd2b;
+ --spot:#ff7c9c;--palm:#76ecd4;--sky:url(/coast.webp);--glass:linear-gradient(133deg,#30223a,#1b1729);--wash:#442439;--field:#161220;--frost:#171220f2;
+ --bg:var(--club-bg);--text:var(--club-text);--surface:var(--club-panel);--muted:var(--club-muted);--line:var(--club-line);--blue:var(--club-accent);--signal:var(--spot);
+ background:radial-gradient(ellipse 90% 720px at 80% 0%,var(--wash),transparent),var(--club-bg);color:var(--club-text)
+}
+body .airport[data-room=screenfile],body .auth-shell[data-world=screen]{
+ --club-bg:#061411;--club-panel:#10251f;--club-accent:#f7cd75;--club-muted:#b8d5c9;--club-line:#a6d5bd38;
+ --spot:#ffce76;--palm:#80ffc0;--sky:url(/eclipse.webp);--glass:linear-gradient(132deg,#163d2d,#0d1c19);--wash:#1f4032;--field:#081612;--frost:#0b211bed;--signal:var(--spot)
+}
+html[data-theme=light] body :is(.airport,.auth-shell){--club-bg:#fff7ee;--club-panel:#fffdfa;--club-text:#231427;--club-line:#4727412e;--club-muted:#625265;--club-accent:#aa2351;--palm:#00614a;--field:white;--wash:#f7ddd9;--glass:linear-gradient(132deg,#fff,#ffede6);--frost:#fffbf4f5}
+html[data-theme=light] body .airport[data-room=screenfile]{--club-bg:#edf5eb;--club-accent:#145538;--wash:#d7eadc;--glass:linear-gradient(132deg,#fff,#e3efe6)}
+body .auth-shell.holiday-auth[data-world]{background:linear-gradient(90deg,#100817b3,#10081733,#100817bb),var(--login-art,var(--sky)) 65% center/cover!important}
+body .airport .airnav nav a[aria-current=page]{background:var(--spot);color:#18101c;box-shadow:none}
+body .airport .airnav nav a:hover{color:var(--club-accent)}
+body .airport .airnav nav a[aria-current=page]:hover{color:#15101b}
+body .airport .scrollMeter{background:linear-gradient(90deg,var(--spot),var(--palm))}
+body .airport[data-room] :is(.primary,.sf-primary,.club-primary,.ember,.focusActions button:first-child),body .auth-shell[data-world] .auth-card .auth-submit{border-radius:24px!important;background:var(--spot)!important;color:#170d1a!important}
+body .airport[data-room] :is(.terminal,.spread,.ops,.passport) small{color:var(--palm)!important}
+body .airport :is(.board,h1,h2,h3){letter-spacing:-.045em;text-wrap:balance}
+body .airport .terminal>h1,body .airport .board,body .airport .spread h2,body .airport .journal-layout .blogs-heading h2{font-style:italic;letter-spacing:-.065em}
+body .airport[data-room] .passport,.district{background:linear-gradient(90deg,#0c0716cb,transparent 70%),var(--sky) center/cover!important;position:relative;isolation:isolate;overflow:hidden}
+body .airport .passport{min-height:clamp(320px,31vw,520px);border:1px solid #ffffff24}
+body .airport .passport aside{align-self:flex-end}
+body .airport .passport h1{color:white;font-style:italic}
+.district{height:clamp(145px,18vw,345px);background-position:center 56%!important;margin-bottom:6px}
+body .airport[data-room=screenfile] .district{background-position:center 40%!important}
+.festive{position:absolute;inset:0;z-index:-1;pointer-events:none}
+body .airport :is(.district,.festive) .christmas-scene{display:block!important;position:absolute;right:3%;bottom:-3%;width:auto;height:68%;max-width:27%;opacity:1;transform:none}
+body .airport .festive .christmas-scene{right:25%;height:54%}
+body .airport :is(.district,.festive) .santa-flight{display:block!important;position:absolute;top:6%;left:32%;width:clamp(92px,14vw,250px);animation:sleighRide 21s linear infinite;opacity:1}
+.santa-flight svg{width:100%;height:auto}
+@keyframes sleighRide{0%{transform:translateX(-60vw)}50%{transform:translate(15vw,18px)}100%{transform:translateX(85vw)}}
+.festoon{position:relative;z-index:4;pointer-events:none}
+body .festoon .holiday-lights{display:flex!important;position:absolute;inset:0 0 auto;width:100%;height:18px;justify-content:space-around}
+body .festoon .holiday-lights span{display:block;width:5px;height:12px;border-radius:5px;color:#ffc765;background:currentColor;box-shadow:0 0 12px currentColor}
+.festoon span:nth-child(3n){color:#5beecd!important}
+.festoon span:nth-child(3n+1){color:#ff6384!important}
+body .airport .flurry{opacity:.52;pointer-events:none}
+body .airport :is(.myTake,.member,.spotList,.gates a,.update-entry,.blog-card,.ops aside,.overview){background:var(--glass);border-radius:18px;border:1px solid var(--club-line)}
+body .airport .gates a:hover{border-color:var(--spot);transform:translateY(-4px)}
+body .airport .refine a,body .airport .refine button{border-radius:24px}
+body .airport .founder{display:inline-block;color:#301505;background:linear-gradient(110deg,#ffe698,#ffb457);border-radius:30px;font:900 11px/1.2 Arial;letter-spacing:.1em;padding:7px 12px;vertical-align:middle}
+body .award{position:fixed;z-index:600;right:4%;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;text-align:left;gap:4px;padding:20px 32px;color:#190d19;background:linear-gradient(120deg,#ffda80,var(--spot));border-radius:22px;box-shadow:0 16px 55px #0006;animation:rewardIn .4s ease-out}
+.award b{font-size:24px;font-style:italic}
+@keyframes rewardIn{from{opacity:0;transform:translateY(50px) rotate(-4deg)}}
+.passportPage,.circle{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(18px,4vw,75px);align-items:start}
+.passportPage canvas{display:block;width:100%;max-width:480px;border:1px solid #fff3;border-radius:26px;box-shadow:0 20px 70px #0005;margin:auto}
+.passportPage h1{font:italic 900 clamp(42px,6vw,94px)/.96 var(--heading);margin:18px 0}
+.passportPage h2{margin:38px 0 12px}
+.passportPage p,.circle p{line-height:1.6;color:var(--club-muted)}
+.motionGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:22px}
+.motionGrid button{display:grid;gap:8px;padding:7px;border-radius:14px;background:var(--club-panel);font-size:13px}
+.motionGrid button[aria-pressed=true]{outline:2px solid var(--spot)}
+.motionGrid button:disabled{filter:grayscale(1);opacity:.56}
+.floatFace,.motionGrid button span{display:block;position:relative;overflow:hidden;isolation:isolate;border-radius:50%;width:100%;aspect-ratio:1}
+.motionGrid img,.floatFace img{width:100%;height:100%;object-fit:cover}
+body .airport .floatFace img{animation:livePose 4s ease-in-out infinite alternate}
+.floatFace:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 36%,#fff7 50%,transparent 64%);animation:glint 4s ease-in-out infinite}
+.motion2,.motion5{--angle:6deg}
+.motion3,.motion6{--zoom:1.24}
+@keyframes livePose{from{transform:scale(1.04)}to{transform:scale(var(--zoom,1.16)) rotate(var(--angle,-4deg))}}
+@keyframes glint{0%,65%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.shareLine{display:flex;gap:12px;align-items:center;margin:20px 0;font-size:16px}
+.shareLine input{width:22px;height:22px;accent-color:var(--spot)}
+.circle{grid-template-columns:minmax(250px,1fr) minmax(0,2fr);gap:22px}
+.circle>aside,.circle>section{border:1px solid var(--club-line);background:var(--glass);border-radius:22px;padding:clamp(16px,2vw,30px)}
+.circle aside{max-height:68vh;overflow:auto}
+.circle aside section{padding:17px 0 8px;border-bottom:1px solid var(--club-line)}
+.circle aside a{display:flex;align-items:center;gap:9px;color:var(--club-text);text-decoration:none;font-weight:800;flex-wrap:wrap}
+.circle aside img{width:42px;height:42px;border-radius:50%}
+.circle input{width:100%;min-width:0;border:1px solid var(--club-line);padding:14px;border-radius:16px;background:var(--field);color:inherit;font-size:16px}
+.circle .refine{margin:12px 0;gap:7px}
+.circle .refine button{font-size:14px;padding:9px 14px}
+.circle .refine [aria-pressed=true]{background:var(--spot);color:#121018}
+.emptyChat{min-height:245px;display:grid;place-content:center;text-align:center}
+.threadBox,.friendShelf{height:42dvh;overflow:auto;overscroll-behavior:contain;margin:12px 0}
+.threadBox>div{width:fit-content;max-width:85%;padding:12px 17px;border-radius:16px 16px 16px 2px;background:var(--field);margin:12px 0}
+.threadBox .mine{margin-left:auto;background:var(--wash);border-radius:16px 16px 2px}
+.threadBox p{white-space:pre-wrap;color:inherit;overflow-wrap:anywhere}
+.threadBox time,.threadBox button{font-size:12px;color:var(--club-muted);margin-right:10px}
+.conversation form{display:flex;gap:8px}
+.friendShelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:14px;font-size:14px}
+.friendShelf img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;margin-bottom:8px}
+@media(max-width:1250px){body .airport .airnav{flex-wrap:wrap}body .airport .airnav nav{width:100%;order:10;overflow:auto;justify-content:flex-start}body .airport .airbrand{margin-right:auto}}
+@media(max-width:760px){.passportPage,.circle{grid-template-columns:1fr}.circle aside{max-height:36dvh}.district{background-position:68% center!important}.passportPage canvas{max-width:300px}body .airport .passport{padding-top:74px;background-position:62% center!important}body .airport .festive .christmas-scene{right:1%;height:32%;bottom:35%}.motionGrid{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){body .airport .floatFace img,.floatFace:after,body .airport :is(.district,.festive) .santa-flight,.award{animation:none!important}}
+.circle .peek{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px;font-size:14px}.peek b{color:var(--club-accent)}
