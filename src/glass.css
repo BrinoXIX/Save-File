@@ -1,0 +1,738 @@
+#root .airport[data-room] {
+  --source: #62f5b0;
+  --tint: #62f5b01c;
+  --mark: #83f0bf;
+  padding-top: calc(13px + env(safe-area-inset-top));
+  background:
+    radial-gradient(ellipse 76% 460px at 12% 0, var(--tint), transparent),
+    var(--club-bg);
+}
+#root .airport[data-room="screenfile"] {
+  --source: #ff776a;
+  --tint: #fa635426;
+  --mark: #ff9486;
+}
+html[data-theme="light"] #root .airport[data-room] {
+  --mark: #006945;
+}
+html[data-theme="light"] #root .airport[data-room="screenfile"] {
+  --mark: #ae2927;
+}
+#root .airport .airnav {
+  top: calc(12px + env(safe-area-inset-top)) !important;
+  width: min(96%, 1640px);
+  margin: 0 auto;
+  padding: 10px clamp(14px, 2vw, 34px) !important;
+  background: var(--frost) !important;
+  border: 1px solid #ffffff30;
+  border-radius: 40px !important;
+  box-shadow:
+    inset 0 1px 1px #ffffff26,
+    0 10px 36px #0002;
+  isolation: isolate;
+  z-index: 120;
+}
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  #root .airport .airnav {
+    background:
+      linear-gradient(125deg, #ffffff10, transparent 60%), #0b161aba !important;
+    -webkit-backdrop-filter: blur(25px) saturate(155%);
+    backdrop-filter: blur(25px) saturate(155%);
+  }
+  #root .airport[data-room="screenfile"] .airnav {
+    background: #211217b8 !important;
+  }
+  html[data-theme="light"] #root .airport[data-room] .airnav {
+    background: #fffef5c7 !important;
+    border-color: white;
+  }
+}
+#root .airnav nav a {
+  border-radius: 40px;
+  color: var(--club-text);
+  font-weight: 600;
+}
+#root .airport .airnav nav a:hover {
+  background: var(--tint);
+  color: var(--mark);
+}
+#root .airport .airnav nav a[aria-current="page"] {
+  background: var(--source);
+  color: #081b17;
+  box-shadow: 0 3px 14px var(--tint);
+}
+#root .airport .airnav nav a[aria-current="page"] svg {
+  color: inherit;
+}
+#root .airport .airnav .brandPair img {
+  height: auto;
+  width: 100%;
+  max-height: 39px;
+  object-position: left;
+}
+#root .airport .airnav .brandPair {
+  width: clamp(121px, 10vw, 164px);
+}
+#root .airport[data-room="screenfile"] .airnav .brandPair {
+  width: clamp(130px, 11vw, 180px);
+}
+#root .airnav nav[data-open="true"] {
+  border-radius: 21px;
+}
+#root .entry3 .brandPair {
+  width: 183px;
+}
+#root .entry3 .brandPair img {
+  width: 100%;
+  height: 44px;
+  object-position: left;
+}
+#root .entry3[data-world="game"] {
+  --spot: #62f5b0;
+  --club-accent: #83f0bf;
+}
+#root .entry3[data-world="screen"] {
+  --spot: #ff8479;
+  --club-accent: #ff9b8f;
+}
+#root .airport :is(.cinema-main, .screenfile .sf-main) {
+  width: min(92%, 1480px) !important;
+  max-width: 1480px !important;
+  padding: 30px 0 0 !important;
+  margin-inline: auto !important;
+}
+#root .gameMast,
+.filmTop,
+.filmFilters,
+.filmButtons,
+.turnFilm,
+.gameControls,
+.launchOpen,
+.moreFilters,
+.filmTop label,
+.filmInfo small,
+.gameMast > button,
+.filmButtons button,
+.filmFilters > div,
+.picks button,
+.picks h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#root .gameMast {
+  margin-bottom: 20px;
+  color: var(--club-text);
+}
+#root .gameMast h1 {
+  font-size: clamp(32px, 3vw, 54px);
+  margin: 0 auto 0 0;
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+#root .gameMast > button,
+.moreFilters,
+.filmTop label,
+.filmFilters select {
+  border: 1px solid var(--club-line);
+  border-radius: 14px;
+  background: var(--club-panel);
+  color: var(--club-text);
+  padding: 11px;
+  min-height: 43px;
+  justify-content: center;
+}
+#root .gameMast .randomPlay,
+.launchOpen,
+.filmButtons button:first-child {
+  background: var(--source);
+  color: #0a1916;
+  border: 0;
+  font-weight: 750;
+  font-size: 15px;
+  padding: 13px 20px;
+  border-radius: 13px;
+  gap: 9px;
+}
+.launchGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(275px, 26%);
+  gap: 18px;
+}
+.launchStage,
+.theatre,
+.marquee {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #09171a var(--sky) center/cover;
+  color: white;
+}
+.launchStage {
+  display: flex;
+  align-items: end;
+  padding: clamp(26px, 3.2vw, 56px);
+  min-height: clamp(390px, 33vw, 540px);
+}
+.launchStage .launchBackdrop,
+.theatre .still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  animation: expose 0.65s ease-out;
+}
+.launchStage:before,
+.marquee:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #030e12f5, transparent 87%),
+    linear-gradient(90deg, #0011178c, transparent 80%);
+}
+.pinGame {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #fff5;
+  background: #081516a8;
+  color: white;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.launchCopy {
+  max-width: min(90%, 650px);
+  animation: arrive 0.35s ease-out;
+}
+#root .launchCopy small,
+#root .filmInfo small {
+  font: 700 12px monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--source);
+}
+#root .launchCopy h2,
+#root .filmInfo h1 {
+  color: #fffdf6;
+  font-size: clamp(36px, 4.4vw, 74px);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.launchCopy h2 img,
+.filmInfo .titleArt {
+  width: auto;
+  max-height: 125px;
+  max-width: min(100%, 400px);
+  display: block;
+  object-fit: contain;
+  object-position: left;
+}
+#root .launchCopy p,
+#root .filmInfo p {
+  font-size: 15px;
+  color: #f0efeb;
+  line-height: 1.55;
+  margin: 0 0 22px;
+}
+.picks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px;
+  border: 1px solid var(--club-line);
+  border-radius: 24px;
+  background: var(--club-panel);
+  min-width: 0;
+}
+#root .picks h2 {
+  color: var(--club-text);
+  font-size: 20px;
+  margin: 0 6px 9px;
+}
+.picks h2:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mark);
+}
+.picks button {
+  border-radius: 14px;
+  padding: 7px;
+  text-align: left;
+  font-size: 14px;
+  transition:
+    background 0.22s,
+    color 0.22s;
+  color: var(--club-text);
+}
+.picks button:is(:hover, [aria-pressed="true"]) {
+  background: var(--tint);
+  color: var(--mark);
+}
+.picks img,
+.picks b {
+  width: 41px;
+  height: 51px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+.picks button span:first-of-type {
+  min-width: 0;
+}
+.picks strong,
+.picks small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picks small {
+  margin-top: 4px;
+  color: var(--club-muted);
+}
+.picks button span:last-child {
+  margin-left: auto;
+  font-size: 24px;
+}
+.picks button.moreGames {
+  margin-top: auto;
+  justify-content: center;
+  border: 1px dashed var(--club-line);
+  min-height: 40px;
+  color: var(--mark);
+  font-weight: 700;
+}
+#root .airport .cinema-content {
+  margin-top: 30px;
+  padding: 0 !important;
+}
+#root .holiday-welcome h2,
+#root .cinemaBrowse .filmTop h2 {
+  font-size: clamp(27px, 2.6vw, 44px);
+  color: var(--club-text);
+  letter-spacing: -0.055em;
+}
+#root .airport .gameControls {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+#root .gameControls .cinema-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 510px;
+  min-width: 0;
+}
+#root .gameControls .cinema-search {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+}
+#root .gameControls .collection-chips {
+  display: flex;
+  overflow: auto;
+  max-width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  gap: 4px;
+}
+#root .gameControls .collection-chips button {
+  flex: none;
+  font-size: 13px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 12px;
+}
+#root .gameControls .collection-chips button.active,
+#root .gameControls .cinema-view button.active {
+  background: var(--source) !important;
+}
+#root #gameFilters[hidden] {
+  display: none;
+}
+#root .airport .film-rail .film-card {
+  flex: 0 0 clamp(152px, 14vw, 228px) !important;
+}
+#root .airport .film-rail {
+  gap: 16px !important;
+}
+.theatre {
+  background: #130b0e;
+}
+.marquee {
+  display: flex;
+  align-items: center;
+  gap: clamp(26px, 4.3vw, 85px);
+  padding: clamp(34px, 4.5vw, 70px) 6%;
+  min-height: clamp(390px, 34vw, 555px);
+  background-color: #170c10;
+}
+.marquee:before {
+  background:
+    linear-gradient(90deg, #11080ce8 0%, #160c10be 52%, #140a0f4d),
+    linear-gradient(0deg, #170e11b5, transparent);
+}
+.ticketPoster {
+  width: clamp(180px, 17vw, 270px);
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 9px;
+  box-shadow:
+    0 22px 36px #0008,
+    0 0 0 1px #fff4;
+  transform: perspective(900px) rotateY(9deg) rotateZ(-3deg);
+  transition: 0.35s;
+}
+.ticketPoster:hover {
+  transform: perspective(900px) rotateY(0) translateY(-5px);
+}
+.filmInfo {
+  width: min(640px, 60%);
+  animation: arrive 0.45s ease-out;
+}
+#root .filmInfo h1 {
+  font:
+    500 clamp(40px, 4.8vw, 78px)/1 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+#root .filmInfo .plot {
+  color: #d9ced1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.filmButtons button {
+  padding: 12px 17px;
+  font-weight: 650;
+  background: #120f1499;
+  border: 1px solid #fff6;
+  color: white;
+  border-radius: 13px;
+}
+.turnFilm {
+  position: absolute;
+  bottom: 22px;
+  right: 24px;
+  border-radius: 40px;
+  background: #0f060bd9;
+  border: 1px solid #ffffff40;
+  font: 600 13px monospace;
+  padding: 4px;
+}
+.turnFilm button {
+  width: 37px;
+  height: 37px;
+  color: white;
+  font-size: 22px;
+  border-radius: 50%;
+}
+.turnFilm button:hover,
+.filmButtons button:hover,
+.launchOpen:hover,
+.gameMast > button:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 0 0 1px #ffffff70;
+}
+.filmTop {
+  margin: 38px 0 22px;
+  flex-wrap: wrap;
+}
+#root .filmTop h2 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+.filmTop a {
+  color: var(--mark);
+  font-size: 14px;
+  margin-left: 8px;
+  text-decoration: none;
+}
+.filmTop label {
+  margin-left: auto;
+  width: min(350px, 100%);
+  padding-inline: 16px;
+}
+#root .filmTop input {
+  background: none;
+  color: var(--club-text);
+  border: 0;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  font-size: 16px;
+}
+.filmFilters {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--club-line);
+  padding: 13px 0;
+}
+.filmFilters button {
+  padding: 10px 16px;
+  color: var(--club-muted);
+  font-size: 15px;
+  border-radius: 40px;
+}
+.filmFilters button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--mark);
+  font-weight: 700;
+}
+#root .screenRow > h3 {
+  font-size: 24px;
+  margin: 32px 0 19px;
+  color: var(--club-text);
+}
+.screenRow > h3 span {
+  font: 500 14px monospace;
+  color: var(--mark);
+  margin-left: 8px;
+}
+.posterWall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 26px 17px;
+}
+#root .posterWall .sf-poster {
+  aspect-ratio: 2/3;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#root .posterWall .sf-card h3 {
+  color: var(--club-text);
+  font-size: 16px;
+}
+#root .posterWall .sf-card p {
+  color: var(--club-muted);
+}
+@keyframes expose {
+  from {
+    transform: scale(1.045);
+    opacity: 0.65;
+  }
+}
+@media (max-width: 1050px) {
+  .launchGrid {
+    grid-template-columns: 100%;
+    gap: 10px;
+  }
+  .picks {
+    flex-direction: row;
+    overflow: auto;
+    padding: 9px;
+    border-radius: 18px;
+  }
+  .picks button {
+    flex: none;
+    max-width: 195px;
+  }
+  .picks button.moreGames {
+    margin: 0;
+    min-width: 130px;
+  }
+  #root .picks h2,
+  .picks button span:last-child {
+    display: none;
+  }
+  .picks img,
+  .picks b {
+    width: 32px;
+    height: 42px;
+  }
+  .marquee {
+    padding-bottom: 84px;
+  }
+}
+@media (max-width: 760px) {
+  #root .airport[data-room] {
+    padding-top: calc(8px + env(safe-area-inset-top));
+  }
+  #root .airport .airnav {
+    top: calc(8px + env(safe-area-inset-top)) !important;
+    padding: 7px 11px !important;
+    gap: 5px;
+  }
+  #root .airport[data-room] .airnav .brandPair {
+    width: clamp(79px, 26vw, 123px);
+  }
+  #root .airport .airnav nav[data-open="true"] {
+    top: calc(100% + 9px);
+    background: var(--club-panel);
+    box-shadow: 0 16px 40px #0005;
+  }
+  #root .airport :is(.cinema-main, .screenfile .sf-main) {
+    padding-top: 20px !important;
+  }
+  #root .gameMast {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  #root .gameMast > button {
+    padding: 9px;
+    min-height: 39px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .launchStage {
+    min-height: 350px;
+    padding: 23px;
+    border-radius: 19px;
+  }
+  .launchCopy {
+    max-width: 100%;
+  }
+  .launchStage:before {
+    background: linear-gradient(0deg, #031016 0%, #031016ac 53%, transparent);
+  }
+  #root .launchCopy p,
+  #root .filmInfo p {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  #root .gameControls .cinema-tools {
+    flex-wrap: wrap;
+  }
+  #root .gameControls .cinema-search {
+    flex: 1 1 100%;
+  }
+  #root .gameControls .cinema-sort {
+    min-width: 0;
+    flex: 1;
+  }
+  #root .gameControls .moreFilters {
+    gap: 6px;
+    font-size: 13px;
+    padding: 8px;
+  }
+  #root .gameControls .collection-chips {
+    width: 100%;
+  }
+  #root .airport .film-rail .film-card {
+    flex-basis: 43vw !important;
+  }
+  .marquee {
+    padding: 34px 20px 76px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 21px;
+  }
+  .marquee:before {
+    background: linear-gradient(#17091055, #170910e8 48%, #170910);
+  }
+  .ticketPoster {
+    width: 108px;
+    justify-self: center;
+  }
+  .filmInfo {
+    width: 100%;
+    text-align: center;
+  }
+  #root .filmInfo small,
+  .filmButtons {
+    justify-content: center;
+  }
+  #root .filmInfo h1 {
+    font-size: 35px;
+  }
+  .filmInfo .titleArt {
+    margin: auto;
+    max-height: 78px;
+    object-position: center;
+  }
+  #root .filmInfo .plot {
+    -webkit-line-clamp: 2;
+  }
+  .filmButtons {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #root .filmButtons button {
+    font-size: 14px;
+    padding: 12px;
+    gap: 6px;
+  }
+  .turnFilm {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 16px;
+    white-space: nowrap;
+  }
+  .filmTop label {
+    width: 100%;
+  }
+  .filmTop a {
+    margin-left: auto;
+  }
+  .filmFilters > div {
+    gap: 3px;
+  }
+  .filmFilters button {
+    padding: 10px 13px;
+    font-size: 14px;
+  }
+  .filmFilters select {
+    width: 100%;
+    font-size: 16px;
+  }
+  .posterWall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticketPoster,
+  .ticketPoster:hover {
+    transform: none;
+  }
+}
+#root .airport .gameMast > button.icon-button {
+  width: 43px;
+}
+#root .gameMast > button:disabled {
+  opacity: 0.55;
+}
+#root .gameControls .cinema-search input {
+  min-width: 0;
+  width: 100%;
+}
+#root .gameControls .cinema-tools select {
+  background-color: var(--club-panel);
+  color: var(--club-text);
+}
+#root .airnav .airbrand {
+  flex-shrink: 1;
+}
+@media (max-width: 370px) {
+  #root .airport .airnav {
+    gap: 3px;
+    padding-inline: 7px !important;
+  }
+  #root .gameMast h1 {
+    font-size: 26px;
+  }
+  #root .gameMast .randomPlay {
+    font-size: 12px;
+  }
+  #root .gameMast .randomPlay svg {
+    display: none;
+  }
+}

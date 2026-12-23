@@ -20,6 +20,7 @@ import './aurora.css';
 import './edition.css';
 import './atelier.css';
 import './v3.css'
+import './glass.css'
 function App(){
  const [route,setRoute]=useState(location.hash||'#dashboard');
  useEffect(()=>{const change=()=>{setRoute(location.hash||'#dashboard');window.scrollTo({top:0,behavior:'instant'})};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[]);
