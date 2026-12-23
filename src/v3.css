@@ -1,0 +1,921 @@
+#root .airport,
+.entry3 {
+  --club-bg: #091518;
+  --club-panel: #112428;
+  --club-muted: #aec5c7;
+  --club-line: #b3e4dc28;
+  --club-text: #faf8f0;
+  --club-accent: #ffb375;
+  --spot: #ffac64;
+  --palm: #8fe4c9;
+  --field: #081315;
+  --wash: #1e4346;
+  --glass: linear-gradient(125deg, #193638, #102023);
+  --frost: #091518f5;
+  --sky: url(/lodge.webp);
+  --text: var(--club-text);
+  --muted: var(--club-muted);
+  --line: var(--club-line);
+  --bg: var(--club-bg);
+  --signal: var(--spot);
+  --surface: var(--club-panel);
+  color: var(--text);
+  background: var(--bg);
+}
+#root .airport[data-room="screenfile"],
+#root .entry3[data-world="screen"] {
+  --club-bg: #170e11;
+  --club-panel: #28181c;
+  --club-muted: #d6bbbd;
+  --spot: #ffd69b;
+  --palm: #ffc4ac;
+  --club-accent: #ffc183;
+  --wash: #62232a;
+  --field: #15090b;
+  --glass: linear-gradient(140deg, #441e23, #241619);
+  --frost: #180e11f5;
+  --sky: url(/cinema.webp);
+}
+#root .airport[data-room="marvel"] {
+  --club-bg: #130f12;
+  --club-panel: #261b21;
+  --spot: #ff746a;
+  --palm: #ffa091;
+  --wash: #702325;
+  --field: #160f12;
+  --frost: #170f13f5;
+}
+html[data-theme="light"] #root .airport {
+  --club-bg: #f5f4ec;
+  --club-panel: white;
+  --club-muted: #506065;
+  --club-text: #102326;
+  --club-accent: #94420d;
+  --palm: #125d56;
+  --field: white;
+  --wash: #ffeddc;
+  --glass: linear-gradient(135deg, #fff, #f9f3ea);
+  --frost: #fffef9f7;
+  --club-line: #13282b26;
+}
+#root .airnav {
+  position: sticky;
+  flex-wrap: nowrap;
+  gap: clamp(6px, 1vw, 16px);
+  padding: calc(13px + env(safe-area-inset-top)) 3% 13px !important;
+  background: var(--frost) !important;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+#root .airnav nav {
+  order: 0;
+  width: auto;
+  flex: 0 1 auto;
+  gap: 3px;
+}
+#root .airnav nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 11px 0.75vw;
+  border-radius: 10px;
+  color: var(--muted);
+  transition: 0.2s;
+}
+#root .airnav nav a:is(:hover, [aria-current]) {
+  background: var(--wash);
+  color: var(--text);
+  box-shadow: none;
+}
+#root .airnav nav a[aria-current] svg {
+  color: var(--club-accent);
+}
+#root .airnav .showNav {
+  display: none;
+}
+#root .airnav .brandPair {
+  width: clamp(115px, 10vw, 158px);
+}
+#root .airnav .avi {
+  width: 35px;
+  height: 35px;
+}
+#root .terminal {
+  padding-top: clamp(20px, 3vw, 46px);
+  animation: arrive 0.4s ease-out;
+}
+#root .terminal > h1,
+#root .board,
+#root .spread h2 {
+  font-style: normal;
+}
+#root .winterHome,
+.scene3,
+.comic header {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: #fffaf1;
+  background:
+    linear-gradient(90deg, #031316b3, transparent 70%),
+    var(--sky) center/cover;
+  border-radius: 26px;
+}
+.winterHome {
+  padding: clamp(26px, 4vw, 62px);
+  display: grid;
+  align-items: center;
+  min-height: clamp(285px, 29vw, 460px);
+}
+.winterHome section {
+  max-width: 54%;
+  min-width: 0;
+}
+#root .winterHome h1,
+#root .scene3 h2 {
+  font-size: clamp(42px, 4.7vw, 80px);
+  line-height: 1.01;
+  letter-spacing: -0.066em;
+  margin: 20px 0 26px;
+  overflow-wrap: anywhere;
+  color: #fffaf1;
+  font-weight: 850;
+}
+#root .winterHome small,
+.scene3 span,
+.comic header small {
+  font: 700 11px monospace;
+  letter-spacing: 0.13em;
+  color: #ffcd94 !important;
+}
+#root .winterHome .passenger {
+  margin: 0;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+#root .winterHome .passenger p {
+  color: #cde1dc;
+  font-size: 14px;
+  margin: 0;
+}
+#root .winterHome .passenger button,
+.passLink {
+  background: #061516a8;
+  color: white;
+  border: 1px solid #ffffff54;
+  border-radius: 12px;
+  padding: 11px 15px;
+  font-size: 14px;
+  text-decoration: none;
+  backdrop-filter: blur(14px);
+}
+.passLink {
+  position: absolute;
+  bottom: 6%;
+  right: 3%;
+}
+.shelves {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  perspective: 1100px;
+  margin: 20px 0 32px;
+}
+.shelves a,
+.finder,
+.blankIssue,
+.writer {
+  background: var(--club-panel);
+  padding: clamp(16px, 2vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.32s,
+    border-color 0.32s;
+}
+.shelves a svg {
+  color: var(--palm);
+}
+.shelves a:nth-child(even) svg {
+  color: var(--club-accent);
+}
+.shelves a svg + svg {
+  float: right;
+  width: 17px;
+  color: var(--muted);
+}
+#root .shelves h2 {
+  font-size: clamp(19px, 1.65vw, 28px);
+  margin: 24px 0 4px;
+}
+.shelves span,
+.blankIssue p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.shelves a:is(:hover, :focus-visible) {
+  transform: translateY(-5px) rotateX(7deg) rotateY(-4deg);
+  border-color: var(--palm);
+}
+.finder > div,
+.bill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.finder a,
+.finder button,
+.bill a,
+.issueDialog button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--club-accent);
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.finder img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.finder > div + div,
+.finder input + div {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.finder input,
+.issueDialog :is(input:not([type="checkbox"]), select, textarea),
+.writer textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--text);
+  padding: 14px;
+  border: 1px solid var(--line);
+  font-size: 16px;
+  margin: 7px 0 14px;
+}
+#root .screenfile {
+  background: transparent !important;
+  color: var(--text);
+}
+#root .screenfile .sf-main {
+  width: min(90%, 1360px);
+  margin: auto;
+  padding: 32px 0;
+}
+#root .bill h2 {
+  font:
+    italic 600 clamp(38px, 5vw, 78px) Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  color: var(--text);
+}
+#root .sf-hero:not([style]) {
+  background: var(--sky) center/cover !important;
+}
+#root .sf-hero {
+  padding: clamp(26px, 4vw, 70px);
+  border-radius: 20px !important;
+  border: 0;
+  box-shadow: none;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  gap: 15px;
+}
+#root .sf-hero-copy {
+  animation: arrive 0.5s ease-out;
+  max-width: 60%;
+  position: relative;
+  z-index: 2;
+}
+#root .sf-hero-copy h1 {
+  font:
+    600 clamp(32px, 4vw, 68px)/1.03 Georgia,
+    serif;
+  color: white;
+}
+#root .sf-hero .sf-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 18px 0;
+}
+#root .sf-hero .sf-kicker {
+  background: none !important;
+  border: 0 !important;
+  padding: 0;
+}
+.filmStrip {
+  display: flex;
+  z-index: 2;
+  align-self: flex-end;
+  gap: 7px;
+  perspective: 700px;
+}
+.filmStrip button {
+  width: clamp(40px, 4.4vw, 72px);
+  aspect-ratio: 2/3;
+  background: #24171f;
+  color: white;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px #0006;
+  transition: 0.3s;
+}
+.filmStrip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.filmStrip button:is(:hover, [aria-pressed="true"]) {
+  transform: rotateY(-12deg) translateY(-10px);
+  outline: 2px solid var(--spot);
+}
+#root .sf-dashboard-strip {
+  border: 1px dashed var(--line);
+  background: var(--club-panel);
+  border-radius: 12px;
+}
+#root .sf-card:hover {
+  transform: perspective(800px) rotateY(-6deg) translateY(-5px);
+}
+#root .comic header {
+  background:
+    radial-gradient(#ffffff26 1px, transparent 2px) 0 0/7px 7px,
+    linear-gradient(112deg, #260d14, #b6192c 68%, #ff5544 68% 72%, #561122 72%);
+  padding: clamp(22px, 4vw, 58px);
+}
+#root .comic header h1 {
+  font: 1000 italic clamp(56px, 9vw, 130px)/1 sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.08em;
+  color: white;
+  margin: 8px 0;
+}
+#root .comic header p {
+  color: white;
+  margin-bottom: 22px;
+}
+.comic .refine [aria-pressed="true"] {
+  background: var(--spot);
+  color: #130b12;
+}
+.blankIssue {
+  text-align: center;
+  padding: 55px 20px;
+}
+.issues {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 60px 24px;
+  margin-top: 60px;
+}
+.issue {
+  background: repeating-linear-gradient(
+    145deg,
+    #912435,
+    #912435 18px,
+    #a62838 18px,
+    #a62838 36px
+  );
+  border-radius: 18px;
+  aspect-ratio: 4/5;
+  position: relative;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transition: transform 0.4s;
+  color: white;
+  text-align: left;
+}
+.issue img,
+.issue > b {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 900 100px sans-serif;
+  border-radius: inherit;
+  transition: transform 0.45s;
+  transform-origin: bottom;
+}
+.issue.Hero img {
+  object-fit: contain;
+  object-position: center bottom;
+}
+.issue span {
+  display: grid;
+  position: absolute;
+  inset: auto 0 0;
+  gap: 5px;
+  padding: 60px 18px 20px;
+  background: linear-gradient(transparent, #130811f5 66%);
+  border-radius: 0 0 18px 18px;
+  transform: translateZ(2px);
+}
+.issue strong {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.issue em,
+.issue strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.issue em {
+  max-height: 0;
+  transition: max-height 0.4s;
+  font-style: normal;
+}
+.issue:is(:hover, :focus-visible) {
+  transform: perspective(850px) rotateX(6deg) rotateY(-7deg);
+  z-index: 2;
+}
+.issue.Hero:is(:hover, :focus-visible) img {
+  transform: translateZ(38px) scale(1.13);
+  filter: drop-shadow(0 12px 12px #0006);
+}
+.issue:is(:hover, :focus-visible) span {
+  transform: translateZ(50px);
+}
+.issue:is(:hover, :focus-visible) em {
+  max-height: 4em;
+}
+.issueDialog {
+  margin: auto;
+  width: min(94%, 510px);
+  max-height: 90dvh;
+  background: var(--club-panel);
+  color: var(--text);
+  padding: 26px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.issueDialog::backdrop {
+  background: #030508cc;
+  backdrop-filter: blur(8px);
+}
+.issueDialog fieldset {
+  border: none;
+  min-width: 0;
+  padding: 16px 0 0;
+}
+.issueDialog img {
+  display: block;
+  margin: 15px auto;
+  max-width: 100%;
+  max-height: 30vh;
+}
+.issueDialog .dismiss {
+  float: right;
+}
+.issueDialog p,
+.writer .blog-body {
+  white-space: pre-wrap;
+}
+.issueDialog .primary {
+  margin: 18px 0 0;
+  width: 100%;
+}
+.writer .refine {
+  margin: 0 0 14px;
+}
+.writer .refine button {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.blog-body blockquote {
+  border-left: 3px solid var(--spot);
+  padding: 12px 22px;
+  font: italic 1.25em Georgia;
+  white-space: pre-wrap;
+}
+#root .entry3 {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  padding: 22px;
+  gap: 20px;
+}
+.entry3 .scene3 {
+  height: 100%;
+  min-height: 520px;
+  display: flex;
+  align-items: flex-end;
+  padding: 6%;
+  background:
+    linear-gradient(transparent 55%, #02090bce),
+    var(--login-art, var(--sky)) 77% center/cover;
+}
+#root .scene3 h2 {
+  margin: 8px 0;
+}
+.snow3 {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(2px 2px at 30% 40%, #fff, transparent) 0 0/125px 118px,
+    radial-gradient(2px 2px at 80% 80%, #fff, transparent) 0 0/164px 210px;
+  animation: fall3 18s linear infinite;
+}
+@keyframes fall3 {
+  to {
+    background-position:
+      0 590px,
+      0 630px;
+  }
+}
+.bauble {
+  position: absolute;
+  top: 12%;
+  left: 10%;
+  width: clamp(58px, 7vw, 110px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: #fff7de;
+  font-size: clamp(30px, 4vw, 60px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 20%,
+    #fff8de,
+    #ff8c58 15%,
+    #c32316 48%,
+    #520617 77%,
+    #ffab79
+  );
+  animation: swing3 5s ease-in-out infinite;
+  transform-origin: 50% -160px;
+}
+.bauble:before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 2px;
+  height: 400px;
+  background: #ffdfa6;
+}
+@keyframes swing3 {
+  0%,
+  100% {
+    transform: perspective(650px) rotate(-4deg) rotateY(-14deg);
+  }
+  50% {
+    transform: perspective(650px) rotate(5deg) rotateY(14deg);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+#root .entry3 .auth-card {
+  width: min(90%, 430px);
+  margin: auto;
+  background: none;
+  box-shadow: none;
+  border: none;
+  padding: 26px 0;
+  color: var(--text);
+  animation: arrive 0.35s ease-out;
+}
+#root .entry3 .brandPair {
+  display: block;
+  width: 150px;
+  margin-bottom: 30px;
+}
+.entry3 .eyebrow {
+  display: none;
+}
+#root .entry3 h1 {
+  font-size: clamp(32px, 3vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+#root .entry3 .auth-subtitle,
+#root .entry3 .auth-note {
+  color: var(--muted);
+  margin: 10px 0 20px;
+}
+#root .entry3 .edit-form {
+  gap: 13px;
+}
+#root .entry3 .edit-form label {
+  color: var(--text);
+  font-size: 14px;
+}
+#root .entry3 .edit-form input {
+  background: var(--club-panel);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 14px;
+  color: var(--text);
+  font-size: 16px;
+  width: 100%;
+}
+#root .entry3 .club-auth-tabs {
+  background: var(--club-panel);
+  border-radius: 12px;
+}
+#root .entry3 :is(.auth-submit, .club-auth-tabs .active) {
+  background: var(--spot) !important;
+  color: #141618 !important;
+  border-radius: 9px;
+}
+#root .entry3 .switchRoom {
+  display: block;
+  color: var(--club-accent);
+  margin: 20px 0 10px;
+  text-align: center;
+}
+@media (max-width: 1450px) {
+  #root .airnav .showNav {
+    display: grid;
+    order: -1;
+  }
+  #root .airnav .airbrand {
+    margin-right: auto;
+  }
+  #root .airnav nav {
+    display: none;
+  }
+  #root .airnav nav[data-open="true"] {
+    display: grid;
+    position: absolute;
+    inset: 100% auto auto 2%;
+    width: min(96%, 330px);
+    background: var(--club-panel);
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    max-height: 75dvh;
+    overflow: auto;
+    animation: arrive 0.2s ease-out;
+  }
+  #root .airnav nav a {
+    justify-content: flex-start;
+    padding: 12px 16px;
+    gap: 14px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 920px) {
+  .shelves {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #root .entry3 {
+    display: block;
+    padding: calc(12px + env(safe-area-inset-top)) 12px
+      calc(10px + env(safe-area-inset-bottom));
+  }
+  .entry3 .scene3 {
+    min-height: 0;
+    height: clamp(142px, 24dvh, 215px);
+    padding: 20px;
+    background-position: 72% 45%;
+  }
+  #root .scene3 h2 {
+    font-size: 32px;
+    margin-bottom: 0;
+  }
+  .scene3 span {
+    font-size: 9px;
+  }
+  #root .entry3 .auth-card {
+    max-width: 490px;
+  }
+  #root .entry3 .brandPair {
+    margin-bottom: 21px;
+  }
+  #root .sf-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #root .sf-hero-copy {
+    max-width: 100%;
+  }
+  .filmStrip {
+    align-self: flex-start;
+    margin-top: 14px;
+  }
+}
+@media (max-width: 680px) {
+  #root .airnav {
+    gap: 4px;
+    padding-inline: 3% !important;
+  }
+  #root .airnav button {
+    width: 27px;
+  }
+  #root .airnav .brandPair {
+    width: clamp(76px, 26vw, 110px);
+  }
+  #root .airnav .avi {
+    width: 30px;
+    height: 30px;
+  }
+  #root .airnav .airbrand {
+    min-width: 0;
+  }
+  #root .airnav .brandPair img {
+    max-width: 100%;
+  }
+  #root .winterHome {
+    padding: 148px 20px 24px;
+    background:
+      linear-gradient(transparent 15%, #04171a 54%),
+      var(--sky) 83% top/auto 220px no-repeat;
+  }
+  .winterHome section {
+    max-width: 100%;
+  }
+  #root .winterHome h1 {
+    font-size: 34px;
+    margin: 10px 0 17px;
+  }
+  .passLink {
+    position: static;
+    justify-self: start;
+    margin-top: 14px;
+  }
+  .shelves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .shelves a:nth-child(3) {
+    grid-column: span 2;
+    background: linear-gradient(120deg, #581920, #ad2032);
+    color: white;
+    --muted: white;
+    --palm: white;
+  }
+  #root .shelves h2 {
+    margin-top: 14px;
+  }
+  #root .sf-hero:not([style]) {
+    background:
+      linear-gradient(90deg, #160509cd, #16050977),
+      var(--sky) 75% center/cover !important;
+  }
+  #root .sf-hero {
+    padding: 20px;
+    min-height: 305px;
+  }
+  #root .sf-hero-copy h1 {
+    font-size: 35px;
+  }
+  .issue {
+    max-width: 320px;
+    width: 92%;
+    justify-self: center;
+  }
+  .writer {
+    padding: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *,
+  #root *:before,
+  #root *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .issue.Hero:hover img,
+  .issue:hover,
+  .issue:hover span,
+  .shelves a:hover {
+    transform: none !important;
+  }
+}
+#root .entry3 .boneLogo {
+  display: block;
+}
+#root .entry3 .inkLogo {
+  display: none;
+}
+#root .entry3 .auth-switch {
+  margin: 4px auto;
+  font-size: 14px;
+}
+#root .entry3 .auth-note {
+  font-size: 13px;
+  padding-top: 14px;
+}
+#root .screenfile {
+  --sf-gold: var(--club-accent);
+  --sf-panel: var(--club-panel);
+  --sf-text: var(--text);
+  --sf-bg: var(--bg);
+  --sf-muted: var(--muted);
+  --sf-line: var(--line);
+}
+#root .screenfile .sf-main {
+  padding: 28px 0 !important;
+  max-width: 1360px !important;
+}
+#root .screenfile .sf-hero {
+  min-height: clamp(350px, 32vw, 530px) !important;
+  background-size: cover;
+  background-position: center;
+}
+#root .screenfile .sf-hero-copy {
+  min-width: 0;
+}
+#root .airport .airnav nav {
+  margin: auto;
+}
+#root .airnav {
+  animation: none;
+}
+#root .airnav button:hover {
+  color: var(--club-accent);
+}
+#root .issueDialog[open] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: 94vw;
+  height: fit-content;
+  animation: arrive 0.25s ease-out;
+}
+#root .issueDialog .refine {
+  margin-bottom: 0;
+}
+#root .issueDialog p {
+  margin-block: 14px;
+}
+#root .entry3 .auth-submit {
+  min-height: 48px;
+}
+@media (min-width: 1100px) and (max-width: 1450px) {
+  #root .airnav .showNav {
+    display: none;
+  }
+  #root .airnav nav {
+    display: flex;
+    margin: auto;
+    order: 0;
+    width: auto;
+    overflow: auto;
+  }
+  #root .airnav nav a {
+    padding: 10px 0.6vw;
+  }
+  #root .airnav nav svg {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  #root .airnav nav[data-open="true"] {
+    max-height: calc(100dvh - 110px);
+  }
+  #root .winterHome .passenger .avi {
+    width: 42px;
+    height: 42px;
+  }
+  #root .winterHome .passenger {
+    gap: 11px;
+  }
+  #root .winterHome .passenger button {
+    padding: 9px;
+  }
+  #root .winterHome .passenger div {
+    max-width: 48%;
+    overflow-wrap: anywhere;
+  }
+  #root .winterHome .passenger p {
+    font-size: 12px;
+  }
+  #root .shelves a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

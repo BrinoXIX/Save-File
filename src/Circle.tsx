@@ -5,13 +5,14 @@ const db=supabase!
 type Row=Record<string,any>
 export const founder='8f7e8e4e-ff2d-4f9b-a0d4-67890fc2eec1'
 export function Badge({id}:{id:string}){return id===founder?<b className="founder">♛ FOUNDER</b>:null}
-export default function Circle({uid}:{uid:string}){
+export default function Circle({uid,compact=false}:{uid:string;compact?:boolean}){
  const people=useRows('sf_people','handle'),[pairs,set]=useState<Row[]>([]),[sharing,share]=useState(false),[query,search]=useState(''),[error,warn]=useState(''),[busy,lock]=useState(false),[selected,pick]=useState('')
  const [recent,latest]=useState<Row[]>([])
  const me=people.rows.find(r=>r.id===uid)
  async function load(){
  const r=await db.from('sf_pairs').select('*').order('created_at',{ascending:false})
  if(r.error)warn(r.error.message);else set(r.data)
+ if(compact)return
  const chat=await db.from('sf_chat').select('pair,author,created_at,body').order('created_at',{ascending:false}).limit(80)
  if(chat.data)latest(chat.data)
  }
@@ -29,8 +30,17 @@ export default function Circle({uid}:{uid:string}){
  const last=recent.find(m=>m.pair===id)
  if(last&&!document.hidden)localStorage.setItem('seen-'+id,last.created_at)
  },[selected,recent])
- const list=people.rows.filter(r=>r.id!==uid&&(r.name+' '+r.handle).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>Number(!!link(b.id))-Number(!!link(a.id)))
+ const list=people.rows.filter(r=>r.id!==uid&&(r.name+' '+r.handle).toLowerCase().includes(query.trim().replace(/^@/,'').toLowerCase())).sort((a,b)=>Number(!!link(b.id))-Number(!!link(a.id)))
  const peer=people.rows.find(r=>r.id===selected),pair=link(selected)
+ if(compact)return <section className="finder"><div><h2>Find friends</h2><a href="#friends">Requests & messages ↗</a></div>
+ {error||people.error?<p role="alert">{error||people.error}</p>:null}
+ {people.loading?<p>Loading profiles…</p>:!me?<a href="#community">Enable your public profile to find friends and send requests →</a>:<>
+ <input type="search" value={query} onChange={e=>search(e.target.value)} aria-label="Search friends" placeholder="Search by name or @username"/>
+ {query.trim()&&!list.length&&<p>No matching public profiles.</p>}
+ {list.filter(p=>query.trim()||link(p.id)?.recipient===uid&&!link(p.id)?.accepted).slice(0,6).map(p=>{
+ const f=link(p.id)
+ return <div key={p.id}><a href={'#player/'+p.id}>{p.avatar&&<img alt="" src={p.avatar}/>}{p.name} · @{p.handle}</a>
+ {f?<a href="#friends">{f.accepted?'Friends':f.recipient===uid?'Review request':'Request sent'} ↗</a>:<button disabled={busy} onClick={()=>act(db.from('sf_pairs').insert({recipient:p.id}))}>+ Add friend</button>}</div>})}</>}</section>
  return <main className="terminal"><small>COMMUNITY　/　PRIVATE</small><h1>Friends</h1>
  {people.error||error?<p role="alert">{people.error||error}</p>:null}
  {!me&&!people.loading?<div className="refine"><a href="#community">Publish your Community profile to connect ↗</a></div>:<>

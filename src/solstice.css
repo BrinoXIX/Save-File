@@ -1,12 +1,12 @@
 body .airport,body .auth-shell{
  --club-bg:#120f1d;--club-panel:#211b31;--club-text:#fff5ed;--club-muted:#cbbfd7;--club-accent:#ff97b1;--club-line:#f5d4fd2b;
- --spot:#ff7c9c;--palm:#76ecd4;--sky:url(/coast.webp);--glass:linear-gradient(133deg,#30223a,#1b1729);--wash:#442439;--field:#161220;--frost:#171220f2;
+ --spot:#ff7c9c;--palm:#76ecd4;--sky:url(/lodge.webp);--glass:linear-gradient(133deg,#30223a,#1b1729);--wash:#442439;--field:#161220;--frost:#171220f2;
  --bg:var(--club-bg);--text:var(--club-text);--surface:var(--club-panel);--muted:var(--club-muted);--line:var(--club-line);--blue:var(--club-accent);--signal:var(--spot);
  background:radial-gradient(ellipse 90% 720px at 80% 0%,var(--wash),transparent),var(--club-bg);color:var(--club-text)
 }
 body .airport[data-room=screenfile],body .auth-shell[data-world=screen]{
  --club-bg:#061411;--club-panel:#10251f;--club-accent:#f7cd75;--club-muted:#b8d5c9;--club-line:#a6d5bd38;
- --spot:#ffce76;--palm:#80ffc0;--sky:url(/eclipse.webp);--glass:linear-gradient(132deg,#163d2d,#0d1c19);--wash:#1f4032;--field:#081612;--frost:#0b211bed;--signal:var(--spot)
+ --spot:#ffce76;--palm:#80ffc0;--sky:url(/cinema.webp);--glass:linear-gradient(132deg,#163d2d,#0d1c19);--wash:#1f4032;--field:#081612;--frost:#0b211bed;--signal:var(--spot)
 }
 html[data-theme=light] body :is(.airport,.auth-shell){--club-bg:#fff7ee;--club-panel:#fffdfa;--club-text:#231427;--club-line:#4727412e;--club-muted:#625265;--club-accent:#aa2351;--palm:#00614a;--field:white;--wash:#f7ddd9;--glass:linear-gradient(132deg,#fff,#ffede6);--frost:#fffbf4f5}
 html[data-theme=light] body .airport[data-room=screenfile]{--club-bg:#edf5eb;--club-accent:#145538;--wash:#d7eadc;--glass:linear-gradient(132deg,#fff,#e3efe6)}
