@@ -919,3 +919,23 @@ html[data-theme="light"] #root .airport {
     overflow-wrap: anywhere;
   }
 }
+#root .screenfile .sf-main {width:min(90%,1360px)!important;margin-inline:auto!important}
+#root .screenfile .sf-workspace[hidden]{display:none!important}
+#root .entry3 .switchRoom {border:0}
+#root .entry3[style] .scene3 {background-position:center}
+#root .blog-body p {margin:0 0 .4em}
+#root .journal-layout .blog-article h1, #root .journal-layout .blogs-heading h2 {font:600 clamp(36px,4vw,72px)/1.06 Georgia,serif;letter-spacing:-.04em}
+#root .journal-layout .blog-card {background:transparent;border:none;border-bottom:1px solid var(--line);padding:0 0 24px;border-radius:0}
+#root .journal-layout .blog-card-cover {border-radius:16px;overflow:hidden}
+#root .journal-layout .blog-card img {transition:transform .6s}
+#root .journal-layout .blog-card:hover img {transform:scale(1.055)}
+#root .journal-layout aside {border-top:2px solid var(--club-accent)}
+#root .airport .cinema-toolbar {background:var(--club-panel)!important;border:1px solid var(--line);border-radius:18px}
+#root .airport .film-art {border-radius:14px;box-shadow:0 12px 22px #0002}
+#root .airport .cinema-view button.active,#root .airport .collection-chips .active {background:var(--spot)!important;color:#12191a!important}
+#root .airport .film-caption {padding-top:12px}
+#root .airport .film-caption h3 {font-weight:750;letter-spacing:-.025em}
+#root .airport .update-entry {border-left:4px solid var(--palm);padding:clamp(15px,2vw,32px)}
+#root .airport .update-entry:nth-child(even){border-left-color:var(--club-accent)}
+#root .airport .ops aside {background:var(--club-panel);border-radius:18px}
+@media(max-width:680px){#root .sf-hero .sf-logo{max-height:116px;object-fit:contain}}

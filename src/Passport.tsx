@@ -14,22 +14,22 @@ export function Passport({uid,name,handle,photo,days,effect,equip}:{uid:string;n
  const [games,films]=await Promise.all([db.from('savefile_games').select('id',{count:'exact',head:true}),db.from('screenfile_titles').select('id',{count:'exact',head:true})])
  if(!live)return
  const cover=new Image(),avatar=new Image()
- cover.src='/coast.webp';avatar.src=effect?face(effect):photo||'/savefile-512.png'
+ cover.src='/lodge.webp';avatar.src=effect?face(effect):photo||'/savefile-512.png'
  await Promise.all([cover.decode(),avatar.decode()])
  if(!live)return
  const c=card.current!.getContext('2d')!
- c.fillStyle='#150f20';c.fillRect(0,0,1080,1500)
+ c.fillStyle='#091518';c.fillRect(0,0,1080,1500)
  c.drawImage(cover,-680,0,1800,600)
- const g=c.createLinearGradient(0,220,0,600);g.addColorStop(0,'transparent');g.addColorStop(1,'#150f20');c.fillStyle=g;c.fillRect(0,220,1080,380)
+ const g=c.createLinearGradient(0,220,0,600);g.addColorStop(0,'transparent');g.addColorStop(1,'#091518');c.fillStyle=g;c.fillRect(0,220,1080,380)
  function print(s:string,y:number,size:number,color='#fff7ed',x=72,w=935){c.fillStyle=color;c.font='900 '+size+'px Arial';c.fillText(s,x,y,w)}
  print('SAVEFILE   /   PASSPORT',100,45)
  c.save();c.beginPath();c.arc(205,538,135,0,Math.PI*2);c.clip();c.drawImage(avatar,70,403,270,270);c.restore()
  print(uid===founder?'♛  FOUNDER':'MEMBER',610,42,'#ffd176',390)
- print(name,804,98);print(handle?'@'+handle:'PLAYER',875,43,'#ff89a3')
+ print(name,804,98);print(handle?'@'+handle:'PLAYER',875,43,'#ffb375')
  print('GAMES',1010,30,'#64ebd5');print('SCREENFILE',1010,30,'#64ebd5',385);print('XP',1010,30,'#64ebd5',760)
  print(String(games.count??'—'),1110,80);print(String(films.count??'—'),1110,80,'white',385);print(String(days*10+Math.floor(days/20)*200),1110,74,'white',760,255)
  print(days+' ACTIVE DAYS    /    WINTER EDITION',1230,38)
- c.fillStyle='#ff7697';c.fillRect(72,1300,935,5)
+ c.fillStyle='#8fe4c9';c.fillRect(72,1300,935,5)
  print('SF    /    '+uid.slice(0,13).toUpperCase(),1400,48,'#ffbf7e')
  set(true)
  }
