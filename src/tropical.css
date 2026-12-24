@@ -1,0 +1,548 @@
+#root .airport[data-room="tropical"] {
+  background: #071d1d;
+  --club-bg: #071d1d;
+}
+#root .tropic {
+  width: min(96%, 1640px);
+  margin: 20px auto;
+  color: #fff6df;
+  font: 500 15px/1.4 system-ui;
+}
+#root
+  .tropic
+  :is(
+    header,
+    .barTools,
+    .barTools strong,
+    .tModes,
+    .rackHead,
+    .rackHead > div,
+    .tGuest,
+    .tLine
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#root .tropic :is(header, .rackHead) {
+  position: static;
+  background: none;
+  padding: 0;
+  justify-content: space-between;
+  height: auto;
+  margin-bottom: 14px;
+}
+#root .tropic h1 {
+  font: italic 700 clamp(32px, 3vw, 52px)/1 Georgia;
+  color: #ffdf95;
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+.tropic h1 svg {
+  width: 1em;
+  height: 1em;
+  vertical-align: bottom;
+}
+#root .tropic button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 41px;
+  padding: 9px 14px;
+  border-radius: 15px;
+  background: #143635;
+  color: #faf4db;
+  border: 1px solid #ffffff26;
+  font: 650 14px system-ui;
+  cursor: pointer;
+}
+#root .tropic button svg {
+  width: 18px;
+  height: 18px;
+}
+#root .tropic button:is([aria-pressed="true"], .tGold) {
+  color: #18241f;
+  background: #ffdb8d;
+}
+#root .tropic button:disabled {
+  opacity: 0.54;
+  cursor: default;
+}
+#root .tropic button:enabled:hover {
+  border-color: #ffda93;
+  box-shadow: 0 3px 10px #0014;
+}
+#root .tropic button:focus-visible {
+  outline: 3px solid #ff874d;
+  outline-offset: 2px;
+}
+#root .tropic .barTools button {
+  padding: 10px;
+  border-radius: 50%;
+}
+.tropic .barTools strong {
+  color: #ffdb8d;
+  margin-right: 10px;
+}
+.tropic .island {
+  position: relative;
+  isolation: isolate;
+  border-radius: 26px 26px 0 0;
+  background: #455f51 url(/island.webp) center/100% 100%;
+  height: clamp(445px, 54vh, 730px);
+  overflow: hidden;
+}
+#root .tropic video,
+.tropic .island:before,
+.tropic .island:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: -3;
+  pointer-events: none;
+}
+.tropic .island:before,
+.tropic .island:after {
+  content: "";
+  z-index: -2;
+  transition: background 0.5s;
+}
+.tropic .sky1 video {
+  filter: brightness(1.18) saturate(0.86) hue-rotate(14deg);
+}
+.tropic .sky1:before {
+  background: linear-gradient(#48d6fcbb, transparent 62%);
+  mix-blend-mode: color;
+}
+.tropic .sky2:before {
+  background: linear-gradient(#061038dc, #07183a99 64%, #0003);
+}
+.tropic .island:after {
+  top: 71%;
+  height: 29%;
+  mix-blend-mode: multiply;
+}
+.tropic .wood1:after {
+  background: #198d81;
+}
+.tropic .wood2:after {
+  background: #392e2a;
+}
+#root .tropic .tModes {
+  position: absolute;
+  top: 16px;
+  left: 2%;
+  max-width: 96%;
+  z-index: 1;
+  background: #092021db;
+  backdrop-filter: blur(12px);
+  border-radius: 18px;
+  padding: 5px;
+  gap: 1px;
+}
+#root .tropic .tModes button:not([aria-pressed="true"]) {
+  background: none;
+  border-color: transparent;
+}
+.tropic .barFloor {
+  position: absolute;
+  inset: 78px 3% 45px;
+  display: flex;
+  align-items: center;
+}
+#root .tropic .tTicket {
+  position: relative;
+  max-width: 32%;
+  width: 285px;
+  padding: clamp(16px, 1.7vw, 30px);
+  background: #fff8e8f5;
+  color: #17302d;
+  border-radius: 16px;
+  box-shadow: 0 10px 35px #2f14094d;
+  transform: rotate(-1.5deg);
+}
+#root .tropic .tTicket h2 {
+  margin: 10px 0;
+  font: 700 clamp(20px, 1.9vw, 30px)/1 Georgia;
+  color: #133633;
+  letter-spacing: -0.035em;
+}
+.tTicket em {
+  font: 800 12px monospace;
+  color: #84411a;
+  letter-spacing: 0.08em;
+}
+.tTicket img {
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+}
+#root .tropic .tTicket p {
+  font: 500 14px/1.45 system-ui;
+  color: #3c514e;
+  margin: 10px 0;
+}
+.tTicket progress {
+  width: 100%;
+  accent-color: #087053;
+}
+.tTicket .tLine {
+  font-size: 14px;
+  margin: 4px 0;
+}
+.tLine svg {
+  color: transparent;
+  border: 1px solid #839f93;
+  border-radius: 50%;
+}
+.tLine[data-added="true"] svg {
+  color: white;
+  background: #007452;
+}
+.tLine[data-added="true"] {
+  color: #096049;
+  text-decoration: line-through;
+}
+.tropic .station {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(32%, 33vh, 350px);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 7px 9px #37110050);
+}
+.tGlass {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.shaking .tGlass {
+  animation: tShake 0.15s linear 4;
+}
+@keyframes tShake {
+  25% {
+    transform: translate(15px, -26px) rotate(12deg);
+  }
+  75% {
+    transform: translate(-15px, -8px) rotate(-12deg);
+  }
+}
+.tStatus {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  background: #061817c9;
+  color: white;
+  padding: 11px;
+  font-weight: 600;
+  backdrop-filter: blur(9px);
+}
+.barRack {
+  padding: 16px 20px;
+  background: linear-gradient(#123c37, #0d2b29);
+  border-radius: 0 0 26px 26px;
+}
+#root .tropic .bottles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+}
+#root .tropic .bottles button {
+  flex-direction: column;
+  background: linear-gradient(145deg, #fff1, #0002);
+  font-size: 13px;
+  padding: 12px 2px;
+  touch-action: none;
+  user-select: none;
+  position: relative;
+  overflow: visible;
+}
+#root .tropic .bottles button:active {
+  z-index: 4;
+}
+.bottles button > span:last-child {
+  font: 500 11px system-ui;
+  color: #bfdacd;
+}
+.tropic .fruit {
+  font-size: 36px;
+  line-height: 62px;
+}
+.tropic .rum {
+  width: 31px;
+  height: 44px;
+  margin-top: 18px;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(90deg, #0005, #fff8 17%, transparent 32%, #0005 86%, #fff6),
+    var(--juice);
+  border-radius: 45% 45% 6px 6px;
+  box-shadow:
+    inset 0 -4px #0004,
+    0 5px 6px #0005;
+  position: relative;
+}
+.rum:before {
+  content: "";
+  position: absolute;
+  bottom: 90%;
+  width: 12px;
+  left: 9px;
+  height: 16px;
+  border-top: 6px solid #ffe3a0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fff9, #0004), var(--juice);
+}
+.rum b {
+  font: italic 700 16px Georgia;
+  background: #fff5d3;
+  color: #14322c;
+  width: 26px;
+  text-align: center;
+  border-block: 2px solid #c29449;
+}
+.pouring {
+  position: absolute;
+  left: 57%;
+  top: -16%;
+  transform: rotate(-125deg) scale(1.45);
+  animation: tPour 0.6s forwards;
+}
+.pouring:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 5px;
+  height: 95px;
+  transform-origin: bottom;
+  transform: rotate(-55deg);
+  background: currentColor;
+}
+@keyframes tPour {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  80% {
+    opacity: 1;
+  }
+}
+#root .tropic .barRack p {
+  font-size: 13px;
+  margin: 10px 0 0;
+  color: #d4e3d9;
+}
+#root .tropic .barRack p button {
+  background: none;
+  border: none;
+  text-decoration: underline;
+  min-height: 36px;
+}
+#root .tropic dialog.tDialog {
+  margin: auto;
+  background: #0d2b28 !important;
+  color: #fff9e4 !important;
+  padding: 24px;
+  width: min(92%, 490px);
+  max-height: 84dvh;
+  overflow: auto;
+}
+.tDialog::backdrop {
+  background: #001715ab;
+  backdrop-filter: blur(7px);
+}
+#root .tropic .tDialog :is(h2, h3, p, a) {
+  color: #fff7df;
+  margin: 14px 0;
+  line-height: 1.45;
+}
+#root .tropic .tDialog button {
+  margin: 3px;
+}
+.tDialog input {
+  padding: 12px;
+  background: white;
+  color: #123;
+  border-radius: 12px;
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  #root .tropic {
+    margin-top: 14px;
+  }
+  #root .tropic .barTools {
+    gap: 4px;
+  }
+  #root .tropic .barTools button {
+    padding: 8px;
+    min-height: 36px;
+  }
+  #root .tropic .barTools strong {
+    margin-right: 0;
+  }
+  #root .tropic .island {
+    height: 470px;
+    background-size: cover;
+  }
+  #root .tropic video {
+    object-fit: cover;
+    object-position: 55% center;
+  }
+  #root .tropic .tModes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 96%;
+    top: 7px;
+  }
+  #root .tropic .tModes button {
+    min-height: 35px;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .tropic .barFloor {
+    inset: 94px 3% 45px;
+  }
+  #root .tropic .tTicket {
+    width: 54%;
+    max-width: 54%;
+    padding: 12px;
+    transform: none;
+  }
+  #root .tropic .tTicket :is(p, .tLine) {
+    font-size: 12px;
+  }
+  .tTicket img {
+    width: 28px;
+    height: 28px;
+  }
+  .tTicket em {
+    font-size: 10px;
+  }
+  .tropic .station {
+    left: 77%;
+    width: 50%;
+    bottom: 20px;
+  }
+  .tStatus {
+    font-size: 12px;
+  }
+  .barRack {
+    padding: 10px;
+  }
+  #root .tropic .rackHead > div {
+    width: 100%;
+    gap: 4px;
+  }
+  #root .tropic .rackHead button {
+    flex: auto;
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+  #root .tropic .bottles {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  #root .tropic .bottles button {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tropic * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.tReaction {
+  position: absolute;
+  right: 5%;
+  top: 24%;
+  padding: 10px 18px 10px 10px;
+  background: #ffeaad;
+  color: #122e28;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+  animation: cheers 1.8s ease-out both;
+  pointer-events: none;
+}
+.tReaction img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+@keyframes cheers {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+@media (max-width: 500px) {
+  #root .tropic header {
+    justify-content: center;
+  }
+  .tReaction {
+    right: 1%;
+    font-size: 12px;
+  }
+  .tropic .barFloor {
+    bottom: 53px;
+  }
+}
+#root .tropic .barRack .bottles {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.tropic .pouring {
+  left: 66%;
+  top: -25%;
+  pointer-events: none;
+}
+.tropic .pouring:after {
+  left: -19px;
+  bottom: 86%;
+  height: 121px;
+  border-radius: 5px;
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  #root .tropic .island {
+    height: 535px;
+  }
+}
+@media (max-width: 760px) {
+  #root .tropic .tTicket .tLine {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .tropic .tLine svg {
+    flex: none;
+  }
+  .tropic .tTicket em {
+    letter-spacing: 0;
+  }
+  .tropic .tTicket .tGuest {
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tropic .pouring {
+    display: none;
+  }
+}
