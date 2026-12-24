@@ -1,0 +1,398 @@
+#root .airport .titlePage {
+  width: min(92%, 1580px);
+  margin: clamp(18px, 2.5vw, 48px) auto 50px;
+  color: var(--club-text);
+  font: 500 16px/1.55 system-ui;
+  overflow-wrap: anywhere;
+}
+#root
+  .titlePage
+  :is(
+    .titleTrail,
+    .titleTrail a,
+    .titleTrail button,
+    .titleKicker,
+    .titleTags,
+    .titleRecord,
+    dd,
+    .jumpShots,
+    .stillSwitch,
+    .stillSwitch button
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#root .titlePage .titleTrail {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--club-muted);
+}
+.titleTrail span:last-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#root .titlePage .titleTrail a {
+  color: var(--club-text);
+  gap: 3px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+#root .titlePage .titleTrail button,
+#root .titlePage .jumpShots {
+  background: var(--source);
+  color: #0c201b;
+  border-radius: 14px;
+  font-weight: 750;
+  padding: 12px 18px;
+  margin-left: auto;
+  white-space: nowrap;
+  min-height: 44px;
+}
+#root .titlePage .titleSpread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr);
+  background: var(--club-panel);
+  border: 1px solid var(--club-line);
+  border-radius: 26px;
+  overflow: hidden;
+}
+.titleVisual {
+  position: relative;
+  min-height: clamp(430px, 35vw, 630px);
+  isolation: isolate;
+  background: radial-gradient(ellipse, #344f49, #071819);
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 30px;
+  text-align: center;
+}
+[data-medium="film"] .titleVisual {
+  background: radial-gradient(ellipse, #603632, #160c0e);
+}
+#root .titleVisual > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  animation: stillIn 0.38s ease-out;
+}
+#root .titleVisual[data-portrait="true"] > img {
+  object-fit: contain;
+}
+@keyframes stillIn {
+  from {
+    opacity: 0.45;
+    transform: scale(1.015);
+  }
+}
+#root .titlePage .stillSwitch {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  border-radius: 16px;
+  background: #051414d9;
+  color: white;
+  font: 700 13px monospace;
+  backdrop-filter: blur(15px);
+  border: 1px solid #fff3;
+}
+#root .titlePage .stillSwitch button {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  color: white;
+  border-radius: 14px;
+}
+#root .titlePage .stillSwitch button:hover {
+  background: #fff2;
+}
+.titleInfo {
+  align-self: center;
+  padding: clamp(24px, 3vw, 55px);
+  min-width: 0;
+}
+.titleKicker,
+.titleTags {
+  flex-wrap: wrap;
+}
+.titleKicker {
+  font: 700 12px monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mark);
+}
+.titleKicker span:before {
+  content: "/";
+  margin-right: 9px;
+  opacity: 0.65;
+}
+#root .titleInfo h1 {
+  font: 800 clamp(36px, 4.1vw, 78px)/1 system-ui;
+  letter-spacing: -0.065em;
+  color: inherit;
+  margin: 18px 0;
+  text-wrap: balance;
+}
+#root [data-medium="film"] .titleInfo h1 {
+  font:
+    500 clamp(36px, 4.1vw, 78px)/1.03 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+}
+.titleTags span {
+  color: var(--club-muted);
+  font-size: 13px;
+  border: 1px solid var(--club-line);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+#root .titlePage .titleRecord {
+  gap: 22px;
+  margin: 24px 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--club-line);
+}
+#root .titleRecord img {
+  width: clamp(82px, 8vw, 128px);
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 9px;
+  box-shadow: 0 8px 18px #0003;
+}
+.titleRecord dl {
+  margin: 0;
+  min-width: 0;
+}
+.titleRecord dt {
+  font-size: 12px;
+  color: var(--club-muted);
+  margin-top: 10px;
+}
+.titleRecord dt:first-child {
+  margin-top: 0;
+}
+#root .titlePage dd {
+  font-weight: 650;
+  margin: 2px 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.titleRecord dd svg {
+  color: #de9427;
+}
+#root .titlePage .jumpShots {
+  margin: 0;
+  background: var(--tint);
+  color: var(--mark);
+  font-size: 14px;
+}
+#root .titlePage :is(.jumpShots, .titleTrail button):hover {
+  box-shadow: 0 0 0 2px var(--mark);
+}
+.storyColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  gap: 4%;
+  margin: clamp(28px, 4vw, 60px) 0;
+}
+.storyBody:only-child {
+  grid-column: 1/-1;
+}
+#root .titlePage h2 {
+  font-size: clamp(24px, 2vw, 36px);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  color: inherit;
+  margin: 0;
+}
+#root .titlePage p {
+  font: 400 16px/1.78 system-ui;
+  color: var(--club-muted);
+  max-width: 80ch;
+  white-space: pre-wrap;
+  margin: 12px 0;
+}
+#root .titlePage :is(.myTake, .storyCast) {
+  background: none;
+  padding: 0 0 0 8%;
+  border: 0;
+  border-left: 1px solid var(--club-line);
+  border-radius: 0 !important;
+  margin: 0;
+}
+#root .titlePage .myTake small:empty {
+  display: none;
+}
+#root .titlePage .myTake small {
+  display: block;
+  color: var(--mark);
+}
+#root .titlePage > section:not(.titleSpread) {
+  border-top: 1px solid var(--club-line);
+  padding: 30px 0;
+}
+#root .titlePage .frameRail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  padding: 10px 0;
+}
+#root .titlePage .frameRail button {
+  padding: 0;
+  min-width: 0;
+}
+#root .titlePage .frameTop {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#root .titlePage .frameTop label {
+  background: var(--source);
+  color: #13221d;
+  padding: 12px 16px;
+  border-radius: 13px;
+  font-weight: 700;
+}
+#root .titlePage footer {
+  color: var(--club-muted);
+  font-size: 13px;
+  margin-top: 28px;
+}
+#root .gamePager .featureSelect {
+  max-width: min(164px, 36vw);
+  min-height: 41px;
+  background: #102724;
+  color: #fff;
+  border-radius: 10px;
+  padding: 6px;
+  font: 600 12px system-ui;
+}
+#root .gamePager {
+  max-width: 96%;
+  flex-wrap: nowrap;
+}
+#root .airport .galleryLaunch {
+  grid-template-columns: minmax(0, 1fr);
+}
+#root .logoDesks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+#root .logoDesk {
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--club-panel);
+  border: 1px solid var(--club-line);
+}
+#root .logoSample {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background: #09181a;
+  color: #fef9eb;
+  margin: 14px 0;
+  border-radius: 14px;
+  font-size: 13px;
+}
+#root .logoSample + .logoSample {
+  background: #f7f6ec;
+  color: #0c2824;
+}
+#root .logoSample img {
+  width: min(72%, 205px);
+  height: 52px;
+  object-fit: contain;
+  object-position: left;
+}
+#root .logoTools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#root .logoTools :is(button, label) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  min-height: 44px;
+  border: 1px solid var(--club-line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 650;
+  font-size: 14px;
+}
+#root .logoTools button:last-child {
+  background: var(--source);
+  color: #071914;
+}
+#root .logoTools button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#root .logoTools label:focus-within {
+  outline: 2px solid var(--mark);
+}
+#root .logoTools input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#root .brandPair .siteWordmark {
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+}
+@media (max-width: 930px) {
+  #root .titlePage .titleSpread,
+  .storyColumns {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  #root .titlePage .titleVisual {
+    min-height: 0;
+    aspect-ratio: 16/9;
+  }
+  #root .titlePage .titleVisual[data-portrait="true"] {
+    aspect-ratio: 16/11;
+  }
+  #root .titlePage :is(.myTake, .storyCast) {
+    margin-top: 24px;
+    padding: 0;
+    border: 0;
+  }
+  #root .titlePage .titleInfo {
+    padding: 22px;
+  }
+  #root .titlePage .titleTrail span {
+    display: none;
+  }
+  #root .titlePage .titleTrail button {
+    padding: 11px 12px;
+  }
+  #root .titlePage .titleRecord {
+    margin: 15px 0;
+    padding-top: 16px;
+  }
+  #root .titlePage .stillSwitch {
+    bottom: 9px;
+    left: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .titleVisual > img {
+    animation: none;
+  }
+}

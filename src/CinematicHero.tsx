@@ -86,10 +86,6 @@ export default function CinematicHero<T extends Game>({
     games.find((g) => g.status === "playing") ||
     games[0];
   const game = games.find((g) => g.id === selection) || pin;
-  const queue = [
-    ...(pin ? [pin] : []),
-    ...games.filter((g) => g.id !== pin?.id),
-  ].slice(0, 5);
   const matches =
     game?.id === pin?.id && (!config.gameId || game?.id === config.gameId);
   const statuses: Record<string, string> = {
@@ -217,7 +213,26 @@ export default function CinematicHero<T extends Game>({
                     >
                       <ChevronLeft />
                     </button>
-                    {index + 1} / {games.length}
+                    <select
+                      aria-label="Choose featured game"
+                      className="featureSelect"
+                      value={game.id}
+                      onChange={(ev) => {
+                        const id = ev.target.value;
+                        pick(id);
+                        if (!id)
+                          void pinGame("", "").catch((e) =>
+                            setNotice(e.message),
+                          );
+                      }}
+                    >
+                      {!isDemo && <option value="">Automatic selection</option>}
+                      {games.map((g, i) => (
+                        <option key={g.id} value={g.id}>
+                          {i + 1} / {games.length} · {g.title}
+                        </option>
+                      ))}
+                    </select>
                     <button
                       aria-label="Next game"
                       onClick={() => pick(games[(index + 1) % games.length].id)}
@@ -230,46 +245,6 @@ export default function CinematicHero<T extends Game>({
             )}
           </Studio>
         )}
-        <aside className="picks">
-          <h2>Quick picks</h2>
-          {!isDemo && games.length > 0 && (
-            <select
-              aria-label="Featured game"
-              value={selection || config.gameId}
-              onChange={(e) => {
-                const id = e.target.value;
-                pick(id);
-                if (!id)
-                  void pinGame("", "").catch((e) => setNotice(e.message));
-              }}
-            >
-              <option value="">Automatic · currently playing</option>
-              {games.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
-          )}
-          {queue.map((g, i) => (
-            <button
-              key={g.id}
-              aria-pressed={game?.id === g.id}
-              onClick={() => pick(g.id)}
-            >
-              {g.poster ? <img src={g.poster} alt="" /> : <b>0{i + 1}</b>}
-              <span>
-                <strong>{g.title}</strong>
-                <small>{statuses[g.status]}</small>
-              </span>
-              <span aria-hidden="true">›</span>
-            </button>
-          ))}
-          <button className="moreGames" onClick={onAdd}>
-            <Plus size={18} />
-            Add a game
-          </button>
-        </aside>
       </div>
       {notice && <p role="status">{notice}</p>}
     </>

@@ -167,29 +167,6 @@
   border-color: var(--palm);
 }
 @media (min-width: 1000px) {
-  #root .airport .galleryLaunch {
-    grid-template-columns: minmax(0, 1fr) clamp(262px, 23vw, 375px);
-    gap: 20px;
-  }
-  #root .airport .galleryLaunch .picks {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 20px;
-    gap: 6px;
-    overflow: hidden;
-    border-radius: 24px;
-  }
-  #root .airport .galleryLaunch .picks > * {
-    width: 100%;
-    max-width: none;
-  }
-  #root .airport .galleryLaunch .picks h2 {
-    margin-bottom: 8px;
-    font-size: 21px;
-  }
-  #root .airport .galleryLaunch .picks .moreGames {
-    margin-top: auto;
-  }
   #root .airport .marquee {
     flex-direction: row-reverse;
     justify-content: space-between;

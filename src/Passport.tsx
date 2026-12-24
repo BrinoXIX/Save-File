@@ -48,7 +48,7 @@ export function Passport({
     msg("");
     async function draw() {
       const db = supabase!;
-      const [games, films, banner, island] = await Promise.all([
+      const [games, films, banner] = await Promise.all([
         db
           .from("savefile_games")
           .select("id", { count: "exact", head: true })
@@ -63,7 +63,6 @@ export function Passport({
           .eq("member", uid)
           .eq("slot", "dashboard")
           .maybeSingle(),
-        db.from("sf_tropical").select("served").eq("member", uid).maybeSingle(),
       ]);
       if (!live) return;
       if (banner.error || games.error || films.error) throw Error();
@@ -184,14 +183,7 @@ export function Passport({
       print(
         "SF   /   " +
           uid.slice(0, 8).toUpperCase() +
-          (island.data?.served
-            ? "   •   TROPICAL / " +
-              (island.data.served >= 10
-                ? "SUNSET CLUB"
-                : island.data.served >= 3
-                  ? "ISLAND REGULAR"
-                  : "FIRST POUR")
-            : "      •      MEMBER EDITION"),
+          "      •      MEMBER EDITION",
         60,
         928,
         25,
