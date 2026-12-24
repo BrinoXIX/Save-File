@@ -1,297 +1,239 @@
-import { useEffect, useState, useRef } from "react";
-import {
-  Mic,
-  Square,
-  X,
-  ArrowUp,
-  Volume2,
-  VolumeX,
-  AudioLines,
-} from "lucide-react";
-import { destination } from "./lisaCommands.mjs";
+import { useEffect, useRef, useState } from "react";
+import { MessageCircle, ArrowUp, RotateCcw, X } from "lucide-react";
+import { answer, summarize } from "./lisaCommands.mjs";
+import { supabase } from "./supabase";
 import "./lisa.css";
 
-type Listener = {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  start(): void;
-  abort(): void;
-  onresult: (e: {
-    results: ArrayLike<ArrayLike<{ transcript: string }>>;
-  }) => void;
-  onend: () => void;
-  onerror: (e: { error: string }) => void;
-};
-type Browser = Window & {
-  SpeechRecognition?: new () => Listener;
-  webkitSpeechRecognition?: new () => Listener;
-};
-const cues = [
-  "Welcome back. I’m Lisa, your SaveFile assistant.",
-  "Welcome back, Brino. Your collection is ready.",
-  "Good morning. Lisa here. Your collection’s ready.",
-  "Good afternoon. Lisa here. Your collection’s ready.",
-  "Good evening. Lisa here. What’s on tonight?",
-];
+type Row = { id: string; title: string; kind: string; status: string };
+type Message = { mine?: boolean; text: string; link?: string };
 const labels: Record<string, string> = {
-  inbox: "Notifications",
-  blogs: "Journal",
   screenfile: "ScreenFile",
+  blogs: "Journal",
+  inbox: "Notifications",
 };
-export default function Lisa({ admin, uid }: { admin: boolean; uid: string }) {
-  const key = "lisa-sound-" + uid;
-  const [sound, enable] = useState(() => localStorage.getItem(key) !== "off");
+const label = (s: string) =>
+  labels[s] || s.charAt(0).toUpperCase() + s.slice(1);
+async function library(uid: string, kind: string) {
+  if (!supabase) throw Error();
+  const result: Row[] = [];
+  for (let i = 0; ; i += 500) {
+    const games = kind === "games";
+    const { data, error } = await supabase
+      .from(games ? "savefile_games" : "screenfile_titles")
+      .select(
+        games
+          ? "id,title:data->>title,status:data->>status"
+          : "id,title,status",
+      )
+      .eq("user_id", uid)
+      .order("id")
+      .range(i, i + 499);
+    if (error || !data) throw Error();
+    for (const item of data) if (item.title) result.push({ ...item, kind });
+    if (data.length < 500) return result;
+  }
+}
+
+export default function Lisa({
+  admin,
+  uid,
+  name,
+}: {
+  admin: boolean;
+  uid: string;
+  name: string;
+}) {
   const [open, expand] = useState(false),
-    [listening, listen] = useState(false),
-    [speaking, talk] = useState(false),
-    [blocked, block] = useState(false),
-    [message, say] = useState(""),
-    [input, type] = useState("");
-  const player = useRef<HTMLAudioElement | null>(null),
-    mic = useRef<Listener | null>(null),
-    timer = useRef(0),
-    hide = useRef(0),
-    attempt = useRef(0),
-    trigger = useRef<HTMLButtonElement>(null);
-  const browser = window as Browser,
-    Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition;
-  function silence() {
-    attempt.current++;
-    player.current?.pause();
-    talk(false);
-    block(false);
-  }
-  function stop() {
-    const r = mic.current;
-    mic.current = null;
-    clearTimeout(timer.current);
-    listen(false);
-    try {
-      r?.abort();
-    } catch {}
-  }
-  function play(n: number, greeting = false) {
-    silence();
-    const id = attempt.current;
-    const audio = (player.current ??= new Audio());
-    audio.src = "/lisa/" + n + ".mp3";
-    audio.onended = () => talk(false);
-    audio
-      .play()
-      .then(() => {
-        if (attempt.current === id) talk(true);
-      })
-      .catch(() => {
-        if (attempt.current === id) {
-          talk(false);
-          if (greeting) block(true);
-        }
-      });
-  }
-  function greet() {
-    if (!sound || document.hidden || mic.current) return;
-    const hour = new Date().getHours();
-    const n = admin
-      ? 1
-      : localStorage.getItem(key) !== "on"
-        ? 0
-        : hour < 12
-          ? 2
-          : hour < 17
-            ? 3
-            : 4;
-    localStorage.setItem(key, "on");
-    say(cues[n]);
-    play(n, true);
-  }
-  useEffect(() => {
-    let away = 0;
-    const close = () => {
-      stop();
-      silence();
-      expand(false);
-      say("");
-    };
-    const visibility = () => {
-      if (document.hidden) {
-        away = Date.now();
-        close();
-      } else if (away && Date.now() - away > 30000) {
-        away = 0;
-        greet();
-      }
-    };
-    const start = window.setTimeout(greet, 350);
-    document.addEventListener("visibilitychange", visibility);
-    window.addEventListener("pagehide", close);
-    return () => {
-      clearTimeout(start);
-      clearTimeout(hide.current);
-      close();
-      document.removeEventListener("visibilitychange", visibility);
-      window.removeEventListener("pagehide", close);
-    };
-  }, [sound]);
+    [messages, set] = useState<Message[]>([]),
+    [input, type] = useState(""),
+    [busy, wait] = useState(false);
+  const field = useRef<HTMLInputElement>(null),
+    trigger = useRef<HTMLButtonElement>(null),
+    log = useRef<HTMLDivElement>(null),
+    last = useRef<Row | null>(null);
   function close() {
-    stop();
-    silence();
     expand(false);
-    say("");
     trigger.current?.focus();
   }
   useEffect(() => {
-    if (!open) return;
-    const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
+    if (open) {
+      field.current?.focus();
+      const escape = (e: KeyboardEvent) => {
+        if (e.key === "Escape") close();
+      };
+      window.addEventListener("keydown", escape);
+      return () => window.removeEventListener("keydown", escape);
+    }
   }, [open]);
-  function run(text: string) {
-    stop();
-    clearTimeout(hide.current);
-    const target = destination(text, admin);
-    if (!target) {
-      say("I didn’t catch that. Try “Open games”.");
-      if (sound) play(8);
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [open, messages, busy]);
+  async function send(value: string) {
+    const text = value.trim();
+    if (!text || busy) return;
+    type("");
+    field.current?.focus();
+    const add = (m: Message) => set((prev) => [...prev.slice(-59), m]);
+    add({ mine: true, text });
+    const a = answer(text, admin, name);
+    if (a.route) {
+      add({ text: "Opened " + label(a.route) + "." });
+      location.hash = a.route;
+      close();
       return;
     }
-    const name = labels[target] || target[0].toUpperCase() + target.slice(1);
-    say("Opening " + name + "…");
-    type("");
-    if (sound) play(target === "games" ? 5 : target === "screenfile" ? 6 : 7);
-    location.hash = target;
-    hide.current = window.setTimeout(() => {
-      expand(false);
-      say("");
-    }, 1700);
-  }
-  function begin() {
-    clearTimeout(hide.current);
-    silence();
-    if (!Recognition) return;
-    const fail = (msg: string) => {
-      stop();
-      say(msg);
-    };
+    if (a.text) {
+      add({ text: a.text, link: a.link });
+      return;
+    }
+    wait(true);
     try {
-      const r = (mic.current = new Recognition());
-      r.lang = "en-IN";
-      r.continuous = false;
-      r.interimResults = false;
-      r.onresult = (e) => {
-        if (mic.current === r) run(e.results[0]?.[0]?.transcript || "");
-      };
-      r.onerror = (e) => {
-        if (mic.current === r)
-          fail(
-            e.error === "not-allowed"
-              ? "Allow microphone and speech access in your browser settings, or type below."
-              : e.error === "no-speech"
-                ? "No speech detected. Tap to try again."
-                : "Voice input unavailable. Check your microphone and connection, or type below.",
+      if (a.pick) {
+        const kind =
+          a.pick === "again" ? last.current?.kind || "games" : a.pick;
+        const rows = await library(uid, kind);
+        const choices = rows.filter(
+          (r) => r.status !== "completed" && r.status !== "wishlist",
+        );
+        const pool = choices.length
+          ? choices
+          : rows.filter((r) => r.status !== "wishlist");
+        if (!pool.length) {
+          add({
+            text:
+              "I couldn’t find a saved title to pick. Add one in " +
+              label(kind) +
+              " first.",
+            link: kind,
+          });
+          return;
+        }
+        const available =
+          pool.length > 1
+            ? pool.filter((r) => r.id !== last.current?.id)
+            : pool;
+        const r = available[Math.floor(Math.random() * available.length)];
+        last.current = r;
+        add({
+          text:
+            (r.status === "completed"
+              ? "Worth revisiting"
+              : r.status === "playing" || r.status === "watching"
+                ? "Pick up where you left off"
+                : "My pick") +
+            " — " +
+            r.title +
+            ".",
+          link: kind === "games" ? "games/" + encodeURIComponent(r.id) : kind,
+        });
+      } else {
+        const rows = (
+          await Promise.all(["games", "screenfile"].map((k) => library(uid, k)))
+        ).flat();
+        if (a.stats) add({ text: summarize(rows) });
+        else if (a.query) {
+          const matches = rows.filter((r) =>
+            r.title.toLowerCase().includes(a.query!),
           );
-      };
-      r.onend = () => {
-        if (mic.current === r) fail("Tap to speak again.");
-      };
-      listen(true);
-      say("Listening for one command…");
-      timer.current = window.setTimeout(
-        () => fail("Listening stopped. Tap to try again."),
-        12000,
-      );
-      r.start();
+          add({
+            text: matches.length
+              ? matches
+                  .slice(0, 8)
+                  .map(
+                    (r) => r.title + " · " + label(r.kind) + " · " + r.status,
+                  )
+                  .join("\n") +
+                (matches.length > 8
+                  ? "\nAnd " + (matches.length - 8) + " more."
+                  : "")
+              : "No matches in your collection. Try a shorter title.",
+            link: matches[0]?.kind,
+          });
+        }
+      }
     } catch {
-      fail("Voice input unavailable. Try typing below.");
+      add({
+        text: "I couldn’t read your collection. Check your connection and try again.",
+      });
+    } finally {
+      wait(false);
     }
   }
   return (
-    <div className="lisaDock" data-active={listening || speaking}>
+    <div className="lisaDock">
       {open && (
-        <section role="region" aria-label="Lisa voice assistant" id="lisaPanel">
+        <section id="lisaPanel" aria-label="Chat with Lisa">
           <div className="lisaRow">
             <strong>Lisa</strong>
             <button
-              aria-label={sound ? "Mute Lisa" : "Enable Lisa’s voice"}
-              title={sound ? "Mute Lisa" : "Enable voice"}
+              title="Clear chat"
+              aria-label="Clear chat"
+              disabled={busy}
               onClick={() => {
-                stop();
-                silence();
-                say("");
-                localStorage.setItem(key, sound ? "off" : "on");
-                enable(!sound);
+                set([]);
+                last.current = null;
+                type("");
+                field.current?.focus();
               }}
             >
-              {sound ? <Volume2 /> : <VolumeX />}
+              <RotateCcw />
             </button>
-            <button aria-label="Close Lisa" onClick={close}>
+            <button aria-label="Close chat" onClick={close}>
               <X />
             </button>
           </div>
-          <p role="status">{message || "Where would you like to go?"}</p>
-          {sound && (
-            <button
-              className="lisaReplay"
-              onClick={() => {
-                stop();
-                clearTimeout(hide.current);
-                greet();
-              }}
-            >
-              {blocked ? "Play greeting" : "Replay greeting"}
-            </button>
-          )}
-          {Recognition ? (
-            <>
-              <button
-                className="lisaTalk"
-                onClick={() =>
-                  listening ? (stop(), say("Microphone off.")) : begin()
-                }
-              >
-                {listening ? <Square /> : <Mic />}
-                {listening ? "Stop listening" : "Tap to speak"}
-              </button>
-              <small>
-                Your browser may process speech online. SaveFile doesn’t store
-                recordings or commands.
-              </small>
-            </>
-          ) : (
-            <small>
-              Voice input isn’t available in this browser. Type a command or use
-              a shortcut.
-            </small>
-          )}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              run(input);
-            }}
+          <div
+            role="log"
+            aria-label="Conversation"
+            className="lisaLog"
+            ref={log}
           >
-            <input
-              aria-label="Command for Lisa"
-              value={input}
-              maxLength={100}
-              onChange={(e) => {
-                clearTimeout(hide.current);
-                type(e.target.value);
-              }}
-              placeholder="Lisa, open games"
-            />
-            <button disabled={!input.trim()} aria-label="Send command">
-              <ArrowUp />
-            </button>
-          </form>
+            <p>
+              Hi {name}! I’m Lisa. I can find a saved title, show your stats or
+              open a section for you.
+            </p>
+            {messages.map((m, i) => (
+              <p key={i} className={m.mine ? "mine" : ""}>
+                <span className="lisaSr">{m.mine ? "You" : "Lisa"} — </span>
+                {m.text}
+                {m.link && (
+                  <a href={"#" + m.link} onClick={close}>
+                    {m.link.startsWith("games/")
+                      ? "View game"
+                      : "Open " + label(m.link)}{" "}
+                    ↗
+                  </a>
+                )}
+              </p>
+            ))}
+            {busy && <small>Checking your collection…</small>}
+          </div>
           <div className="lisaRow">
-            {["Games", "ScreenFile", "Friends"].map((label) => (
-              <button key={label} onClick={() => run(label)}>
-                {label}
+            {["My stats", "Pick a game", "Pick a movie"].map((q) => (
+              <button key={q} disabled={busy} onClick={() => send(q)}>
+                {q}
               </button>
             ))}
           </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+          >
+            <input
+              ref={field}
+              aria-label="Message Lisa"
+              placeholder="Message Lisa…"
+              value={input}
+              maxLength={300}
+              autoComplete="off"
+              onChange={(e) => type(e.target.value)}
+            />
+            <button aria-label="Send message" disabled={busy || !input.trim()}>
+              <ArrowUp />
+            </button>
+          </form>
         </section>
       )}
       <button
@@ -299,17 +241,10 @@ export default function Lisa({ admin, uid }: { admin: boolean; uid: string }) {
         ref={trigger}
         aria-expanded={open}
         aria-controls={open ? "lisaPanel" : undefined}
-        onClick={() => {
-          if (open) {
-            close();
-            return;
-          }
-          expand(true);
-          if (blocked) greet();
-        }}
+        onClick={() => (open ? close() : expand(true))}
       >
-        <AudioLines />
-        {listening ? "Listening" : blocked ? "Hear Lisa" : "Lisa"}
+        <MessageCircle />
+        Lisa
       </button>
     </div>
   );

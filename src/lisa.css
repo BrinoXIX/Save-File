@@ -53,10 +53,10 @@
   color: #7ff6bf;
 }
 #root .lisaDock section {
-  width: min(340px, calc(100vw - 32px));
+  width: min(380px, calc(100vw - 32px));
   padding: 18px;
   max-height: calc(
-    100dvh - 132px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+    100dvh - 112px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
   );
   overflow: auto;
   overscroll-behavior: contain;
@@ -81,22 +81,6 @@
   color: #bed2cf;
   font: 400 12px/1.45 system-ui;
 }
-#root .lisaDock .lisaReplay {
-  color: #96f9ca;
-  background: none;
-  border: none;
-  padding: 0;
-}
-#root .lisaDock .lisaTalk {
-  background: #8bf5c8;
-  color: #061b16;
-  width: 100%;
-  margin: 12px 0;
-  padding: 14px;
-}
-#root .lisaDock[data-active="true"] .lisaTalk:has(svg.lucide-square) {
-  background: #ffb082;
-}
 #root .lisaDock form {
   margin: 16px 0 10px;
   padding: 4px;
@@ -117,23 +101,76 @@
 #root .lisaDock input::placeholder {
   color: #b9cfca;
 }
-#root .lisaDock .lisaRow:last-child button {
-  flex: auto;
-  font-size: 13px;
-  padding: 8px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lisaDock[data-active="true"] .lisaTrigger svg {
-    animation: lisaPulse 0.7s ease-in-out infinite alternate;
-  }
-  @keyframes lisaPulse {
-    to {
-      transform: scaleY(0.48);
-    }
-  }
-}
 @media (max-width: 600px) {
   #root .award ~ .lisaDock {
     bottom: calc(115px + env(safe-area-inset-bottom));
+  }
+}
+#root .lisaDock .lisaLog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  height: clamp(124px, 39dvh, 370px);
+  margin: 14px 0;
+  padding-right: 4px;
+}
+#root .lisaLog p {
+  margin: 0;
+  align-self: flex-start;
+  max-width: 92%;
+  background: #ffffff12;
+  border-radius: 16px 16px 16px 4px;
+  padding: 12px 14px;
+  font: 400 15px/1.5 system-ui;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#root .lisaLog p.mine {
+  background: #9bf5d4;
+  color: #09231e;
+  align-self: flex-end;
+  border-radius: 16px 16px 4px 16px;
+}
+#root .lisaLog a {
+  display: block;
+  margin-top: 8px;
+  color: #9bf5d4;
+  font-weight: 650;
+}
+#root .lisaDock .lisaLog + .lisaRow button {
+  font-size: 12px;
+  padding: 6px;
+  flex: auto;
+}
+#root .lisaDock form {
+  display: flex;
+  align-items: center;
+  margin: 10px 0 0;
+}
+#root .lisaDock form:focus-within {
+  outline: 2px solid #9bf5d4;
+}
+#root .lisaDock button:disabled {
+  opacity: 0.5;
+}
+.lisaSr {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (max-height: 520px) {
+  #root .lisaDock section {
+    padding: 10px;
+  }
+  #root .lisaDock .lisaLog + .lisaRow {
+    display: none;
+  }
+  #root .lisaDock .lisaLog {
+    height: 24dvh;
+    margin: 4px 0;
   }
 }
