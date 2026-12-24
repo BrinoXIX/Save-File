@@ -1,0 +1,374 @@
+#root .galleryLaunch {
+  grid-template-columns: minmax(0, 1fr);
+}
+#root .galleryLaunch .picks {
+  align-items: center;
+  flex-direction: row;
+  overflow-x: auto;
+  padding: 12px;
+  gap: 10px;
+  border-radius: 20px;
+}
+#root .galleryLaunch .picks > * {
+  flex: none;
+  margin: 0;
+  max-width: 205px;
+  white-space: nowrap;
+}
+#root .galleryLaunch .picks select {
+  font-size: 14px;
+  min-height: 44px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+#root .gameBill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  padding: clamp(80px, 5vw, 108px) 6%;
+  min-height: clamp(445px, 35vw, 680px);
+  border-radius: 26px;
+  color: #fffdf4;
+  background: #071c1d;
+}
+#root .artBack {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+#root .artBack img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  max-height: none;
+}
+.artBack:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #001010e6, #011718ab 46%, transparent),
+    linear-gradient(0deg, #001515a8, transparent 55%);
+}
+#root .gamePrint {
+  width: calc(22% * var(--coverSize));
+  max-height: 580px;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  flex: none;
+  transform: perspective(1000px) rotateY(5deg) rotateZ(-3deg);
+  border-radius: 12px;
+  box-shadow: 0 24px 40px #0007;
+  transition: transform 0.4s;
+}
+#root .gamePrint:hover {
+  transform: rotate(0);
+}
+.gameStory {
+  min-width: 0;
+  flex: 1;
+  max-width: 700px;
+  overflow-wrap: anywhere;
+}
+#root .gameStory small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #90ffdb;
+  font: 700 13px monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+#root .gameStory h2 {
+  font: 800 clamp(32px, 4vw, 84px)/1 var(--heading, sans-serif);
+  letter-spacing: -0.055em;
+  color: inherit;
+  margin: 18px 0;
+}
+#root .gameWord {
+  display: block;
+  width: calc(67% * var(--markSize));
+  max-width: 100%;
+  height: auto;
+  max-height: calc(150px * var(--markSize));
+  object-fit: contain;
+  object-position: left;
+}
+#root .gameStory p {
+  font-size: clamp(14px, 1.05vw, 19px);
+  color: #fffef4;
+  line-height: 1.55;
+  margin: 16px 0;
+}
+#root .gameStory .gameSummary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #fffee7da;
+}
+.gameStory > div,
+.gamePager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#root .artEdit,
+#root .gameStory button,
+#root .gamePager button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 14px;
+  padding: 12px 16px;
+  color: #fff;
+  background: #081914a8;
+  border: 1px solid #ffffff4d;
+  backdrop-filter: blur(12px);
+}
+#root .gameStory button:first-child {
+  background: #6ffac4;
+  color: #081914;
+}
+#root .artEdit {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  border-radius: 30px;
+  z-index: 2;
+}
+.gamePager {
+  position: absolute;
+  bottom: 18px;
+  right: 20px;
+  border-radius: 40px;
+  background: #031817bd;
+  font: 700 13px monospace;
+}
+#root .gamePager button {
+  padding: 8px;
+  width: 44px;
+  border-radius: 50%;
+}
+#root :is(.gamePager, .gameStory) button:hover,
+#root .artEdit:hover {
+  background: white;
+  color: #091815;
+}
+#root dialog.artStudio {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(960px, 96vw);
+  max-width: 96vw;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--club-panel);
+  color: var(--text);
+  padding: 0;
+}
+.artStudio::backdrop {
+  background: #01080ac9;
+}
+#root .artStudio form {
+  display: block;
+  padding: 0;
+  margin: 0;
+}
+#root .artStudio :is(header, footer) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  z-index: 4;
+  padding: 12px 18px;
+  background: var(--club-panel);
+  color: inherit;
+  margin: 0;
+  inset: auto;
+  border: 0;
+}
+#root .artStudio header {
+  top: 0;
+  font-size: 20px;
+}
+#root .artStudio footer {
+  bottom: 0;
+}
+#root .artStudio fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0;
+  padding: 18px;
+  border: none;
+  min-width: 0;
+}
+#root .artStudio fieldset section {
+  flex: 1 1 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+#root .artStudio label {
+  display: block;
+  font-size: 14px;
+  color: var(--text);
+}
+#root .artStudio output {
+  float: right;
+  font: 13px monospace;
+}
+#root .artStudio input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--palm);
+}
+#root .artStudio input[type="range"] {
+  display: block;
+  min-height: 25px;
+  margin: 0;
+  padding: 0;
+}
+#root .artStudio input[type="url"] {
+  background: var(--field);
+  color: var(--text);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 16px;
+}
+#root .artStudio :is(header, footer, fieldset) button,
+#root .artStudio .uploadArt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--field);
+  cursor: pointer;
+}
+#root .artStudio footer .primary {
+  background: #72f6c4;
+  color: #08221e;
+}
+.uploadArt input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.uploadArt:focus-within {
+  outline: 2px solid var(--palm);
+}
+#root .artPreview {
+  overflow: hidden;
+  margin: 0 16px;
+  border-radius: 15px;
+}
+#root .artPreview :is(.winterHome, .gameBill) {
+  width: 100%;
+  min-height: 250px;
+  padding: 28px;
+  border-radius: 0;
+}
+#root .artPreview :is(h1, h2) {
+  font-size: clamp(20px, 3vw, 40px);
+}
+#root .artPreview .gameSummary,
+#root .artPreview .passLink {
+  display: none;
+}
+#root .artPreview .gameWord {
+  max-height: calc(95px * var(--markSize));
+}
+@media (max-width: 760px) {
+  #root .gameBill {
+    flex-direction: column;
+    text-align: center;
+    gap: 24px;
+    padding: 76px 16px 85px;
+  }
+  #root .gamePrint {
+    width: calc(36% * var(--coverSize));
+  }
+  #root .gameStory :is(small, div) {
+    justify-content: center;
+  }
+  #root .gameWord {
+    margin: auto;
+    object-position: center;
+  }
+  #root .gamePager {
+    right: 50%;
+    transform: translateX(50%);
+    white-space: nowrap;
+    flex-wrap: nowrap;
+  }
+  .artBack:after {
+    background: linear-gradient(transparent, #04171ad9 60%);
+  }
+  #root .artPreview {
+    position: sticky;
+    top: 68px;
+    z-index: 2;
+  }
+  #root .artPreview :is(.winterHome, .gameBill) {
+    flex-direction: row;
+    padding: 14px;
+    min-height: 145px;
+    gap: 12px;
+  }
+  #root .artPreview .gamePrint {
+    width: calc(23% * var(--coverSize));
+  }
+  #root
+    .artPreview
+    :is(.passenger, .gameStory p, .gameStory small, .winterHome small) {
+    display: none;
+  }
+  #root .artPreview h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  #root .artPreview .gameWord {
+    max-height: calc(70px * var(--markSize));
+  }
+  #root .artStudio footer button {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .gamePrint {
+    transition: none;
+    transform: none;
+  }
+}
+@media (max-height: 540px) {
+  #root .artPreview {
+    position: static;
+  }
+}

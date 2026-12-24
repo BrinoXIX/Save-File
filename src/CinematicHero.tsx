@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { Image, Plus, Info, X, Save, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Plus, Info, Gamepad2, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "./supabase";
-import { SantaSleigh, ChristmasScene } from "./Holiday";
+import { Backdrop, Studio, Picture } from "./BannerArt";
 type Game = {
   id: string;
   title: string;
@@ -47,13 +47,8 @@ export default function CinematicHero<T extends Game>({
   onDetails: (game: T) => void;
 }) {
   const [config, setConfig] = useState<Config>(defaults),
-    [draft, setDraft] = useState<Config>(defaults),
     [ready, setReady] = useState(false),
-    [saving, setSaving] = useState(false),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
-    [logoFailed, setLogoFailed] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+    [notice, setNotice] = useState("");
   useEffect(() => {
     let alive = true;
     const load = async () => {
@@ -101,109 +96,144 @@ export default function CinematicHero<T extends Game>({
     "library_600x900_2x.jpg",
     "library_hero.jpg",
   );
-  useEffect(() => setLogoFailed(false), [config]);
-  function settings() {
-    setDraft(config);
-    setError("");
-    dialog.current?.showModal();
-  }
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    if (!validUrl(draft.logo)) {
-      setError("Use a direct HTTPS link for your logo.");
-      return;
-    }
-    const saved = {
-      ...draft,
-      gameId: draft.gameId || (draft.logo ? game?.id || "" : ""),
-    };
-    setSaving(true);
-    setError("");
-    try {
-      if (!supabase) throw Error("Sign in to save banner settings.");
-      const { error } = await supabase.auth.updateUser({
-        data: { savefile_banner: saved },
-      });
-      if (error) throw error;
-      pick("");
-      setConfig(saved);
-      setNotice("Banner saved to your account.");
-      dialog.current?.close();
-    } catch (e: any) {
-      setError(e.message || "Could not save. Try again.");
-    } finally {
-      setSaving(false);
-    }
+  const index = games.findIndex((g) => g.id === game?.id);
+  async function pinGame(id: string, logo: string) {
+    if (!supabase) return;
+    const saved = { gameId: id, logo: logo.startsWith("https://") ? logo : "" };
+    const { error } = await supabase.auth.updateUser({
+      data: { savefile_banner: saved },
+    });
+    if (error)
+      throw Error("Could not update your featured game. Please retry.");
+    setConfig(saved);
+    setNotice("");
   }
   return (
     <>
-      <div className="launchGrid">
-        <section className="launchStage" aria-label="Featured game">
-          {game?.poster && (
-            <img
-              className="launchBackdrop"
-              key={game.id}
-              src={poster}
-              alt=""
-              onError={(e) => {
-                if (e.currentTarget.getAttribute("src") !== game.poster)
-                  e.currentTarget.src = game.poster;
-                else e.currentTarget.hidden = true;
-              }}
-            />
-          )}
-          <button
-            className="pinGame"
-            onClick={settings}
-            disabled={!ready}
-            aria-label="Customize cinematic banner"
-            title="Customize cinematic banner"
-          >
-            <Image size={19} />
-          </button>
-          <div className="launchCopy" key={game?.id}>
-            <small>
-              {isDemo
-                ? "PREVIEW"
-                : game
-                  ? statuses[game.status]
-                  : "GET STARTED"}
-              {game?.rating != null ? "　 /　 ★ " + game.rating + " of 10" : ""}
-            </small>
-            <h2>
-              {logo && !logoFailed ? (
-                <img
-                  src={logo}
-                  alt={game?.title || "Featured game"}
-                  onError={() => setLogoFailed(true)}
-                />
-              ) : (
-                game?.title || "Your first game awaits"
-              )}
-            </h2>
-            <p>
-              {game
-                ? [
-                    game.developer,
-                    game.release.slice(0, 4),
-                    game.genre?.split(",")[0],
-                  ]
-                    .filter(Boolean)
-                    .join("  ·  ")
-                : "Search by title to start your collection."}
-            </p>
-            <button
-              className="launchOpen"
-              onClick={() => (game ? onDetails(game) : onAdd())}
+      <div className="launchGrid galleryLaunch">
+        <Studio
+          key={game?.id || "empty"}
+          slot={"game:" + game?.id}
+          legacy={logo}
+          disabled={!ready || !game || isDemo}
+          onSave={(a) => pinGame(game.id, a.logo)}
+        >
+          {(a, edit, preview) => (
+            <section
+              className="gameBill"
+              aria-label="Featured game"
+              style={
+                {
+                  "--coverSize": a.cover / 100,
+                  "--markSize": a.mark / 100,
+                } as React.CSSProperties
+              }
             >
-              {game ? <Info size={18} /> : <Plus size={18} />}
-              {game ? "View game" : "Add a game"}
-            </button>
-            {notice && <p role="status">{notice}</p>}
-          </div>
-        </section>
+              <Backdrop
+                art={a}
+                url={poster || "/lodge.webp"}
+                fallback={game?.poster}
+              />
+              {edit}
+              {(a.poster || game?.poster) && (
+                <Picture
+                  key={a.poster}
+                  url={a.poster || game.poster}
+                  fallback={game.poster}
+                  className="gamePrint"
+                />
+              )}
+              <div className="gameStory">
+                <small>
+                  <Gamepad2 size={19} />
+                  {isDemo
+                    ? "Preview"
+                    : game
+                      ? statuses[game.status]
+                      : "Get started"}
+                </small>
+                <h2>
+                  <Picture
+                    key={a.logo}
+                    url={a.logo}
+                    alt={game?.title}
+                    className="gameWord"
+                    missing={game?.title || "Your first game awaits"}
+                  />
+                </h2>
+                <p>
+                  {game
+                    ? [
+                        game.developer,
+                        game.release.slice(0, 4),
+                        game.genre?.split(",")[0],
+                        game.rating != null ? "★ " + game.rating + "/10" : "",
+                      ]
+                        .filter(Boolean)
+                        .join("　·　")
+                    : "Search by title to start your collection."}
+                </p>
+                {game?.synopsis && (
+                  <p className="gameSummary">{game.synopsis}</p>
+                )}
+                {!preview && (
+                  <div>
+                    {game && (
+                      <button type="button" onClick={() => onDetails(game)}>
+                        <Info size={18} />
+                        View game
+                      </button>
+                    )}
+                    <button type="button" onClick={onAdd}>
+                      <Plus size={18} />
+                      Add a game
+                    </button>
+                  </div>
+                )}
+              </div>
+              {!preview && games.length > 1 && (
+                <div className="gamePager">
+                  <button
+                    aria-label="Previous game"
+                    onClick={() =>
+                      pick(games[(index + games.length - 1) % games.length].id)
+                    }
+                  >
+                    <ChevronLeft />
+                  </button>
+                  {index + 1} / {games.length}
+                  <button
+                    aria-label="Next game"
+                    onClick={() => pick(games[(index + 1) % games.length].id)}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
+        </Studio>
         <aside className="picks">
           <h2>Quick picks</h2>
+          {!isDemo && games.length > 0 && (
+            <select
+              aria-label="Featured game"
+              value={selection || config.gameId}
+              onChange={(e) => {
+                const id = e.target.value;
+                pick(id);
+                if (!id)
+                  void pinGame("", "").catch((e) => setNotice(e.message));
+              }}
+            >
+              <option value="">Automatic · currently playing</option>
+              {games.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title}
+                </option>
+              ))}
+            </select>
+          )}
           {queue.map((g, i) => (
             <button
               key={g.id}
@@ -224,86 +254,7 @@ export default function CinematicHero<T extends Game>({
           </button>
         </aside>
       </div>
-      <dialog
-        ref={dialog}
-        onCancel={(e) => {
-          if (saving) e.preventDefault();
-        }}
-        onClick={(e) => {
-          if (e.target === dialog.current && !saving) dialog.current?.close();
-        }}
-      >
-        <form className="modal banner-form" onSubmit={save}>
-          <div className="modal-heading">
-            <div>
-              <div className="eyebrow">YOUR CINEMATIC SPOTLIGHT</div>
-              <h2>Banner settings</h2>
-            </div>
-            <button
-              type="button"
-              className="icon-button"
-              disabled={saving}
-              aria-label="Close banner settings"
-              onClick={() => dialog.current?.close()}
-            >
-              <X />
-            </button>
-          </div>
-          <p>
-            Choose a featured game and add its transparent logo over the game
-            artwork. Settings follow your account across devices.
-          </p>
-          <label>
-            Featured game
-            <select
-              value={draft.gameId}
-              onChange={(e) =>
-                setDraft({ ...draft, gameId: e.target.value, logo: "" })
-              }
-            >
-              <option value="">Automatic · currently playing</option>
-              {games.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Game logo URL
-            <input
-              type="url"
-              maxLength={2048}
-              placeholder="https://…/game-logo.png"
-              value={draft.logo}
-              onChange={(e) => setDraft({ ...draft, logo: e.target.value })}
-            />
-          </label>
-          <small>
-            A transparent PNG or WebP works best. Leave blank to show a text
-            title.
-          </small>
-          {error && (
-            <p role="alert" className="notice error">
-              {error}
-            </p>
-          )}
-          <div className="banner-save">
-            <button
-              type="button"
-              className="secondary"
-              disabled={saving}
-              onClick={() => setDraft(defaults)}
-            >
-              Reset fields
-            </button>
-            <button className="primary" disabled={saving}>
-              <Save size={17} />
-              {saving ? "Saving…" : "Save banner"}
-            </button>
-          </div>
-        </form>
-      </dialog>
+      {notice && <p role="status">{notice}</p>}
     </>
   );
 }
