@@ -264,3 +264,94 @@ body:has(.vault) {
 #root dialog.vault .vaultTile img {
   max-height: none;
 }
+
+/* The global dialog and terminal themes override local backgrounds and captions. */
+html[data-theme="light"] #root dialog.vault {
+  color-scheme: light;
+  background:
+    radial-gradient(ellipse at top right, #ddf6eb, transparent 55%), #f6f8f5 !important;
+  color: #102925 !important;
+  border-radius: 0 !important;
+}
+html[data-theme="light"] #root dialog.vault::backdrop {
+  background: #f6f8f5;
+}
+html[data-theme="light"] #root .vault h1,
+html[data-theme="light"] #root .vault .vaultCaption,
+html[data-theme="light"] #root .privateRoom :is(h2, label) {
+  color: #102925;
+}
+html[data-theme="light"] #root :is(.vault, .privateRoom) p {
+  color: #455f59;
+}
+html[data-theme="light"] #root .vault .vaultCaption small {
+  color: #455f59 !important;
+}
+html[data-theme="light"] #root .vault .vaultTop > span {
+  color: #08634f;
+}
+html[data-theme="light"] #root .vault :is(.vaultTop, .vaultBar) {
+  border-color: #c2d7ce;
+}
+html[data-theme="light"] #root .vault .vaultGrid article {
+  background: white;
+  border-color: #c9dcd4;
+  box-shadow: 0 6px 16px #14382b0a;
+}
+html[data-theme="light"] #root .vault button:not(.vaultTile),
+html[data-theme="light"]
+  #root
+  .privateRoom
+  :is(button:not(.primary), input[type="password"]) {
+  color: #173f35;
+  background: white;
+  border-color: #aac4bb;
+}
+html[data-theme="light"] #root .vault button[aria-pressed="true"],
+html[data-theme="light"] #root .vault .vaultUpload,
+html[data-theme="light"] #root .privateRoom button.primary {
+  color: white;
+  background: #08634f;
+  border-color: #08634f;
+}
+html[data-theme="light"]
+  #root
+  .vault
+  button:not(.vaultTile):not(:disabled):hover {
+  background: #d4f2e6;
+  color: #064534;
+  border-color: #08634f;
+}
+html[data-theme="light"]
+  #root
+  .vault
+  .vaultCaption
+  button:not(:disabled):hover {
+  color: #952719;
+  background: #fff1eb;
+  border-color: #b1432c;
+}
+html[data-theme="light"] #root .vault .vaultUpload:hover {
+  background: #064534;
+}
+html[data-theme="light"]
+  #root
+  :is(.vault, .privateRoom)
+  [role="status"]:not(:empty) {
+  color: #87400d;
+}
+html[data-theme="light"] #root .vault progress {
+  accent-color: #08634f;
+}
+html[data-theme="light"]
+  #root
+  :is(.vault, .privateRoom)
+  :is(button, input):focus-visible,
+html[data-theme="light"] #root .vault .vaultUpload:focus-within {
+  outline: 3px solid #824805;
+  outline-offset: 2px;
+}
+html[data-theme="light"] #root .vault .vaultTile:focus-visible {
+  outline-color: white;
+  outline-offset: -5px;
+}
