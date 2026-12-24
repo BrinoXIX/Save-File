@@ -169,142 +169,6 @@
   background: white;
   color: #091815;
 }
-#root dialog.artStudio {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(960px, 96vw);
-  max-width: 96vw;
-  max-height: 90dvh;
-  overflow: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--club-panel);
-  color: var(--text);
-  padding: 0;
-}
-.artStudio::backdrop {
-  background: #01080ac9;
-}
-#root .artStudio form {
-  display: block;
-  padding: 0;
-  margin: 0;
-}
-#root .artStudio :is(header, footer) {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  position: sticky;
-  z-index: 4;
-  padding: 12px 18px;
-  background: var(--club-panel);
-  color: inherit;
-  margin: 0;
-  inset: auto;
-  border: 0;
-}
-#root .artStudio header {
-  top: 0;
-  font-size: 20px;
-}
-#root .artStudio footer {
-  bottom: 0;
-}
-#root .artStudio fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin: 0;
-  padding: 18px;
-  border: none;
-  min-width: 0;
-}
-#root .artStudio fieldset section {
-  flex: 1 1 210px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-#root .artStudio label {
-  display: block;
-  font-size: 14px;
-  color: var(--text);
-}
-#root .artStudio output {
-  float: right;
-  font: 13px monospace;
-}
-#root .artStudio input {
-  width: 100%;
-  min-width: 0;
-  accent-color: var(--palm);
-}
-#root .artStudio input[type="range"] {
-  display: block;
-  min-height: 25px;
-  margin: 0;
-  padding: 0;
-}
-#root .artStudio input[type="url"] {
-  background: var(--field);
-  color: var(--text);
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font-size: 16px;
-}
-#root .artStudio :is(header, footer, fieldset) button,
-#root .artStudio .uploadArt {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: var(--text);
-  background: var(--field);
-  cursor: pointer;
-}
-#root .artStudio footer .primary {
-  background: #72f6c4;
-  color: #08221e;
-}
-.uploadArt input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.uploadArt:focus-within {
-  outline: 2px solid var(--palm);
-}
-#root .artPreview {
-  overflow: hidden;
-  margin: 0 16px;
-  border-radius: 15px;
-}
-#root .artPreview :is(.winterHome, .gameBill) {
-  width: 100%;
-  min-height: 250px;
-  padding: 28px;
-  border-radius: 0;
-}
-#root .artPreview :is(h1, h2) {
-  font-size: clamp(20px, 3vw, 40px);
-}
-#root .artPreview .gameSummary,
-#root .artPreview .passLink {
-  display: none;
-}
-#root .artPreview .gameWord {
-  max-height: calc(95px * var(--markSize));
-}
 @media (max-width: 760px) {
   #root .gameBill {
     flex-direction: column;
@@ -331,35 +195,6 @@
   .artBack:after {
     background: linear-gradient(transparent, #04171ad9 60%);
   }
-  #root .artPreview {
-    position: sticky;
-    top: 68px;
-    z-index: 2;
-  }
-  #root .artPreview :is(.winterHome, .gameBill) {
-    flex-direction: row;
-    padding: 14px;
-    min-height: 145px;
-    gap: 12px;
-  }
-  #root .artPreview .gamePrint {
-    width: calc(23% * var(--coverSize));
-  }
-  #root
-    .artPreview
-    :is(.passenger, .gameStory p, .gameStory small, .winterHome small) {
-    display: none;
-  }
-  #root .artPreview h2 {
-    margin: 0;
-    font-size: 18px;
-  }
-  #root .artPreview .gameWord {
-    max-height: calc(70px * var(--markSize));
-  }
-  #root .artStudio footer button {
-    font-size: 14px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #root .gamePrint {
@@ -367,8 +202,297 @@
     transform: none;
   }
 }
-@media (max-height: 540px) {
-  #root .artPreview {
-    position: static;
+#root dialog.artStudio {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1500px, 96vw);
+  max-width: 96vw;
+  height: min(930px, 92dvh);
+  max-height: 92dvh;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--club-panel);
+  color: var(--text);
+  box-shadow: 0 28px 90px #0004;
+}
+.artStudio::backdrop {
+  background: #031619bc;
+  backdrop-filter: blur(8px);
+}
+#root .artStudio > form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+}
+.studioHead,
+.studioFoot,
+.cropTools,
+.cropActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studioHead,
+.studioFoot {
+  padding: 12px 18px;
+  flex: none;
+}
+.studioHead {
+  border-bottom: 1px solid var(--line);
+}
+.studioHead strong {
+  font-size: 20px;
+  margin-right: auto;
+  letter-spacing: -0.04em;
+}
+.studioFoot {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+#root .artStudio :is(.studioHead, .studioFoot, .cropTools, fieldset) button,
+#root .artStudio .uploadArt {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  border-radius: 13px;
+  color: var(--text);
+  font: 650 14px system-ui;
+  cursor: pointer;
+}
+#root
+  .artStudio
+  :is(.studioHead, .studioFoot, .cropTools, fieldset)
+  button:hover,
+#root .artStudio .uploadArt:hover {
+  border-color: var(--palm);
+}
+#root .artStudio .studioFoot .primary,
+#root .artStudio :is(.studioHead, .cropTools) button[aria-pressed="true"] {
+  background: #87f4cb;
+  color: #071c1d;
+}
+#root .artStudio .studioFoot .primary {
+  padding-inline: 25px;
+}
+.studioMain {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(290px, 25vw, 360px);
+  grid-template-rows: minmax(0, 1fr);
+}
+.cropWorkspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 20px;
+  gap: 12px;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+.cropArea {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.cropFrame {
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 14px 36px #0002;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.cropFrame:active {
+  cursor: grabbing;
+}
+.cropFrame:focus-visible,
+.uploadArt:focus-within {
+  outline: 3px solid var(--palm);
+  outline-offset: 3px;
+}
+.cropContent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  pointer-events: none;
+}
+.cropFrame[data-guides="true"]:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, transparent calc(100% - 1px), #fff9 0) 0
+      0/33.3333% 100%,
+    linear-gradient(to bottom, transparent calc(100% - 1px), #fff9 0) 0 0/100%
+      33.3333%;
+}
+.cropTools {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+#root .artStudio fieldset {
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-left: 1px solid var(--line);
+  padding: 18px;
+  display: block;
+}
+.studioLayer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.studioLayer + .studioLayer {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+#root .artStudio .studioLayer label {
+  display: block;
+  color: var(--text);
+  font: 600 14px system-ui;
+}
+#root .artStudio .studioLayer .uploadArt {
+  display: flex;
+  overflow: hidden;
+  background: var(--wash);
+  min-height: 46px;
+}
+.uploadArt input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#root .artStudio fieldset input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--palm);
+}
+#root .artStudio fieldset input[type="range"] {
+  display: block;
+  padding: 0;
+  margin: 2px 0 0;
+  min-height: 30px;
+  cursor: pointer;
+}
+#root .artStudio input[type="url"] {
+  background: var(--field);
+  color: var(--text);
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 16px;
+}
+.studioLayer output {
+  float: right;
+  color: var(--palm);
+  font-variant-numeric: tabular-nums;
+}
+.cropActions button {
+  flex: 1;
+}
+#root .artStudio [role="alert"] {
+  margin: 4px 16px;
+  font-size: 14px;
+}
+#root .artStudio[data-large="true"] .studioMain {
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+}
+#root .artStudio[data-large="true"] fieldset {
+  display: none;
+}
+#root .artStudio[data-large="true"] {
+  height: 97dvh;
+  max-height: 97dvh;
+  width: 98vw;
+  max-width: 98vw;
+}
+@media (max-width: 820px) and (orientation: portrait) {
+  .studioMain {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 46%) minmax(0, 1fr);
   }
+  #root .artStudio fieldset {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 820px), (max-height: 560px) {
+  #root dialog.artStudio,
+  #root dialog.artStudio[data-large="true"] {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .studioHead,
+  .studioFoot {
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  .studioHead strong {
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .cropWorkspace {
+    padding: 9px;
+    gap: 4px;
+  }
+  .cropTools {
+    font-size: 12px;
+  }
+  #root .artStudio :is(.studioHead, .cropTools) button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+}
+body:has(dialog.artStudio[open]) {
+  overflow: hidden;
+}
+#root .artStudio .cropContent {
+  max-width: none;
+}
+#root .artStudio .cropContent > .winterHome,
+#root .artStudio .cropContent > .gameBill {
+  margin: 0;
+}
+#root .artStudio fieldset {
+  height: 100%;
+  box-sizing: border-box;
+}
+#root .artStudio .studioHead button {
+  white-space: nowrap;
 }
