@@ -99,7 +99,10 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     [filter, select] = useState("All"),
     [progress, setProgress] = useState<number | null>(null),
     [media, view] = useState<{ src: string; item: Item } | null>(null);
+  const [fit, setFit] = useState(false);
+  const viewer = useRef<HTMLDivElement>(null);
   function release() {
+    setFit(false);
     stop.current();
     stop.current = () => {};
     view(null);
@@ -376,6 +379,15 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                   <ArrowLeft /> Gallery
                 </button>
                 <button
+                  aria-controls="private-media"
+                  onClick={() => {
+                    viewer.current?.scrollTo(0, 0);
+                    setFit(!fit);
+                  }}
+                >
+                  {fit ? "Original size" : "Fit to screen"}
+                </button>
+                <button
                   disabled={!!busy}
                   onClick={() =>
                     run("Preparing download…", () => show(media.item, true))
@@ -385,7 +397,19 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                   Download · {size(media.item.meta.size)}
                 </button>
               </div>
-              <div className="vaultViewer">
+              <div
+                id="private-media"
+                className="vaultViewer"
+                data-fit={fit}
+                ref={viewer}
+                tabIndex={0}
+                role="region"
+                aria-label={
+                  fit
+                    ? "Media fitted to screen"
+                    : "Original size. Scroll to see the full media."
+                }
+              >
                 {isVideo(media.item) ? (
                   <video
                     src={media.src}

@@ -119,6 +119,7 @@ body:has(.vault) {
 }
 .vaultGrid {
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 22px;
   padding: 20px 0;
@@ -135,7 +136,8 @@ body:has(.vault) {
   position: relative;
   width: 100%;
   padding: 0;
-  aspect-ratio: 4/3;
+  min-height: 84px;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   background: #080f11;
   border: 0;
@@ -144,17 +146,10 @@ body:has(.vault) {
   place-items: center;
 }
 #root .vaultGrid .vaultTile img {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  #root .vaultTile:hover img {
-    transform: scale(1.055);
-  }
+  height: auto;
+  object-fit: contain;
 }
 .vaultTile span {
   position: absolute;
@@ -188,17 +183,25 @@ body:has(.vault) {
   font-size: 13px;
   padding: 20px 0;
 }
-.vaultViewer {
-  display: grid;
-  place-items: center;
-  border-radius: 22px;
-  background: #030606;
-  overflow: hidden;
-}
-.vaultViewer :is(img, video) {
+#root dialog.vault .vaultViewer {
   width: 100%;
-  height: 65dvh;
+  max-height: 72dvh;
+  overflow: auto;
+  background: #030606;
+  overscroll-behavior-x: contain;
+}
+#root dialog.vault .vaultViewer :is(img, video) {
+  display: block;
+  margin-inline: auto;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
   object-fit: contain;
+}
+#root dialog.vault .vaultViewer[data-fit="true"] :is(img, video) {
+  max-width: 100%;
+  max-height: 72dvh;
 }
 .vault [role="status"]:not(:empty) {
   margin-top: 16px;
@@ -213,9 +216,6 @@ body:has(.vault) {
   .vaultGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-  }
-  #root .vaultGrid .vaultTile {
-    aspect-ratio: 1;
   }
   .vaultCaption {
     padding: 8px;
