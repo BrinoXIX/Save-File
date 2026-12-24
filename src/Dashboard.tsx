@@ -1,3 +1,4 @@
+import Lisa from "./Lisa";
 import {HomeBanner} from './BannerArt';
 import Marvel from './Marvel'
 import {Users,LayoutGrid,MessagesSquare,Zap,Shield,Menu,X} from 'lucide-react'
@@ -105,6 +106,7 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  <div className="shelves">{([...gates.slice(0,2),['Marvel',Zap,'marvel'] as const,...gates.slice(2)]).map(([n,I,r],i)=><a key={r} href={'#'+r}><I/><ArrowUpRight/><h2>{n}</h2><span>{counts[[0,1,4,2,3][i]]??'—'} {['games','movies & series','entries','posts','updates'][i]}</span></a>)}</div>
  <Circle uid={user.id} compact/>
  <div className="refine"><a className="primary" href="#passport">SaveFile Passport ↗</a><a href="#community">Public profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div><Progress days={days}/><Spotlight/><Stats/>{editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p)set(p);edit(false)}}/>}</main>}
+ <Lisa admin={admin} uid={user.id}/>
  <footer className="endmark"><a href="#dashboard"><Brand screen={route.startsWith("#screenfile")}/></a><span>Games by <a href="https://rawg.io">RAWG</a>　 ·　 Film & TV by <a href="https://www.themoviedb.org">TMDB</a></span><a href="#blogs">Journal</a><a href="#updates">Updates</a><button onClick={()=>window.scrollTo(0,0)}>Back to top ↑</button></footer>
  </div>
 }

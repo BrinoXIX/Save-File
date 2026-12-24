@@ -1,0 +1,139 @@
+#root .lisaDock {
+  position: fixed;
+  z-index: 590;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  color: #f9fff8;
+  max-width: calc(100vw - 32px);
+  font:
+    500 15px/1.45 system-ui,
+    sans-serif;
+  pointer-events: none;
+}
+#root .lisaDock > * {
+  pointer-events: auto;
+}
+#root .lisaDock button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
+  min-height: 44px;
+  background: #ffffff0d;
+  color: inherit;
+  border: 1px solid #ffffff21;
+  border-radius: 16px;
+  cursor: pointer;
+  font: 600 14px system-ui;
+}
+#root .lisaDock button:hover {
+  background: #ffffff24;
+}
+#root .lisaDock button:focus-visible {
+  outline: 3px solid #ffb46c;
+}
+#root .lisaDock svg {
+  width: 20px;
+  height: 20px;
+}
+#root .lisaDock .lisaTrigger,
+#root .lisaDock section {
+  background: linear-gradient(125deg, #153736fa, #081717f7);
+  box-shadow: 0 8px 36px #0004;
+  border: 1px solid #bafce14a;
+  border-radius: 24px;
+  backdrop-filter: blur(16px);
+  padding: 10px 18px;
+}
+#root .lisaTrigger svg {
+  color: #7ff6bf;
+}
+#root .lisaDock section {
+  width: min(340px, calc(100vw - 32px));
+  padding: 18px;
+  max-height: calc(
+    100dvh - 132px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#root .lisaDock :is(.lisaRow, form) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#root .lisaDock strong {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  margin-right: auto;
+}
+#root .lisaDock p {
+  color: white;
+  font: 500 17px/1.45 system-ui;
+  margin: 14px 0 4px;
+}
+#root .lisaDock small {
+  color: #bed2cf;
+  font: 400 12px/1.45 system-ui;
+}
+#root .lisaDock .lisaReplay {
+  color: #96f9ca;
+  background: none;
+  border: none;
+  padding: 0;
+}
+#root .lisaDock .lisaTalk {
+  background: #8bf5c8;
+  color: #061b16;
+  width: 100%;
+  margin: 12px 0;
+  padding: 14px;
+}
+#root .lisaDock[data-active="true"] .lisaTalk:has(svg.lucide-square) {
+  background: #ffb082;
+}
+#root .lisaDock form {
+  margin: 16px 0 10px;
+  padding: 4px;
+  background: #071916;
+  border: 1px solid #ffffff33;
+  border-radius: 17px;
+}
+#root .lisaDock input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  background: transparent;
+  color: white;
+  font: 400 16px system-ui;
+  padding: 8px;
+  border: 0;
+}
+#root .lisaDock input::placeholder {
+  color: #b9cfca;
+}
+#root .lisaDock .lisaRow:last-child button {
+  flex: auto;
+  font-size: 13px;
+  padding: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lisaDock[data-active="true"] .lisaTrigger svg {
+    animation: lisaPulse 0.7s ease-in-out infinite alternate;
+  }
+  @keyframes lisaPulse {
+    to {
+      transform: scaleY(0.48);
+    }
+  }
+}
+@media (max-width: 600px) {
+  #root .award ~ .lisaDock {
+    bottom: calc(115px + env(safe-area-inset-bottom));
+  }
+}
