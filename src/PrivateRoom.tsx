@@ -10,6 +10,8 @@ import {
   Film,
   Download,
   ArrowLeft,
+  Maximize,
+  Scan,
   ShieldCheck,
   LayoutGrid,
 } from "lucide-react";
@@ -99,10 +101,12 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     [filter, select] = useState("All"),
     [progress, setProgress] = useState<number | null>(null),
     [media, view] = useState<{ src: string; item: Item } | null>(null);
+  const [dimensions, measure] = useState("");
   const [fit, setFit] = useState(false);
   const viewer = useRef<HTMLDivElement>(null);
   function release() {
     setFit(false);
+    measure("");
     stop.current();
     stop.current = () => {};
     view(null);
@@ -368,7 +372,11 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
           </div>
           {media ? (
             <>
-              <div className="vaultLine">
+              <div
+                className="mediaTools"
+                role="group"
+                aria-label="Media controls"
+              >
                 <button
                   onClick={() => {
                     release();
@@ -385,6 +393,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                     setFit(!fit);
                   }}
                 >
+                  {fit ? <Scan /> : <Maximize />}
                   {fit ? "Original size" : "Fit to screen"}
                 </button>
                 <button
@@ -394,7 +403,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                   }
                 >
                   <Download />
-                  Download · {size(media.item.meta.size)}
+                  Download
                 </button>
               </div>
               <div
@@ -413,6 +422,9 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                 {isVideo(media.item) ? (
                   <video
                     src={media.src}
+                    onLoadedMetadata={({ currentTarget: v }) =>
+                      measure(v.videoWidth + " × " + v.videoHeight)
+                    }
                     controls
                     playsInline
                     disablePictureInPicture
@@ -425,6 +437,9 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                 ) : (
                   <img
                     src={media.src}
+                    onLoad={({ currentTarget: i }) =>
+                      measure(i.naturalWidth + " × " + i.naturalHeight)
+                    }
                     alt="Private image"
                     onError={() =>
                       warn("Image unavailable. Try downloading a copy.")
@@ -432,7 +447,15 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                   />
                 )}
               </div>
-              <p>Downloads are decrypted copies and stay on your device.</p>
+              <div className="mediaDetails">
+                <span>{media.item.meta.type.split("/")[1].toUpperCase()}</span>
+                {dimensions && <span>{dimensions} px</span>}
+                <span>{size(media.item.meta.size)}</span>
+                <span>{fit ? "Fit to screen" : "Original size"}</span>
+              </div>
+              <p className="downloadNotice">
+                Downloads are decrypted copies and stay on your device.
+              </p>
             </>
           ) : (
             <>

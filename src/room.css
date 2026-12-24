@@ -184,10 +184,13 @@ body:has(.vault) {
   padding: 20px 0;
 }
 #root dialog.vault .vaultViewer {
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   max-height: 72dvh;
+  margin-inline: auto;
   overflow: auto;
-  background: #030606;
+  background: transparent;
+  scrollbar-width: thin;
   overscroll-behavior-x: contain;
 }
 #root dialog.vault .vaultViewer :is(img, video) {
@@ -354,4 +357,67 @@ html[data-theme="light"] #root .vault .vaultUpload:focus-within {
 html[data-theme="light"] #root .vault .vaultTile:focus-visible {
   outline-color: white;
   outline-offset: -5px;
+}
+
+#root dialog.vault .mediaTools,
+#root dialog.vault .mediaDetails {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#root dialog.vault .mediaTools {
+  margin: clamp(16px, 3vh, 32px) auto;
+}
+#root dialog.vault .mediaTools button {
+  gap: 8px;
+  border-radius: 30px;
+}
+#root dialog.vault .mediaDetails {
+  margin: 18px auto 0;
+  font: 600 13px/1.5 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.mediaDetails span {
+  white-space: nowrap;
+}
+.mediaDetails span + span:before {
+  content: "·";
+  margin-right: 8px;
+  opacity: 0.65;
+}
+#root dialog.vault p.downloadNotice {
+  text-align: center;
+  font-size: 13px;
+}
+#root dialog.vault .vaultViewer:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+@media (max-width: 540px) {
+  #root dialog.vault .mediaTools {
+    gap: 5px;
+  }
+  #root dialog.vault .mediaTools button {
+    font-size: 12px;
+    padding: 9px;
+    gap: 4px;
+  }
+  #root dialog.vault .mediaTools button svg {
+    width: 15px;
+    height: 15px;
+  }
+  #root dialog.vault .mediaDetails {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .mediaDetails span + span:before {
+    margin-right: 5px;
+  }
+}
+@media (max-width: 380px) {
+  #root dialog.vault .mediaTools button svg {
+    display: none;
+  }
 }
