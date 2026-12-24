@@ -1,14 +1,51 @@
+import "./room.css";
 import { useEffect, useState, useRef } from "react";
-import { LockKeyhole, Upload, Trash2 } from "lucide-react";
+import {
+  LockKeyhole,
+  Upload,
+  Trash2,
+  RefreshCw,
+  Play,
+  Image as Picture,
+  Film,
+  Download,
+  ArrowLeft,
+  ShieldCheck,
+  LayoutGrid,
+} from "lucide-react";
 import { supabase } from "./supabase";
-import { seal, unseal, unlockRoom, types } from "./roomCrypto.mjs";
+import {
+  unlockRoom,
+  types,
+  validateFile,
+  uploadParts,
+  readIndex,
+  pathFor,
+  PART,
+} from "./roomCrypto.mjs";
+import {
+  bucket,
+  thumbnail,
+  assemble,
+  streamVideo,
+  fetchBlob,
+  type Item,
+} from "./roomMedia";
 const db = supabase!;
-type Item = { name: string; created_at: string; metadata?: { size?: number } };
+const size = (bytes: number) =>
+  bytes >= 1000000000
+    ? "1 GB"
+    : bytes >= 1000000
+      ? (bytes / 1000000).toFixed(1) + " MB"
+      : Math.max(1, Math.round(bytes / 1000)) + " KB";
+const isVideo = (item: Item) => item.meta.type.startsWith("video/");
 export default function PrivateRoom({ leave }: { leave: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null),
     live = useRef(false),
     key = useRef<CryptoKey | null>(null),
-    url = useRef("");
+    stop = useRef<() => void>(() => {}),
+    reset = useRef(() => {}),
+    cancel = useRef(false);
   const [envelope, setup] = useState<string | null>(null),
     [open, enter] = useState(false),
     [busy, working] = useState(""),
@@ -16,37 +53,44 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     [items, list] = useState<Item[]>([]),
     [page, go] = useState(0),
     [more, next] = useState(false),
-    [media, view] = useState<{ src: string; video: boolean } | null>(null);
-  const bucket = db.storage.from("sf-private-room");
+    [filter, select] = useState("All"),
+    [progress, setProgress] = useState<number | null>(null),
+    [media, view] = useState<{ src: string; item: Item } | null>(null);
   function release() {
-    if (url.current) URL.revokeObjectURL(url.current);
-    url.current = "";
+    stop.current();
+    stop.current = () => {};
     view(null);
   }
   function lock() {
     live.current = false;
+    cancel.current = true;
     key.current = null;
     release();
-    dialog.current?.close();
+    list([]);
     leave();
   }
   useEffect(() => {
     const el = dialog.current!;
     el.showModal();
     live.current = true;
-    let active = true;
-    let timer = 0;
-    const reset = () => {
+    let active = true,
+      timer = 0;
+    const bump = () => {
       clearTimeout(timer);
       timer = window.setTimeout(lock, 300000);
     };
+    reset.current = bump;
     const visibility = () => {
       if (document.hidden) lock();
     };
-    reset();
-    el.addEventListener("pointerdown", reset);
-    el.addEventListener("keydown", reset);
+    const back = () => {
+      if (location.hash !== "#passport/room") lock();
+    };
+    bump();
+    window.addEventListener("pointerdown", bump);
+    window.addEventListener("keydown", bump);
     window.addEventListener("pagehide", lock);
+    window.addEventListener("hashchange", back);
     document.addEventListener("visibilitychange", visibility);
     db.from("sf_room_key")
       .select("envelope")
@@ -60,17 +104,19 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
       active = false;
       live.current = false;
       key.current = null;
-      if (url.current) URL.revokeObjectURL(url.current);
+      stop.current();
       clearTimeout(timer);
-      el.removeEventListener("pointerdown", reset);
-      el.removeEventListener("keydown", reset);
+      window.removeEventListener("pointerdown", bump);
+      window.removeEventListener("keydown", bump);
       window.removeEventListener("pagehide", lock);
+      window.removeEventListener("hashchange", back);
       document.removeEventListener("visibilitychange", visibility);
       el.close();
     };
   }, []);
   async function run(label: string, job: () => Promise<void>) {
     if (busy || !live.current) return;
+    cancel.current = false;
     working(label);
     warn("");
     try {
@@ -80,28 +126,49 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
         warn(e instanceof Error ? e.message : "Action failed. Try again.");
     } finally {
       working("");
+      setProgress(null);
     }
   }
-  async function load(index: number) {
-    if (!live.current || !key.current) return;
+  async function load(index: number): Promise<void> {
+    const secret = key.current;
+    if (!live.current || !secret) return;
     const { data, error } = await bucket.list("", {
-      limit: 13,
-      offset: index * 12,
+      limit: 100,
+      offset: index * 100,
       sortBy: { column: "created_at", order: "desc" },
     });
     if (error) throw Error("Unable to list files. Try Refresh.");
-    if (!data.length && index > 0) return load(index - 1);
-    list(
-      data
-        .slice(0, 12)
-        .map((f) => ({
-          name: f.name,
-          created_at: f.created_at || "",
-          metadata: { size: Number(f.metadata?.size) || 0 },
-        })),
-    );
-    next(data.length > 12);
+    const files = data.filter((f) => f.id && f.name !== "parts");
+    if (!files.length && index > 0) return load(index - 1);
+    list([]);
     go(index);
+    next(data.length === 100);
+    select("All");
+    let skipped = 0;
+    for (let i = 0; i < files.length && live.current; i += 3) {
+      const batch = await Promise.all(
+        files.slice(i, i + 3).map(async (f) => {
+          try {
+            const meta = await readIndex(
+              secret,
+              f.name,
+              await fetchBlob(f.name),
+            );
+            if (meta.file) {
+              meta.preview = await thumbnail(meta.file);
+              delete meta.file;
+            }
+            return { id: f.name, date: f.created_at || "", meta };
+          } catch {
+            skipped++;
+            return null;
+          }
+        }),
+      );
+      if (live.current)
+        list((items) => [...items, ...batch.filter((x) => x !== null)]);
+    }
+    if (skipped) warn(skipped + " previews unavailable. Refresh to retry.");
   }
   async function unlock(form: HTMLFormElement) {
     const values = new FormData(form),
@@ -127,42 +194,344 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     }
     if (!live.current) return;
     key.current = result.key;
+    location.hash = "passport/room";
     enter(true);
     await load(0);
   }
+  const active = () => live.current && !cancel.current;
+  async function remove(paths: string[]) {
+    const result = await bucket.remove(paths);
+    if (result.error) throw Error("Could not remove files.");
+  }
   async function upload(files: File[]) {
-    let count = 0;
+    files.forEach(validateFile);
     try {
-      for (const file of files) {
-        if (!key.current || !live.current) return;
-        working("Uploading " + (count + 1) + " of " + files.length);
-        const id = crypto.randomUUID(),
-          encrypted = await seal(key.current, id, file);
-        if (!live.current) return;
-        const { error } = await bucket.upload(id, encrypted, {
-          contentType: "application/octet-stream",
-          cacheControl: "0",
-        });
-        if (error)
-          throw Error("Upload failed. Check storage space or connection.");
-        count++;
+      for (const [i, file] of files.entries()) {
+        if (!active() || !key.current) return;
+        working(
+          "Uploading " +
+            (i + 1) +
+            " of " +
+            files.length +
+            " · " +
+            size(file.size),
+        );
+        setProgress(0);
+        const preview = await thumbnail(file);
+        await uploadParts(
+          key.current,
+          file,
+          preview,
+          async (path, bytes) => {
+            if (!active()) throw Error("Upload stopped.");
+            const { error } = await bucket.upload(path, bytes, {
+              contentType: "application/octet-stream",
+              cacheControl: "0",
+            });
+            if (error)
+              throw Error(
+                "Upload stopped. Check your storage space and connection.",
+              );
+          },
+          remove,
+          (n) => {
+            if (active()) {
+              reset.current();
+              setProgress(Math.floor((100 * n) / file.size));
+            }
+          },
+        );
       }
     } finally {
-      if (count) await load(0);
+      if (live.current) {
+        setProgress(null);
+        working("Refreshing…");
+        await load(0);
+      }
     }
   }
-  async function show(id: string) {
-    const { data, error } = await bucket.download(id);
-    if (!live.current || !key.current) return;
-    if (error) throw Error("Could not download file.");
-    const file = await unseal(key.current, id, data).catch(() => {
-      throw Error("Could not decrypt this file.");
+  async function show(item: Item, download = false) {
+    if (!key.current) return;
+    if (!download && isVideo(item) && !item.meta.legacy) {
+      const stream = await streamVideo(item, key.current, active);
+      if (stream) {
+        if (!active()) {
+          stream.stop();
+          return;
+        }
+        stop.current = stream.stop;
+        view({ src: stream.src, item });
+        return;
+      }
+    }
+    const data = await assemble(item, key.current, active, (n) => {
+      if (active()) {
+        reset.current();
+        setProgress(Math.floor((n / item.meta.size) * 100));
+      }
     });
-    if (!live.current) return;
-    release();
-    url.current = URL.createObjectURL(file);
-    view({ src: url.current, video: file.type.startsWith("video/") });
+    if (!active()) return;
+    const url = URL.createObjectURL(data);
+    if (download) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download =
+        "Private-" +
+        item.id.slice(0, 8) +
+        "." +
+        (data.type === "video/quicktime" ? "mov" : data.type.split("/")[1]);
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } else {
+      stop.current = () => URL.revokeObjectURL(url);
+      view({ src: url, item });
+    }
   }
+  const visible = items.filter(
+    (f) => filter === "All" || (filter === "Videos") === isVideo(f),
+  );
+  useEffect(() => {
+    if (open) dialog.current?.scrollTo(0, 0);
+  }, [open, media]);
+  if (open)
+    return (
+      <dialog
+        ref={dialog}
+        className="vault"
+        aria-label="Private room"
+        onCancel={(e) => {
+          e.preventDefault();
+          if (media && !busy) release();
+          else lock();
+        }}
+      >
+        <div className="vaultInner">
+          <div className="vaultTop">
+            <span>
+              <ShieldCheck /> SAVEFILE　 /　 PRIVATE
+            </span>
+            <button onClick={lock}>
+              <LockKeyhole size={17} />
+              Lock & exit
+            </button>
+          </div>
+          {media ? (
+            <>
+              <div className="vaultLine">
+                <button
+                  onClick={() => {
+                    release();
+                    warn("");
+                  }}
+                  disabled={!!busy}
+                >
+                  <ArrowLeft /> Gallery
+                </button>
+                <button
+                  disabled={!!busy}
+                  onClick={() =>
+                    run("Preparing download…", () => show(media.item, true))
+                  }
+                >
+                  <Download />
+                  Download · {size(media.item.meta.size)}
+                </button>
+              </div>
+              <div className="vaultViewer">
+                {isVideo(media.item) ? (
+                  <video
+                    src={media.src}
+                    controls
+                    playsInline
+                    disablePictureInPicture
+                    onError={() =>
+                      warn(
+                        "Playback unavailable. Download a copy to play it locally.",
+                      )
+                    }
+                  />
+                ) : (
+                  <img
+                    src={media.src}
+                    alt="Private image"
+                    onError={() =>
+                      warn("Image unavailable. Try downloading a copy.")
+                    }
+                  />
+                )}
+              </div>
+              <p>Downloads are decrypted copies and stay on your device.</p>
+            </>
+          ) : (
+            <>
+              <div className="vaultLine">
+                <div>
+                  <h1>Private room</h1>
+                  <p>Photos, screenshots and videos · 1 GB per file</p>
+                </div>
+                <label className="vaultUpload">
+                  <Upload size={18} />
+                  Upload media
+                  <input
+                    type="file"
+                    multiple
+                    disabled={!!busy}
+                    accept={types.join(",")}
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      e.target.value = "";
+                      if (files.length)
+                        void run("Preparing…", () => upload(files));
+                    }}
+                  />
+                </label>
+              </div>
+              <div className="vaultBar">
+                {["All", "Photos", "Videos"].map((title, i) => (
+                  <button
+                    key={title}
+                    aria-pressed={title === filter}
+                    onClick={() => select(title)}
+                  >
+                    {i === 0 ? (
+                      <LayoutGrid />
+                    ) : i === 1 ? (
+                      <Picture />
+                    ) : (
+                      <Film />
+                    )}
+                    {title}{" "}
+                    {items.filter((x) => !i || isVideo(x) === (i === 2)).length}
+                  </button>
+                ))}
+                <button
+                  aria-label="Refresh gallery"
+                  disabled={!!busy}
+                  onClick={() => run("Refreshing…", () => load(page))}
+                >
+                  <RefreshCw />
+                </button>
+              </div>
+            </>
+          )}
+          <div role="status">
+            {error || busy}
+            {progress !== null && (
+              <>
+                <progress max={100} value={progress} />
+                {progress}%{" "}
+                {busy.startsWith("Uploading") && (
+                  <button onClick={() => (cancel.current = true)}>
+                    Cancel
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+          {!media && (
+            <>
+              <div className="vaultGrid">
+                {visible.map((item, i) => (
+                  <article key={item.id}>
+                    <button
+                      className="vaultTile"
+                      disabled={!!busy}
+                      aria-label={
+                        "Open " +
+                        (isVideo(item) ? "video" : "image") +
+                        " " +
+                        (i + 1)
+                      }
+                      onClick={() => run("Opening…", () => show(item))}
+                    >
+                      {item.meta.preview ? (
+                        <img src={item.meta.preview} loading="lazy" alt="" />
+                      ) : isVideo(item) ? (
+                        <Film />
+                      ) : (
+                        <Picture />
+                      )}
+                      {isVideo(item) && (
+                        <span>
+                          <Play fill="currentColor" />
+                        </span>
+                      )}
+                    </button>
+                    <div className="vaultCaption">
+                      <span>
+                        {new Date(item.date).toLocaleDateString(undefined, {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                        <small>
+                          {isVideo(item) ? "Video" : "Image"} ·{" "}
+                          {size(item.meta.size)}
+                        </small>
+                      </span>
+                      <button
+                        aria-label={"Delete item " + (i + 1)}
+                        disabled={!!busy}
+                        onClick={() => {
+                          if (
+                            confirm(
+                              "Permanently delete this " +
+                                (isVideo(item) ? "video" : "image") +
+                                " from the private room?",
+                            )
+                          )
+                            void run("Deleting…", async () => {
+                              const paths = item.meta.legacy
+                                ? []
+                                : Array.from(
+                                    {
+                                      length: Math.ceil(item.meta.size / PART),
+                                    },
+                                    (_, i) => pathFor(item.id, i),
+                                  );
+                              await remove([...paths, item.id]);
+                              await load(page);
+                            });
+                        }}
+                      >
+                        <Trash2 />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {!busy && !visible.length && !error && (
+                <p>
+                  {items.length
+                    ? "No " + filter.toLowerCase() + " on this page."
+                    : "Upload your first photo or video to start your gallery."}
+                </p>
+              )}
+              {page > 0 && (
+                <button
+                  disabled={!!busy}
+                  onClick={() => run("Loading…", () => load(page - 1))}
+                >
+                  Previous page
+                </button>
+              )}
+              {more && (
+                <button
+                  disabled={!!busy}
+                  onClick={() => run("Loading…", () => load(page + 1))}
+                >
+                  Next page
+                </button>
+              )}
+            </>
+          )}
+          <p className="vaultNote">
+            Locks when hidden or after five minutes of inactivity. Keep this
+            page open during transfers.
+          </p>
+        </div>
+      </dialog>
+    );
   return (
     <dialog
       ref={dialog}
@@ -177,169 +546,55 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
         <h2 id="roomTitle">Private room</h2>
         <button onClick={lock}>
           <LockKeyhole size={16} />
-          {open ? "Lock" : "Close"}
+          Close
         </button>
       </div>
-      {!open ? (
-        envelope === null ? (
-          !error && <p>Checking access…</p>
-        ) : (
-          <form
-            autoComplete="off"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const form = e.currentTarget;
-              void run("Checking…", () => unlock(form));
-            }}
-          >
-            <p>
-              {envelope
-                ? "Enter your private passphrase to decrypt your files."
-                : "Choose a unique passphrase with at least 12 characters. Save it in a password manager. There’s no recovery if you forget it."}
-            </p>
+      {envelope === null ? (
+        !error && <p>Checking access…</p>
+      ) : (
+        <form
+          autoComplete="off"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            void run("Checking…", () => unlock(form));
+          }}
+        >
+          <p>
+            {envelope
+              ? "Enter your private passphrase to decrypt your files."
+              : "Choose a unique passphrase with at least 12 characters. Save it in a password manager. There’s no recovery if you forget it."}
+          </p>
+          <label>
+            {envelope ? "Passphrase" : "Create passphrase"}
+            <input
+              autoComplete={envelope ? "current-password" : "new-password"}
+              name="secret"
+              required
+              type="password"
+              minLength={12}
+              maxLength={256}
+            />
+          </label>
+          {!envelope && (
             <label>
-              {envelope ? "Passphrase" : "Create passphrase"}
+              Confirm passphrase
               <input
-                autoComplete={envelope ? "current-password" : "new-password"}
-                name="secret"
+                autoComplete="new-password"
+                name="repeat"
                 required
                 type="password"
                 minLength={12}
                 maxLength={256}
               />
             </label>
-            {!envelope && (
-              <label>
-                Confirm passphrase
-                <input
-                  autoComplete="new-password"
-                  name="repeat"
-                  required
-                  type="password"
-                  minLength={12}
-                  maxLength={256}
-                />
-              </label>
-            )}
-            <button className="primary" disabled={!!busy}>
-              {envelope ? "Unlock room" : "Create private room"}
-            </button>
-          </form>
-        )
-      ) : media ? (
-        <>
-          <button
-            onClick={() => {
-              release();
-              warn("");
-            }}
-          >
-            ← Back to files
-          </button>
-          {media.video ? (
-            <video
-              controls
-              playsInline
-              disablePictureInPicture
-              src={media.src}
-              onError={() => warn("This browser could not play the video.")}
-            />
-          ) : (
-            <img
-              alt="Private image"
-              src={media.src}
-              onError={() => warn("This browser could not display the image.")}
-            />
           )}
-          <a href={media.src} download="private-file">
-            Download decrypted copy
-          </a>
-        </>
-      ) : (
-        <>
-          <p>
-            Images, screenshots and videos up to 48 MB each. Only upload lawful
-            media you have permission to store.
-          </p>
-          <label className="filePick">
-            <Upload size={18} />
-            Upload files
-            <input
-              disabled={!!busy}
-              type="file"
-              accept={types.join(",")}
-              multiple
-              onChange={(e) => {
-                const files = Array.from(e.target.files || []);
-                e.target.value = "";
-                void run("Encrypting…", () => upload(files));
-              }}
-            />
-          </label>
-          {!items.length && !busy && !error && <p>No files yet.</p>}
-          {items.map((f, i) => (
-            <div className="roomRow" key={f.name}>
-              <button
-                disabled={!!busy}
-                onClick={() => run("Decrypting…", () => show(f.name))}
-              >
-                File {page * 12 + i + 1} ·{" "}
-                {new Date(f.created_at).toLocaleString()} ·{" "}
-                {((f.metadata?.size || 0) / 1000000).toFixed(2)} MB
-              </button>
-              <button
-                disabled={!!busy}
-                aria-label={"Delete file " + (page * 12 + i + 1)}
-                onClick={() => {
-                  if (
-                    confirm(
-                      "Permanently delete file " +
-                        (page * 12 + i + 1) +
-                        " from the room?",
-                    )
-                  )
-                    void run("Deleting…", async () => {
-                      const { error } = await bucket.remove([f.name]);
-                      if (error) throw Error("Delete failed.");
-                      await load(page);
-                    });
-                }}
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
-          <div className="roomHead">
-            {page > 0 && (
-              <button
-                disabled={!!busy}
-                onClick={() => run("Loading…", () => load(page - 1))}
-              >
-                Previous
-              </button>
-            )}
-            <button
-              disabled={!!busy}
-              onClick={() => run("Loading…", () => load(page))}
-            >
-              Refresh
-            </button>
-            {more && (
-              <button
-                disabled={!!busy}
-                onClick={() => run("Loading…", () => load(page + 1))}
-              >
-                Next
-              </button>
-            )}
-          </div>
-        </>
+          <button className="primary" disabled={!!busy}>
+            {envelope ? "Unlock room" : "Create private room"}
+          </button>
+        </form>
       )}
       <p role="status">{busy || error}</p>
-      <small>
-        Locks when hidden or after five minutes without interaction. Downloaded
-        copies stay on your device.
-      </small>
     </dialog>
   );
 }

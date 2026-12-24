@@ -5,3 +5,26 @@ export function unlockRoom(
 export const types: string[];
 export function seal(key: CryptoKey, id: string, file: Blob): Promise<Blob>;
 export function unseal(key: CryptoKey, id: string, file: Blob): Promise<Blob>;
+export const LIMIT: number, PART: number;
+export function validateFile(file: { type: string; size: number }): void;
+export function pathFor(id: string, index: number): string;
+export function uploadParts(
+  key: CryptoKey,
+  file: Blob,
+  preview: string,
+  write: (path: string, blob: Blob) => Promise<void>,
+  cleanup: (paths: string[]) => Promise<void>,
+  progress: (bytes: number) => void,
+): Promise<string>;
+export type Meta = {
+  type: string;
+  size: number;
+  preview: string;
+  legacy: boolean;
+  file?: Blob;
+};
+export function readIndex(
+  key: CryptoKey,
+  id: string,
+  blob: Blob,
+): Promise<Meta>;

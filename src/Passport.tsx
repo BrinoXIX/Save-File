@@ -318,7 +318,7 @@ export function Passport({
           )}
         </div>
       </section>
-      {uid === founder && room && <PrivateRoom leave={() => enter(false)} />}
+      {uid === founder && room && <PrivateRoom leave={() => {enter(false);if(location.hash==="#passport/room")location.replace("#passport")}} />}
     </main>
   );
 }

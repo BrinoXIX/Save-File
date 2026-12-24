@@ -61,8 +61,9 @@ export const types = [
   "video/quicktime",
 ];
 export async function seal(key, id, file) {
-  if (!types.includes(file.type) || !file.size || file.size > 48000000)
-    throw Error("Unsupported file or larger than 48 MB.");
+  validateFile(file);
+  if (file.size > PART + 1000)
+    throw Error("Use encrypted parts for larger files.");
   const iv = random(12);
   const data = await new Blob([
     new Uint8Array([types.indexOf(file.type)]),
@@ -81,4 +82,80 @@ export async function unseal(key, id, file) {
   const type = types[new Uint8Array(raw)[0]];
   if (!type) throw Error("Invalid media");
   return new Blob([new Uint8Array(raw, 1)], { type });
+}
+
+// The original UUID file is now a small authenticated index. Legacy objects
+// retain their original format. Chunks are bound to their UUID and position.
+export const LIMIT = 1000000000,
+  PART = 5000000;
+export function validateFile(file) {
+  if (!types.includes(file.type) || !file.size)
+    throw Error("Choose a supported image or video.");
+  if (file.size > LIMIT) throw Error("Each file must be 1 GB or smaller.");
+}
+export const pathFor = (id, index) => "parts/" + id + "/" + index;
+export async function uploadParts(
+  keyForUpload,
+  file,
+  preview,
+  write,
+  cleanup,
+  progress,
+) {
+  validateFile(file);
+  const id = crypto.randomUUID(),
+    paths = [];
+  try {
+    for (let start = 0; start < file.size; start += PART) {
+      const path = pathFor(id, paths.length);
+      const part = file.slice(start, start + PART, file.type);
+      const sealed = await seal(keyForUpload, path, part);
+      paths.push(path);
+      await write(path, sealed);
+      progress(Math.min(file.size, start + PART));
+    }
+    const meta = JSON.stringify({ type: file.type, size: file.size, preview });
+    const iv = random(12);
+    const ciphertext = await crypto.subtle.encrypt(
+      params(iv, "index/" + id),
+      keyForUpload,
+      encode.encode(meta),
+    );
+    await write(
+      id,
+      new Blob(["SFV2", iv, ciphertext], { type: "application/octet-stream" }),
+    );
+    return id;
+  } catch (error) {
+    if (paths.length) await cleanup(paths).catch(() => {});
+    throw error;
+  }
+}
+export async function readIndex(key, id, blob) {
+  if ((await blob.slice(0, 4).text()) !== "SFV2") {
+    const file = await unseal(key, id, blob);
+    return {
+      type: file.type,
+      size: file.size,
+      legacy: true,
+      preview: "",
+      file,
+    };
+  }
+  const bytes = await blob.arrayBuffer();
+  const raw = await crypto.subtle.decrypt(
+    params(new Uint8Array(bytes, 4, 12), "index/" + id),
+    key,
+    new Uint8Array(bytes, 16),
+  );
+  const meta = JSON.parse(new TextDecoder().decode(raw));
+  validateFile(meta);
+  if (
+    !Number.isSafeInteger(meta.size) ||
+    meta.size < 1 ||
+    typeof meta.preview !== "string" ||
+    (meta.preview && !meta.preview.startsWith("data:image/jpeg;base64,"))
+  )
+    throw Error("Invalid media index");
+  return { ...meta, legacy: false };
 }

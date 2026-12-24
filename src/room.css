@@ -1,0 +1,266 @@
+body:has(.vault) {
+  overflow: hidden;
+}
+#root .vault {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background:
+    radial-gradient(ellipse at top right, #193a36, transparent 55%), #0b1112;
+  color: #f8faf3;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: calc(20px + env(safe-area-inset-top))
+    max(4vw, env(safe-area-inset-left)) calc(30px + env(safe-area-inset-bottom))
+    max(4vw, env(safe-area-inset-right));
+  isolation: isolate;
+  text-align: left;
+}
+.vaultInner {
+  max-width: 1560px;
+  margin: auto;
+}
+.vaultTop,
+.vaultLine,
+.vaultBar,
+.vaultCaption,
+.vaultTop > span,
+#root .vault button,
+.vaultUpload,
+.vault [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vaultTop,
+.vaultLine,
+.vaultCaption {
+  justify-content: space-between;
+}
+.vaultTop {
+  border-bottom: 1px solid #e3fff121;
+  padding-bottom: 18px;
+}
+.vaultTop > span {
+  font: 700 12px monospace;
+  letter-spacing: 0.14em;
+  color: #9ef4d1;
+}
+#root .vault button,
+#root .vaultUpload {
+  font: 650 14px system-ui;
+  color: #effaf5;
+  background: #ffffff0a;
+  border-radius: 14px;
+  padding: 12px 17px;
+  min-height: 44px;
+  justify-content: center;
+  border: 1px solid #deffef24;
+  cursor: pointer;
+}
+.vaultLine {
+  margin: clamp(24px, 4vw, 68px) 0 28px;
+  flex-wrap: wrap;
+}
+#root .vault h1 {
+  margin: 0;
+  font: 850 clamp(38px, 5vw, 82px)/1.05 system-ui;
+  letter-spacing: -0.065em;
+  color: #f8faf3;
+}
+#root .vault p {
+  font: 400 15px/1.5 system-ui;
+  color: #b8cbc5;
+  margin: 10px 0;
+}
+#root .vaultUpload {
+  position: relative;
+  overflow: hidden;
+  background: #96f5ce;
+  color: #091c17;
+  padding: 15px 22px;
+}
+.vaultUpload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.vaultUpload:focus-within,
+#root .vault button:focus-visible {
+  outline: 3px solid #fcba79;
+  outline-offset: 2px;
+}
+.vaultBar {
+  flex-wrap: wrap;
+  border-bottom: 1px solid #ffffff21;
+  padding-bottom: 16px;
+}
+#root .vaultBar button {
+  border-radius: 30px;
+}
+#root .vault button svg {
+  height: 18px;
+  width: 18px;
+}
+#root .vaultBar button:last-child {
+  margin-left: auto;
+  padding: 12px;
+}
+#root .vault button[aria-pressed="true"] {
+  background: #faf8ed;
+  color: #0c1c18;
+}
+#root .vault button:not(:disabled):hover {
+  border-color: #9ff4cd;
+  color: #9ff4cd;
+  background: #102c28;
+}
+.vaultGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 22px;
+  padding: 20px 0;
+}
+#root .vaultGrid article {
+  overflow: hidden;
+  border-radius: 20px;
+  background: #172020;
+  border: 1px solid #ffffff16;
+  padding: 0;
+  min-width: 0;
+}
+#root .vaultGrid .vaultTile {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: #080f11;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+}
+#root .vaultGrid .vaultTile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #root .vaultTile:hover img {
+    transform: scale(1.055);
+  }
+}
+.vaultTile span {
+  position: absolute;
+  padding: 16px;
+  border-radius: 100%;
+  background: #0b1517a6;
+  backdrop-filter: blur(12px);
+  display: grid;
+  border: 1px solid #ffffff63;
+}
+.vaultCaption {
+  padding: 12px 14px;
+  font: 600 14px system-ui;
+}
+#root .vaultCaption small {
+  display: block;
+  font: 400 12px system-ui;
+  color: #adbfba;
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+#root .vaultCaption button {
+  padding: 10px;
+  min-width: 44px;
+}
+#root .vaultCaption button:hover {
+  color: #ffb69c;
+  border-color: currentColor;
+}
+#root .vault .vaultNote {
+  font-size: 13px;
+  padding: 20px 0;
+}
+.vaultViewer {
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: #030606;
+  overflow: hidden;
+}
+.vaultViewer :is(img, video) {
+  width: 100%;
+  height: 65dvh;
+  object-fit: contain;
+}
+.vault [role="status"]:not(:empty) {
+  margin-top: 16px;
+  color: #ffce99;
+  flex-wrap: wrap;
+}
+.vault progress {
+  accent-color: #96f5ce;
+  max-width: 100%;
+}
+@media (max-width: 650px) {
+  .vaultGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #root .vaultGrid .vaultTile {
+    aspect-ratio: 1;
+  }
+  .vaultCaption {
+    padding: 8px;
+    font-size: 11px;
+    gap: 2px;
+  }
+  #root .vaultCaption small {
+    font-size: 10px;
+  }
+  #root .vaultCaption button {
+    min-width: 34px;
+    padding: 6px;
+  }
+  #root .vaultBar button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  #root .vaultBar button:not(:last-child) svg {
+    display: none;
+  }
+  .vaultBar {
+    gap: 4px;
+  }
+  #root .vaultUpload {
+    width: 100%;
+  }
+  .vaultTop > span {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+}
+#root dialog.vault {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-sizing: border-box;
+  margin: 0;
+  animation: none;
+}
+#root dialog.vault::backdrop {
+  background: #0b1112;
+}
+#root dialog.vault .vaultTile img {
+  max-height: none;
+}
