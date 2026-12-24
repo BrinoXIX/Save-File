@@ -36,15 +36,7 @@
   --frost: #180e11f5;
   --sky: url(/cinema.webp);
 }
-#root .airport[data-room="marvel"] {
-  --club-bg: #130f12;
-  --club-panel: #261b21;
-  --spot: #ff746a;
-  --palm: #ffa091;
-  --wash: #702325;
-  --field: #160f12;
-  --frost: #170f13f5;
-}
+
 html[data-theme="light"] #root .airport {
   --club-bg: #f5f4ec;
   --club-panel: white;
@@ -768,13 +760,7 @@ html[data-theme="light"] #root .airport {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
   }
-  .shelves a:nth-child(3) {
-    grid-column: span 2;
-    background: linear-gradient(120deg, #581920, #ad2032);
-    color: white;
-    --muted: white;
-    --palm: white;
-  }
+
   #root .shelves h2 {
     margin-top: 14px;
   }

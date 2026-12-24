@@ -1,0 +1,231 @@
+#root .airport .shelves {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#root .joinPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(84px, 28%);
+  gap: 12px;
+}
+.joinPair label,
+.joinPair input {
+  min-width: 0;
+}
+#root .entry3 .terms {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.terms summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.terms p {
+  margin: 12px 0;
+}
+#root .entry3 .edit-form .terms label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+#root .entry3 .terms input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--spot);
+  flex: none;
+}
+#root .vaultBar {
+  flex-wrap: wrap;
+}
+.gifLabel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font: 700 12px monospace;
+  background: #081615db;
+  color: white;
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+#root .airport .folioGrid {
+  background: transparent;
+  border: 0;
+  padding: clamp(12px, 3vw, 55px) 0 44px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+#root .folioGrid .folioInfo h1 {
+  font-size: clamp(42px, 5vw, 86px);
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+}
+#root .folioCard canvas {
+  box-shadow:
+    0 20px 50px #0003,
+    0 0 0 1px #91daba55;
+}
+#root .airport .coldGame {
+  background:
+    linear-gradient(90deg, #041613ed, #07161988),
+    url(/lodge.webp) center/cover;
+  font-weight: 650;
+}
+#root .airport .gameStory h2 {
+  font-size: clamp(30px, 3.6vw, 72px);
+  overflow-wrap: anywhere;
+}
+#root .airport .film-rail .film-card {
+  background: var(--club-panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 0;
+  min-width: 0;
+}
+#root .airport .film-rail .film-caption {
+  padding: 14px;
+  text-align: left;
+}
+#root .airport .film-rail .film-art {
+  border-radius: 0;
+  aspect-ratio: 4/5;
+  background: var(--field) url(/favicon.svg) center/36px no-repeat;
+}
+#root .airport .film-rail .film-art img {
+  background: var(--field);
+}
+#root .airport .film-rail {
+  padding-block: 14px;
+}
+#root .airport .film-shelf {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+#root .airport .screenRow > h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    500 clamp(30px, 3vw, 48px)/1.2 Georgia,
+    serif;
+}
+.screenRow > h3:after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+#root .airport .posterWall {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 345px), 1fr));
+  gap: 16px;
+}
+#root .airport .posterWall .sf-card {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr;
+  gap: 6px 18px;
+  background: var(--club-panel);
+  padding: 12px 18px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  text-align: left;
+  align-items: center;
+}
+#root .airport .posterWall .sf-poster {
+  grid-row: 1/4;
+  width: 100%;
+  height: auto;
+  align-self: center;
+}
+#root .airport .posterWall .sf-card h3 {
+  align-self: end;
+  margin: 0;
+  font-size: clamp(17px, 1.35vw, 23px);
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+}
+#root .airport .posterWall .sf-card p {
+  margin: 0;
+  white-space: normal;
+  line-height: 1.4;
+  font-size: 13px;
+}
+#root .airport .posterWall .sf-card p:last-child {
+  align-self: start;
+}
+#root .airport .posterWall .sf-card .filmGenre {
+  color: var(--palm);
+}
+#root .airport .posterWall :is(.sf-card-reveal, .sf-type) {
+  display: none;
+}
+#root .airport .posterWall .sf-card:hover {
+  border-color: var(--palm);
+}
+@media (min-width: 1000px) {
+  #root .airport .galleryLaunch {
+    grid-template-columns: minmax(0, 1fr) clamp(262px, 23vw, 375px);
+    gap: 20px;
+  }
+  #root .airport .galleryLaunch .picks {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px;
+    gap: 6px;
+    overflow: hidden;
+    border-radius: 24px;
+  }
+  #root .airport .galleryLaunch .picks > * {
+    width: 100%;
+    max-width: none;
+  }
+  #root .airport .galleryLaunch .picks h2 {
+    margin-bottom: 8px;
+    font-size: 21px;
+  }
+  #root .airport .galleryLaunch .picks .moreGames {
+    margin-top: auto;
+  }
+  #root .airport .marquee {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    padding: 5% 7%;
+  }
+  #root .airport .marquee .ticketPoster {
+    transform: rotate(3deg);
+    width: clamp(165px, 15vw, 255px);
+    border: 5px solid #ffedd3;
+  }
+  #root .airport .marquee .ticketPoster:hover {
+    transform: rotate(0deg);
+  }
+  #root .airport .marquee .filmInfo {
+    margin-right: auto;
+  }
+  #root .airport .marquee:before {
+    background: linear-gradient(90deg, #12090bf5, #150b0e90 52%, #160b1025);
+  }
+  #root .airport .folioInfo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #root .airport .folioGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+}
+@media (max-width: 999px) {
+  #root .airport .shelves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #root .airport .folioGrid {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  #root .airport .film-rail .film-card {
+    flex-basis: clamp(146px, 41vw, 202px) !important;
+  }
+}

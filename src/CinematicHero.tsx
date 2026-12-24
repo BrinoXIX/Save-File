@@ -37,16 +37,22 @@ function configFrom(value: any): Config {
 }
 export default function CinematicHero<T extends Game>({
   games,
+  uid,
+  banner,
+  pending,
   isDemo,
   onAdd,
   onDetails,
 }: {
   games: T[];
+  uid?: string;
+  banner?: unknown;
+  pending?: boolean;
   isDemo: boolean;
   onAdd: () => void;
   onDetails: (game: T) => void;
 }) {
-  const [config, setConfig] = useState<Config>(defaults),
+  const [config, setConfig] = useState<Config>(() => configFrom(banner)),
     [ready, setReady] = useState(false),
     [notice, setNotice] = useState("");
   useEffect(() => {
@@ -56,10 +62,12 @@ export default function CinematicHero<T extends Game>({
         if (alive) setReady(true);
         return;
       }
-      const { data, error } = await supabase.auth.getUser();
+      const { data, error } = await supabase.auth.getSession();
       if (alive) {
         if (!error) {
-          setConfig(configFrom(data.user?.user_metadata?.savefile_banner));
+          setConfig(
+            configFrom(data.session?.user.user_metadata?.savefile_banner),
+          );
           setReady(true);
         } else
           setNotice("Banner settings could not sync. Refresh to try again.");
@@ -111,108 +119,117 @@ export default function CinematicHero<T extends Game>({
   return (
     <>
       <div className="launchGrid galleryLaunch">
-        <Studio
-          key={game?.id || "empty"}
-          slot={"game:" + game?.id}
-          legacy={logo}
-          disabled={!ready || !game || isDemo}
-          onSave={(a) => pinGame(game.id, a.logo)}
-        >
-          {(a, edit, preview) => (
-            <section
-              className="gameBill"
-              aria-label="Featured game"
-              style={
-                {
-                  "--coverSize": a.cover / 100,
-                  "--markSize": a.mark / 100,
-                } as React.CSSProperties
-              }
-            >
-              <Backdrop
-                art={a}
-                url={poster || "/lodge.webp"}
-                fallback={game?.poster}
-              />
-              {edit}
-              {(a.poster || game?.poster) && (
-                <Picture
-                  key={a.poster}
-                  url={a.poster || game.poster}
-                  fallback={game.poster}
-                  className="gamePrint"
+        {pending ? (
+          <section className="gameBill coldGame" role="status">
+            Opening collection…
+          </section>
+        ) : (
+          <Studio
+            uid={uid}
+            key={game?.id || "empty"}
+            slot={"game:" + game?.id}
+            legacy={logo}
+            disabled={!ready || !game || isDemo}
+            onSave={(a) => pinGame(game.id, a.logo)}
+          >
+            {(a, edit, preview) => (
+              <section
+                className="gameBill"
+                aria-label="Featured game"
+                style={
+                  {
+                    "--coverSize": a.cover / 100,
+                    "--markSize": a.mark / 100,
+                  } as React.CSSProperties
+                }
+              >
+                <Backdrop
+                  art={a}
+                  url={poster || "/lodge.webp"}
+                  fallback={game?.poster}
                 />
-              )}
-              <div className="gameStory">
-                <small>
-                  <Gamepad2 size={19} />
-                  {isDemo
-                    ? "Preview"
-                    : game
-                      ? statuses[game.status]
-                      : "Get started"}
-                </small>
-                <h2>
+                {edit}
+                {(a.poster || game?.poster) && (
                   <Picture
-                    key={a.logo}
-                    url={a.logo}
-                    alt={game?.title}
-                    className="gameWord"
-                    missing={game?.title || "Your first game awaits"}
+                    key={a.poster}
+                    url={a.poster || game.poster}
+                    fallback={game.poster}
+                    className="gamePrint"
                   />
-                </h2>
-                <p>
-                  {game
-                    ? [
-                        game.developer,
-                        game.release.slice(0, 4),
-                        game.genre?.split(",")[0],
-                        game.rating != null ? "★ " + game.rating + "/10" : "",
-                      ]
-                        .filter(Boolean)
-                        .join("　·　")
-                    : "Search by title to start your collection."}
-                </p>
-                {game?.synopsis && (
-                  <p className="gameSummary">{game.synopsis}</p>
                 )}
-                {!preview && (
-                  <div>
-                    {game && (
-                      <button type="button" onClick={() => onDetails(game)}>
-                        <Info size={18} />
-                        View game
+                <div className="gameStory">
+                  <small>
+                    <Gamepad2 size={19} />
+                    {isDemo
+                      ? "Preview"
+                      : game
+                        ? statuses[game.status]
+                        : "Get started"}
+                  </small>
+                  <h2>
+                    <Picture
+                      key={a.logo}
+                      url={a.logo}
+                      alt={game?.title}
+                      className="gameWord"
+                      missing={game?.title || "Your first game awaits"}
+                    />
+                  </h2>
+                  <p>
+                    {game
+                      ? [
+                          game.developer,
+                          game.release.slice(0, 4),
+                          game.genre?.split(",")[0],
+                          game.rating != null ? "★ " + game.rating + "/10" : "",
+                        ]
+                          .filter(Boolean)
+                          .join("　·　")
+                      : "Search by title to start your collection."}
+                  </p>
+                  {game?.synopsis && (
+                    <p className="gameSummary">{game.synopsis}</p>
+                  )}
+                  {!preview && (
+                    <div>
+                      {game && (
+                        <button type="button" onClick={() => onDetails(game)}>
+                          <Info size={18} />
+                          View game
+                        </button>
+                      )}
+                      <button type="button" onClick={onAdd}>
+                        <Plus size={18} />
+                        Add a game
                       </button>
-                    )}
-                    <button type="button" onClick={onAdd}>
-                      <Plus size={18} />
-                      Add a game
+                    </div>
+                  )}
+                </div>
+                {!preview && games.length > 1 && (
+                  <div className="gamePager">
+                    <button
+                      aria-label="Previous game"
+                      onClick={() =>
+                        pick(
+                          games[(index + games.length - 1) % games.length].id,
+                        )
+                      }
+                    >
+                      <ChevronLeft />
+                    </button>
+                    {index + 1} / {games.length}
+                    <button
+                      aria-label="Next game"
+                      onClick={() => pick(games[(index + 1) % games.length].id)}
+                    >
+                      <ChevronRight />
                     </button>
                   </div>
                 )}
-              </div>
-              {!preview && games.length > 1 && (
-                <div className="gamePager">
-                  <button
-                    aria-label="Previous game"
-                    onClick={() =>
-                      pick(games[(index + games.length - 1) % games.length].id)
-                    }
-                  >
-                    <ChevronLeft />
-                  </button>
-                  {index + 1} / {games.length}
-                  <button
-                    aria-label="Next game"
-                    onClick={() => pick(games[(index + 1) % games.length].id)}
-                  >
-                    <ChevronRight />
-                  </button>
-                </div>
-              )}
-            </section>
-          )}
-        </Studio>
+              </section>
+            )}
+          </Studio>
+        )}
         <aside className="picks">
           <h2>Quick picks</h2>
           {!isDemo && games.length > 0 && (

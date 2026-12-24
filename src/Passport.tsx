@@ -147,63 +147,56 @@ export function Passport({
       shade.addColorStop(1, "#021615cf");
       c.fillStyle = shade;
       c.fillRect(0, 0, 1440, 460);
-      rect(48, 44, 368, 68, 34, "#071918dc");
-      print("SAVEFILE  /  PASSPORT", 80, 89, 24, mint, 302, 700, true);
-      rect(0, 460, 1440, 500, 0, paper);
-      rect(55, 337, 240, 240, 120, paper);
+      rect(0, 460, 1440, 500, 0, "#092421");
+      rect(0, 460, 1440, 9, 0, mint);
+      print("SAVEFILE", 58, 89, 48, paper, 520, 900);
+      print("PASSPORT    /    03", 1020, 83, 27, mint, 366, 700, true);
+      rect(60, 321, 270, 332, 32, paper);
       c.save();
       c.beginPath();
-      c.arc(175, 457, 110, 0, Math.PI * 2);
+      c.roundRect(70, 331, 250, 312, 24);
       c.clip();
-      const av = cropRect(avatar.width, avatar.height, 1);
-      c.drawImage(avatar, av.x, av.y, av.width, av.height, 65, 347, 220, 220);
+      const av = cropRect(avatar.width, avatar.height, 250 / 312);
+      c.drawImage(avatar, av.x, av.y, av.width, av.height, 70, 331, 250, 312);
       c.restore();
-      print(uid === founder ? "♛  FOUNDER" : "MEMBER", 330, 427, 33, "#ffe09a");
-      print(name, 330, 551, 74, ink, 1030, 850);
+      rect(370, 371, 260, 60, 30, "#ffbf76");
       print(
-        handle ? "@" + handle : "PLAYER",
-        332,
-        610,
-        34,
-        "#31685b",
-        995,
-        600,
+        uid === founder ? "♛  FOUNDER" : "✦  MEMBER",
+        402,
+        412,
+        29,
+        ink,
+        201,
+        800,
+        true,
       );
-      c.beginPath();
-      c.setLineDash([12, 10]);
-      c.moveTo(0, 667);
-      c.lineTo(1440, 667);
-      c.strokeStyle = "#678a7d88";
-      c.lineWidth = 3;
-      c.stroke();
-      c.setLineDash([]);
+      print(name, 370, 562, 80, paper, 960, 850);
+      print(handle ? "@" + handle : "PLAYER", 374, 625, 37, mint, 925, 600);
       const totals = [games.count, films.count, days, xp];
-      ["GAMES", "SCREENFILE", "ACTIVE DAYS", "XP"].forEach((title, i) => {
-        const x = 64 + i * 346;
-        print(title, x, 742, 25, "#326456", 290, 750, true);
-        print(String(totals[i] ?? "—"), x, 830, 72, ink, 290, 850);
+      ["GAMES", "SCREENFILE", "ACTIVE DAYS", "TOTAL XP"].forEach((label, i) => {
+        const x = 60 + 340 * i;
+        rect(x, 704, 298, 2, 0, "#5d867b");
+        print(label, x, 752, 24, mint, 290, 700, true);
+        print(String(totals[i] ?? "—"), x, 830, 65, paper, 290, 800);
       });
-      rect(0, 878, 1440, 82, 0, ink);
+      rect(0, 875, 1440, 85, 0, mint);
       print(
-        "SF   /   " + uid.slice(0, 8).toUpperCase(),
-        65,
-        931,
-        26,
-        mint,
-        560,
+        "SF   /   " +
+          uid.slice(0, 8).toUpperCase() +
+          "      •      MEMBER EDITION",
+        60,
+        928,
+        25,
+        ink,
+        880,
         700,
         true,
       );
-      print(
-        "SAVEFILE     ✦     MEMBER EDITION",
-        885,
-        930,
-        24,
-        paper,
-        490,
-        700,
-        true,
-      );
+      for (let x = 1030, i = 0; x < 1370; i++) {
+        const w = [4, 8, 2, 6, 2, 11, 3][i % 7];
+        rect(x, 898, w, 39, 0, ink);
+        x += w + 5;
+      }
       describe(
         name +
           " · " +
@@ -253,8 +246,8 @@ export function Passport({
           )}
         </div>
         <div className="folioInfo">
-          <small>SAVEFILE　 /　 MEMBER ID</small>
-          <h1>My passport</h1>
+          <small>SAVEFILE　 /　 DIGITAL ID</small>
+          <h1>Player passport</h1>
           <p>
             Your dashboard artwork, collection and activity on one shareable
             card.
@@ -318,7 +311,15 @@ export function Passport({
           )}
         </div>
       </section>
-      {uid === founder && room && <PrivateRoom leave={() => {enter(false);if(location.hash==="#passport/room")location.replace("#passport")}} />}
+      {uid === founder && room && (
+        <PrivateRoom
+          leave={() => {
+            enter(false);
+            if (location.hash === "#passport/room")
+              location.replace("#passport");
+          }}
+        />
+      )}
     </main>
   );
 }

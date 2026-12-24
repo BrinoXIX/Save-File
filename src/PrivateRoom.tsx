@@ -39,6 +39,49 @@ const size = (bytes: number) =>
       ? (bytes / 1000000).toFixed(1) + " MB"
       : Math.max(1, Math.round(bytes / 1000)) + " KB";
 const isVideo = (item: Item) => item.meta.type.startsWith("video/");
+import { loopGif } from "./gif.mjs";
+const kind = (item: Item) =>
+  isVideo(item) ? "Videos" : item.meta.type === "image/gif" ? "GIFs" : "Photos";
+function AnimatedTile({ item, secret }: { item: Item; secret: CryptoKey }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [src, show] = useState("");
+  useEffect(() => {
+    let generation = 0,
+      url = "";
+    function clear() {
+      generation++;
+      if (url) URL.revokeObjectURL(url);
+      url = "";
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      clear();
+      show("");
+      if (!entry.isIntersecting) return;
+      const ticket = generation;
+      const active = () => ticket === generation;
+      assemble(item, secret, active, () => {})
+        .then(loopGif)
+        .then((file) => {
+          if (active()) {
+            url = URL.createObjectURL(file);
+            show(url);
+          }
+        })
+        .catch(() => {});
+    });
+    observer.observe(ref.current!);
+    return () => {
+      observer.disconnect();
+      clear();
+    };
+  }, [item, secret]);
+  return (
+    <>
+      <img alt="" ref={ref} src={src || item.meta.preview || undefined} />
+      <b className="gifLabel">GIF</b>
+    </>
+  );
+}
 export default function PrivateRoom({ leave }: { leave: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null),
     live = useRef(false),
@@ -204,6 +247,11 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     if (result.error) throw Error("Could not remove files.");
   }
   async function upload(files: File[]) {
+    files = files.map((f) =>
+      !f.type && /\.gif$/i.test(f.name)
+        ? new File([f], f.name, { type: "image/gif" })
+        : f,
+    );
     files.forEach(validateFile);
     try {
       for (const [i, file] of files.entries()) {
@@ -271,7 +319,9 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
       }
     });
     if (!active()) return;
-    const url = URL.createObjectURL(data);
+    const display = download ? data : await loopGif(data);
+    if (!active()) return;
+    const url = URL.createObjectURL(display);
     if (download) {
       const link = document.createElement("a");
       link.href = url;
@@ -287,9 +337,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
       view({ src: url, item });
     }
   }
-  const visible = items.filter(
-    (f) => filter === "All" || (filter === "Videos") === isVideo(f),
-  );
+  const visible = items.filter((f) => filter === "All" || kind(f) === filter);
   useEffect(() => {
     if (open) dialog.current?.scrollTo(0, 0);
   }, [open, media]);
@@ -367,7 +415,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
               <div className="vaultLine">
                 <div>
                   <h1>Private room</h1>
-                  <p>Photos, screenshots and videos · 1 GB per file</p>
+                  <p>Photos, GIFs, screenshots and videos · 1 GB per file</p>
                 </div>
                 <label className="vaultUpload">
                   <Upload size={18} />
@@ -376,7 +424,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                     type="file"
                     multiple
                     disabled={!!busy}
-                    accept={types.join(",")}
+                    accept={[...types, ".gif"].join(",")}
                     onChange={(e) => {
                       const files = Array.from(e.target.files || []);
                       e.target.value = "";
@@ -387,7 +435,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                 </label>
               </div>
               <div className="vaultBar">
-                {["All", "Photos", "Videos"].map((title, i) => (
+                {["All", "Photos", "Videos", "GIFs"].map((title, i) => (
                   <button
                     key={title}
                     aria-pressed={title === filter}
@@ -401,7 +449,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                       <Film />
                     )}
                     {title}{" "}
-                    {items.filter((x) => !i || isVideo(x) === (i === 2)).length}
+                    {items.filter((x) => !i || kind(x) === title).length}
                   </button>
                 ))}
                 <button
@@ -444,7 +492,9 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                       }
                       onClick={() => run("Opening…", () => show(item))}
                     >
-                      {item.meta.preview ? (
+                      {kind(item) === "GIFs" && key.current ? (
+                        <AnimatedTile item={item} secret={key.current} />
+                      ) : item.meta.preview ? (
                         <img src={item.meta.preview} loading="lazy" alt="" />
                       ) : isVideo(item) ? (
                         <Film />

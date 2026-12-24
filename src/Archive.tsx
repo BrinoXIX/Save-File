@@ -42,24 +42,20 @@ export function Bars({values}:{values:{label:string;count:number}[]}){
 export function Metrics({items}:{items:Record<string,number>}){
  return <div className="metrics">{Object.entries(items).map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
 }
-export function Stats(){
- const library=useRows('savefile_games','updated_at','id,data,updated_at'),logs=useRows('sf_events')
- const games:Game[]=library.rows.map(g=>g.data),[year,change]=useState(new Date().getFullYear())
+import {fetchGames} from './gameCache'
+export function Stats({uid}:{uid:string}){
+ const logs=useRows('sf_events')
+ const [games,setGames]=useState<Game[]>([]),[pending,wait]=useState(true),[failure,fail]=useState(''),year=new Date().getFullYear()
+ useEffect(()=>{let live=true;fetchGames(uid).then(g=>{if(live)setGames(g)}).catch(e=>{if(live)fail(e.message)}).finally(()=>{if(live)wait(false)});return()=>{live=false}},[uid])
  const events=logs.rows.filter(e=>new Date(e.created_at).getFullYear()===year),played=Array.from(new Set(events.map(e=>e.game))).map(id=>games.find(g=>g.id===id)).filter(Boolean) as Game[]
- const current=games.filter(g=>g.status==='playing'),completed=games.filter(g=>g.status==='completed'),months=Array.from({length:12},(_,m)=>({label:new Date(year,m).toLocaleString('en',{month:'short'}),count:events.filter(e=>new Date(e.created_at).getMonth()===m).length}))
- if(library.loading||logs.loading||library.error||logs.error)return <Loading error={library.error||logs.error}/>
+ const completed=games.filter(g=>g.status==='completed')
+ if(pending||logs.loading||failure||logs.error)return <Loading error={failure||logs.error}/>
  return <>
  <Heading tag="Archive at a glance" title="Your games" href="#games"/>
- <Metrics items={{Library:games.length,Playing:current.length,Completed:completed.length,Favourites:games.filter(g=>g.favorite).length}}/>
+ <Metrics items={{Library:games.length,Backlog:games.filter(g=>g.status==="backlog").length,Completed:completed.length,Favourites:games.filter(g=>g.favorite).length}}/>
  <div className="refine">{['completed','backlog','wishlist','hold'].map(s=><a key={s} href={'#games?status='+s}>{s==='hold'?'On hold':s} · {games.filter(g=>g.status===s).length}</a>)}
  {!!games.length&&<button onClick={()=>location.hash='games/'+games[Math.floor(Math.random()*games.length)].id}><Shuffle size={16}/> Pick a game</button>}</div>
  <div className="refine">{Array.from(new Set(games.map(g=>g.shelf).filter(Boolean))).map(s=><a key={s} href={'#games?shelf='+encodeURIComponent(s!)}>{s}</a>)}</div>
- {!!current.length&&<><Heading tag="Continue" title="Currently playing"/><Strip games={current}/></>}
- <Heading tag="Annual recap" title={'SaveFile Wrapped '+year}/>
- <select aria-label="Recap year" value={year} onChange={e=>change(+e.target.value)}>{Array.from(new Set([new Date().getFullYear(),...logs.rows.map(e=>new Date(e.created_at).getFullYear())])).map(y=><option key={y}>{y}</option>)}</select>
- <p>{events.length} logged plays across {played.length} games. Use Log play on a game page to record a session.</p>
- <Bars values={months}/>
- {played.length>0&&<><h3>Most played · {[...played].sort((a,b)=>events.filter(e=>e.game===b.id).length-events.filter(e=>e.game===a.id).length)[0].title}</h3><Heading tag="Play history" title="Recently played"/><Strip games={played.map(g=>({...g,subtitle:new Date(events.find(e=>e.game===g.id)!.created_at).toLocaleDateString()}))}/></>}
  <Heading tag="Milestones" title="Badges"/>
  <div className="refine">{[[games.length>0,'First game'],[completed.length>=10,'Ten finishes'],[played.length>=3,'Three games this year']].map(([earned,name])=><span className={earned?'earned':''} key={String(name)}>{earned?'◆ Earned':'◇ Locked'} · {name}</span>)}</div>
 

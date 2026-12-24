@@ -79,6 +79,7 @@ export function Picture({
   return src ? (
     <img
       src={src}
+      fetchPriority="high"
       alt={alt}
       className={className}
       style={style}
@@ -294,7 +295,26 @@ function CropStage({
   );
 }
 
+const warmed = new Map<string, Art>();
+export function clearArt() {
+  warmed.clear();
+}
+export async function warmArt(uid: string, slot: string, logo: string) {
+  const { data, error } = await supabase!
+    .from("sf_banners")
+    .select("settings")
+    .eq("member", uid)
+    .eq("slot", slot)
+    .maybeSingle();
+  const k = uid + "/" + slot;
+  if (error || warmed.has(k)) return;
+  const art = parse(data?.settings ?? { logo });
+  warmed.set(k, art);
+  for (const url of [art.background, art.poster, art.logo])
+    if (url) new Image().src = url;
+}
 type Props = {
+  uid?: string;
   slot: string;
   legacy?: string;
   children: (art: Art, edit: ReactNode, preview: boolean) => ReactNode;
@@ -302,13 +322,16 @@ type Props = {
   disabled?: boolean;
 };
 export function Studio({
+  uid,
   slot,
   children,
   legacy = "",
   onSave,
   disabled,
 }: Props) {
-  const [saved, set] = useState<Art | null>(null),
+  const [saved, set] = useState<Art | null>(
+      () => warmed.get(uid + "/" + slot) ?? null,
+    ),
     [draft, change] = useState<Art>(base),
     [busy, lock] = useState(false),
     [error, warn] = useState(""),
@@ -329,7 +352,14 @@ export function Studio({
         .then(({ data, error }) => {
           if (!active) return;
           problem(!!error);
-          if (!error) set(parse(data?.settings ?? { logo: legacy }));
+          if (!error) {
+            const art = parse(data?.settings ?? { logo: legacy });
+            if (uid) {
+              if (warmed.size >= 8) warmed.clear();
+              warmed.set(uid + "/" + slot, art);
+            }
+            set(art);
+          }
         });
     return () => {
       active = false;
@@ -351,6 +381,7 @@ export function Studio({
           { onConflict: "member,slot" },
         );
       if (error) throw Error("Could not save artwork. Try again.");
+      if (uid) warmed.set(uid + "/" + slot, draft);
       set(draft);
       await onSave?.(draft);
       ref.current?.close();
