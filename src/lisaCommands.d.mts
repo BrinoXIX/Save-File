@@ -3,8 +3,11 @@ export function answer(
   input: string,
   admin: boolean,
   name: string,
+  memory?: { topic: string; turn: number },
 ): {
   route?: string;
+  topic?: string;
+  suggestions?: string[];
   text?: string;
   link?: string;
   query?: string;

@@ -47,3 +47,39 @@ test("Lisa handles text requests and follow-ups", () => {
     /1 completed.*\n\nScreenFile · 1 saved\n1 watching/,
   );
 });
+test("Greetings, mood and conversational follow-ups stay in chat", () => {
+  for (const phrase of [
+    "hi",
+    "hello",
+    "Heyyy Lisa!!",
+    "Hiii 👋",
+    "hello there",
+    "👋",
+    "good morning",
+  ]) {
+    const a = answer(phrase, false, "Brino");
+    assert.equal(a.topic, "day", phrase);
+    assert.match(a.text, /Brino/);
+    assert.equal(a.route, undefined);
+  }
+  const good = answer("I'm good", false, "Brino", { topic: "day", turn: 1 });
+  assert.equal(good.topic, "good");
+  assert.match(
+    answer("and you?", false, "Brino", { topic: good.topic, turn: 2 }).text,
+    /well too/,
+  );
+  assert.equal(answer("I'm bored").topic, "bored");
+  assert.equal(
+    answer("movie", false, "", { topic: "bored" }).pick,
+    "screenfile",
+  );
+  assert.equal(answer("Tell me a joke").topic, "joke");
+  assert.equal(answer("another", false, "", { topic: "joke" }).topic, "joke");
+  assert.equal(answer("I saw my friend again").pick, undefined);
+  assert.equal(answer("I saw my friend again").link, undefined);
+  assert.equal(answer("Long day").topic, "rough");
+  assert.equal(
+    answer("Talk about it", false, "", { topic: "rough" }).topic,
+    "vent",
+  );
+});
