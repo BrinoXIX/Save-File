@@ -5,7 +5,6 @@ import {
   Upload,
   Trash2,
   RefreshCw,
-  Play,
   Image as Picture,
   Film,
   Download,
@@ -44,6 +43,47 @@ const isVideo = (item: Item) => item.meta.type.startsWith("video/");
 import { loopGif } from "./gif.mjs";
 const kind = (item: Item) =>
   isVideo(item) ? "Videos" : item.meta.type === "image/gif" ? "GIFs" : "Photos";
+import { observePreview } from "./videoPreview.mjs";
+function VideoTile({ item, secret }: { item: Item; secret: CryptoKey }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(
+    () =>
+      observePreview(
+        ref.current!,
+        async (active) => {
+          if (!item.meta.legacy) {
+            const stream = await streamVideo(item, secret, active);
+            if (stream) return stream;
+          }
+          // Avoid allocating an entire large movie if streaming is unavailable.
+          if (!active() || (!item.meta.legacy && item.meta.size > 16000000))
+            return;
+          const blob = await assemble(item, secret, active, () => {});
+          if (!active()) return;
+          const src = URL.createObjectURL(blob);
+          return { src, stop: () => URL.revokeObjectURL(src) };
+        },
+        setPlaying,
+      ),
+    [item, secret],
+  );
+  return (
+    <>
+      <video
+        ref={ref}
+        muted
+        playsInline
+        loop
+        autoPlay
+        disablePictureInPicture
+        aria-hidden="true"
+        poster={item.meta.preview || undefined}
+      />
+      <b className="gifLabel">{playing ? "VIDEO" : "▶ VIDEO"}</b>
+    </>
+  );
+}
 function AnimatedTile({ item, secret }: { item: Item; secret: CryptoKey }) {
   const ref = useRef<HTMLImageElement>(null);
   const [src, show] = useState("");
@@ -539,7 +579,9 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                       }
                       onClick={() => run("Opening…", () => show(item))}
                     >
-                      {kind(item) === "GIFs" && key.current ? (
+                      {isVideo(item) && key.current ? (
+                        <VideoTile item={item} secret={key.current} />
+                      ) : kind(item) === "GIFs" && key.current ? (
                         <AnimatedTile item={item} secret={key.current} />
                       ) : item.meta.preview ? (
                         <img src={item.meta.preview} loading="lazy" alt="" />
@@ -547,11 +589,6 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                         <Film />
                       ) : (
                         <Picture />
-                      )}
-                      {isVideo(item) && (
-                        <span>
-                          <Play fill="currentColor" />
-                        </span>
                       )}
                     </button>
                     <div className="vaultCaption">

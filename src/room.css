@@ -151,14 +151,14 @@ body:has(.vault) {
   height: auto;
   object-fit: contain;
 }
-.vaultTile span {
-  position: absolute;
-  padding: 16px;
-  border-radius: 100%;
-  background: #0b1517a6;
-  backdrop-filter: blur(12px);
-  display: grid;
-  border: 1px solid #ffffff63;
+#root dialog.vault .vaultTile video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  pointer-events: none;
+  background: transparent;
 }
 .vaultCaption {
   padding: 12px 14px;
