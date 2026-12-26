@@ -1,0 +1,252 @@
+#root .airport .nextLink,
+#root .findNext {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--club-text);
+  border-radius: 18px;
+  background: var(--tint);
+  padding: 20px;
+  border: 1px solid var(--club-line);
+  text-decoration: none;
+  font-weight: 750;
+}
+#root .nextLink {
+  margin: 18px 0;
+  font-size: clamp(18px, 2vw, 28px);
+  letter-spacing: -0.045em;
+}
+#root .nextLink svg,
+#root .nextLink small {
+  color: var(--mark);
+  flex: none;
+}
+#root .nextLink small {
+  margin-left: auto;
+  font-size: 15px;
+  letter-spacing: normal;
+}
+#root .findNext {
+  padding: 12px 16px;
+  border-radius: 13px;
+  font-size: 15px;
+}
+#root .drawPage {
+  width: min(92%, 1280px);
+  margin: clamp(34px, 4vw, 72px) auto;
+  padding-bottom: 80px;
+  color: var(--club-text);
+}
+.drawHead,
+.drawResult {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(20px, 2vw, 34px);
+  padding: clamp(24px, 4vw, 64px);
+  isolation: isolate;
+  margin-bottom: 20px;
+}
+.drawHead {
+  background:
+    radial-gradient(ellipse at 97% 120%, #167453, transparent 66%), #0b2423;
+  color: #fffdf1;
+}
+.drawMark {
+  position: absolute;
+  z-index: -1;
+  right: -3%;
+  top: -12%;
+  height: 130%;
+  width: auto;
+  color: #7effbf22;
+  transform: rotate(-14deg);
+  stroke-width: 1.1;
+}
+#root .drawPage small {
+  color: #96ffcb;
+  letter-spacing: 0.13em;
+  font: 700 13px monospace;
+  text-transform: uppercase;
+}
+#root .drawPage h1,
+#root .drawPage h2 {
+  font-size: clamp(40px, 5vw, 78px);
+  line-height: 1;
+  letter-spacing: -0.065em;
+  margin: 18px 0 12px;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+#root .drawPage p {
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.6;
+  color: inherit;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.drawTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+  align-items: center;
+}
+#root .drawTools :is(button, select, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 19px;
+  background: #102827;
+  color: white;
+  border: 1px solid #ffffff47;
+  border-radius: 14px;
+  min-height: 52px;
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+}
+#root .drawTools button {
+  background: #73f7b5;
+  color: #07211a;
+  font-weight: 750;
+}
+#root .drawTools :disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+#root .drawTools :enabled:hover,
+#root .airport .nextLink:hover,
+#root .findNext:hover {
+  border-color: var(--mark);
+  filter: brightness(1.1);
+}
+.drawResult {
+  display: grid;
+  grid-template-columns: 27% minmax(0, 1fr);
+  align-items: start;
+  gap: 5%;
+  background: #081514;
+  color: white;
+}
+.drawScene,
+.drawResult:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  opacity: 0.55;
+}
+.drawResult:before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(105deg, #03141630, #041213bc 42%, #061010d6);
+  opacity: 1;
+}
+.pickPoster {
+  position: relative;
+  background: #071716;
+  box-shadow: 0 18px 38px #0006;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.pickPoster img:first-child {
+  width: 100%;
+  display: block;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+}
+.pickLogo {
+  width: 100%;
+  height: 105px;
+  padding: 16px;
+  object-fit: contain;
+}
+.pickLogo[hidden] {
+  display: none;
+}
+#root .drawPage h2 {
+  font-size: clamp(32px, 4vw, 62px);
+}
+.drawCopy dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 35px;
+  margin: 24px 0;
+  padding: 18px 0;
+  border-block: 1px solid #ffffff35;
+}
+.drawCopy dt {
+  font-size: 13px;
+  color: #a2ebcd;
+  margin-bottom: 6px;
+}
+.drawCopy dd {
+  margin: 0;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#root .drawRead {
+  color: #96ffcb;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  padding: 0;
+}
+.drawPage > a {
+  color: var(--mark);
+}
+@media (max-width: 700px) {
+  #root .nextLink small {
+    display: none;
+  }
+  #root .nextLink svg:last-child {
+    margin-left: auto;
+  }
+  #root .gameMast {
+    flex-wrap: wrap;
+  }
+  #root .gameMast .randomPlay {
+    flex: 1 0 51%;
+    order: 2;
+    justify-content: center;
+  }
+  #root .gameMast .findNext {
+    order: 3;
+    flex: 1;
+    justify-content: center;
+    padding: 10px;
+  }
+  .drawResult {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .pickPoster {
+    width: 48%;
+    margin: auto;
+  }
+  .drawTools {
+    gap: 8px;
+  }
+  #root .drawTools select {
+    width: calc(50% - 4px);
+    padding: 8px;
+  }
+  #root .drawTools :is(button, a) {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawResult {
+    animation: dealIn 0.4s ease-out;
+  }
+  @keyframes dealIn {
+    from {
+      opacity: 0.2;
+      transform: translateY(12px);
+    }
+  }
+}
