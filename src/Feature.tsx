@@ -395,6 +395,7 @@ export default function Feature({
             <Expand size={16} />
             Screenshots {shots.length > 0 ? " · " + shots.length : ""}
           </button>
+          {!film && !sample && <Extras game={e as Game} />}
         </div>
       </section>
       <div className="storyColumns">
@@ -402,9 +403,7 @@ export default function Feature({
           <h2>{film ? "Synopsis" : "About the game"}</h2>
           <p>{e.synopsis || "No synopsis added."}</p>
         </section>
-        {!film && !sample ? (
-          <Extras game={e as Game} />
-        ) : film && e.credits ? (
+        {film && e.credits ? (
           <section className="storyCast">
             <h2>Cast</h2>
             <p>{e.credits}</p>

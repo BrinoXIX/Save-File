@@ -46,7 +46,7 @@ function Network({uid,player,profiles,entries,refresh,msg}:{uid:string;player:st
  }
  function share(){
  const g=myGames.find(t=>t.id===game)
- if(!g||!confirm('Publish '+g.title+', cover, rating and collection name to the web? Private notes and screenshots stay private.'))return
+ if(!g||!confirm('Publish '+g.title+', cover, rating and collection name to the web? Screenshots stay private.'))return
  void act(async()=>await db.from('sf_entries').upsert({author:uid,game:g.id,title:g.title,poster:g.poster.startsWith('https://')?g.poster:'',rating:g.rating,review:'',shelf:g.shelf||'',created_at:new Date().toISOString()},{onConflict:'author,game'}))
  }
  if(player)return <div className="refine"><a href="#friends">← Friends</a>{me&&player!==uid&&<button disabled={busy||(!following.includes(player)&&!rules.rows[0]?.connections)} onClick={()=>act(async()=>following.includes(player)?await db.from('sf_links').delete().eq('actor',uid).eq('target',player):await db.from('sf_links').insert({target:player}))}>{following.includes(player)?'Unfollow':'Follow'}</button>}{player!==uid&&<button onClick={()=>report(player,msg)}>Report profile</button>}</div>

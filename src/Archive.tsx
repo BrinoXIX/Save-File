@@ -69,5 +69,13 @@ export function Extras({game}:{game:Game}){
  const {error}=await db.from('sf_events').insert({game:game.id})
  note(error?error.message:'Play recorded in your history.');lock(false)
  }
- return <section className="myTake"><small>{game.favorite?'♥ Favourite　':' '}{game.shelf}　{game.platform}</small><h2>Private notes</h2><p>{game.notes||'Use Edit game to add your notes.'}</p><div className="refine"><button disabled={busy} onClick={log}>Log play</button><a href="#profile">Publish to profile</a></div><p role="status">{info}</p></section>
+ const labels=[game.favorite && '♥ Favourite',game.shelf,game.platform].filter(Boolean)
+ return <div className="gameActions">
+   {!!labels.length&&<small>{labels.join(' · ')}</small>}
+   <div className="refine">
+     <button disabled={busy} onClick={log}>Log play</button>
+     <a href="#profile">Publish to profile</a>
+   </div>
+   {info&&<p role="status">{info}</p>}
+ </div>
 }

@@ -670,11 +670,16 @@ html[data-theme] #root .airport[data-room] {
 #root .airport .homeDesk {
   max-width: 1430px;
 }
+/* Artwork must reach the outer clip. A translucent border exposes the
+   fallback image under an absolutely positioned, full-bleed backdrop. */
 #root .homeDesk .winterHome,
-#root .airport :is(.marquee, .gameBill) {
+#root .airport .gameBill {
   border-radius: 24px;
-  border: 1px solid var(--line);
+  border: 0;
   overflow: hidden;
+}
+#root .winterHome:has(> .artBack) {
+  background: #071c1d;
 }
 #root .homeDesk .winterHome small,
 #root .gameBill small {

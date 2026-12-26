@@ -218,7 +218,7 @@
   white-space: pre-wrap;
   margin: 12px 0;
 }
-#root .titlePage :is(.myTake, .storyCast) {
+#root .titlePage .storyCast {
   background: none;
   padding: 0 0 0 8%;
   border: 0;
@@ -226,12 +226,16 @@
   border-radius: 0 !important;
   margin: 0;
 }
-#root .titlePage .myTake small:empty {
-  display: none;
+#root .titlePage .gameActions {
+  margin-top: 18px;
 }
-#root .titlePage .myTake small {
+#root .titlePage .gameActions small {
   display: block;
   color: var(--mark);
+  margin-bottom: 12px;
+}
+#root .titlePage .gameActions .refine {
+  margin: 0;
 }
 #root .titlePage > section:not(.titleSpread) {
   border-top: 1px solid var(--club-line);
@@ -368,7 +372,7 @@
   #root .titlePage .titleVisual[data-portrait="true"] {
     aspect-ratio: 16/11;
   }
-  #root .titlePage :is(.myTake, .storyCast) {
+  #root .titlePage .storyCast {
     margin-top: 24px;
     padding: 0;
     border: 0;

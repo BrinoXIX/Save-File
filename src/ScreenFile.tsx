@@ -1,5 +1,6 @@
 import WatchNext from './WatchNext'
 import Brand from './Brand'
+import {Picture} from './BannerArt'
 import {tilt,resetTilt} from './depth'
 import Feature,{visit,useRestore} from './Feature'
 import {useEffect,useRef,useState} from 'react';
@@ -43,7 +44,7 @@ export default function ScreenFile({userId}:{userId:string}){
  {target&&target!=='discover'&&(selected?<><Feature key={selected.id} entry={selected} status={labels[selected.status]} edit={()=>{setError('');setDraft({...selected})}} others={items.filter(x=>x.id!==target)} remove={remove}/>{error&&!draft&&<p role="alert">{error}</p>}</>:<main className="terminal">{loading?'Loading…':loadError||'Title unavailable.'} <a href="#screenfile">Back to ScreenFile</a></main>)}
  <div className="sf-workspace" hidden={!!target}><main className="sf-main"><div className="showMast"><h1>My cinema</h1><a href="#screenfile/discover"><Sparkles size={17}/>Discover</a><button onClick={add}><Plus size={18}/>Add a title</button></div><section className="theatre" aria-label="Cinema spotlight">
  <div className="marquee" key={featured?.id}>
- {featured?.backdrop&&<img src={featured.backdrop} alt="" className="still"/>}
+ {featured?.backdrop&&<Picture url={featured.backdrop} className="still"/>}
  {featured?.poster&&<Art className="ticketPoster" url={featured.poster} title={featured.title}/>}
  <div className="filmInfo"><small><Clapperboard size={18}/> {featured?labels[featured.status]:'ScreenFile'}</small>
  <h2>{featured?.logo?<Art className="titleArt" url={featured.logo} title={featured.title}/>:featured?.title||'Movie night.'}</h2>

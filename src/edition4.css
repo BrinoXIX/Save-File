@@ -570,7 +570,6 @@ html[data-theme="light"] #root .deskLinks section:nth-child(2) {
   padding: 42px 5% 80px;
   justify-content: flex-start;
   gap: 4%;
-  border-radius: 20px;
   flex-direction: row;
 }
 #root .airport .theatre .ticketPoster {
