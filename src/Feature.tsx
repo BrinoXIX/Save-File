@@ -1,4 +1,5 @@
 import "./detail.css";
+import { TitleTools, type Progress } from "./PlanTools"
 import { Picture } from "./BannerArt";
 import { Extras, Game } from "./Archive";
 import { useEffect, useState, useRef } from "react";
@@ -86,12 +87,14 @@ async function resize(file: File) {
 }
 export default function Feature({
   entry: e,
+  onProgress,
   status,
   edit,
   others,
   remove,
 }: {
   entry: Entry;
+  onProgress?: (patch:Progress)=>void;
   status: string;
   edit: () => void;
   others: Entry[];
@@ -398,6 +401,7 @@ export default function Feature({
           {!film && !sample && <Extras game={e as Game} />}
         </div>
       </section>
+      <TitleTools entry={e} update={onProgress}/>
       <div className="storyColumns">
         <section className="storyBody">
           <h2>{film ? "Synopsis" : "About the game"}</h2>

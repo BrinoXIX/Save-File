@@ -24,6 +24,9 @@ import './discover.css'
 import './watchNext.css'
 import './edition4.css'
 import './prism.css'
+import './planner.css'
+import {PlanNav} from './PlanTools'
+const Planner=lazy(()=>import('./Planner'))
 import {RewardPanel,useRewards} from './Rewards'
 const Discover=lazy(()=>import('./Discover'))
 const Operations=lazy(()=>import('./Operations'))
@@ -88,7 +91,7 @@ function Admin(){
 }
 const gates=[['Games','games'],['ScreenFile','screenfile'],['Journal','blogs'],['Updates','updates']] as const
 export default function Dashboard({user,route}:{user:User;route:string}){
- if(!['#tonight','#friends','#passport','#discover','#games','#screenfile','#blogs','#updates','#profile','#admin','#inbox','#player','#dashboard','#suggestions'].includes(route.split(/[/?]/)[0])||(route==='#admin'&&user.id!==owner))route='#dashboard'
+ if(!['#smart','#prices','#radar','#watch','#episodes','#tonight','#friends','#passport','#discover','#games','#screenfile','#blogs','#updates','#profile','#admin','#inbox','#player','#dashboard','#suggestions'].includes(route.split(/[/?]/)[0])||(route==='#admin'&&user.id!==owner))route='#dashboard'
  useEffect(()=>{primeGames(user.id,user.user_metadata?.savefile_banner);return ()=>clearGames(user.id)},[user.id])
 
  const admin=user.id===owner, {days,award,dismiss}=useVisits()
@@ -122,13 +125,14 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  {snow&&<><div className="flurry" aria-hidden="true"/><div className="festoon" aria-hidden="true"><HolidayLights/></div></>}
  {award!==null&&<button role="status" className="award" onClick={dismiss}><b>{award?'+'+award+' XP':'Daily XP collected'}　×</b><span>{days} active days{rewards.data?` · ${rewards.xp} XP total`:""}</span></button>}
  {
- route==='#discover'?<Suspense fallback={<main className="terminal">Opening Discover…</main>}><Discover key={user.id} uid={user.id}/></Suspense>:route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library banner={user.user_metadata?.savefile_banner} userId={user.id} email={user.email||''}/></Suspense>:route==='#screenfile/passport'?<Suspense fallback={<main className="terminal">Opening cinema passport…</main>}><CinemaPassport uid={user.id} name={profile.display_name} handle={profile.username} photo={effect?face(effect):profile.avatar} xp={rewards.xp} days={days}/></Suspense>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs viewer={user.id} userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Suspense fallback={null}><Operations members={<Admin/>}/></Suspense>:route.split('?')[0]==='#tonight'?<Tonight key={route} uid={user.id} initialPair={new URLSearchParams(route.split('?')[1]).get('pair')||''}/>:route==='#friends'?<Circle uid={user.id}/>:route.split('/')[0]==='#passport'?<Passport uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar} days={days} xp={rewards.xp} effect={effect} equip={equip}/>:route==='#suggestions'?<main className="terminal"><a href="#dashboard">← Dashboard</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#profile'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
+ ['#smart','#prices','#radar','#watch','#episodes'].includes(route.split('?')[0])?<Suspense fallback={<main className="terminal">Opening planner…</main>}><Planner key={route} route={route} uid={user.id}/></Suspense>:route==='#discover'?<Suspense fallback={<main className="terminal">Opening Discover…</main>}><Discover key={user.id} uid={user.id}/></Suspense>:route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library banner={user.user_metadata?.savefile_banner} userId={user.id} email={user.email||''}/></Suspense>:route==='#screenfile/passport'?<Suspense fallback={<main className="terminal">Opening cinema passport…</main>}><CinemaPassport uid={user.id} name={profile.display_name} handle={profile.username} photo={effect?face(effect):profile.avatar} xp={rewards.xp} days={days}/></Suspense>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs viewer={user.id} userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Suspense fallback={null}><Operations members={<Admin/>}/></Suspense>:route.split('?')[0]==='#tonight'?<Tonight key={route} uid={user.id} initialPair={new URLSearchParams(route.split('?')[1]).get('pair')||''}/>:route==='#friends'?<Circle uid={user.id}/>:route.split('/')[0]==='#passport'?<Passport uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar} days={days} xp={rewards.xp} effect={effect} equip={equip}/>:route==='#suggestions'?<main className="terminal"><a href="#dashboard">← Dashboard</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#profile'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
  <main className="terminal homeDesk">
  <HomeBanner key={user.id}><section><small>SAVEFILE　 /　 MY SPACE</small><h1>Welcome back, {profile.display_name}</h1><div className="passenger"><span className="avi">{avatar}</span><div><strong>{admin?<Badge id={user.id}/>:"Member"}</strong><p>{profile.username?'@'+profile.username:'Set your username'}</p></div><button disabled={!ready} onClick={()=>edit(true)}>Edit profile</button></div>{error&&<p>{error}</p>}</section>
  <a className="passLink" href="#passport">Passport ↗</a></HomeBanner>
+ <PlanNav/>
  <RewardPanel days={days} rewards={rewards}/>
  <div className="deskLinks">{gates.map(([n,r],i)=><section key={r}><a href={'#'+r}><Mark name={r}/><strong>{n}</strong><span>{counts[i]??'—'} {['games','titles','posts','updates'][i]}</span><ArrowUpRight/></a>{i<2&&<a className="deskDraw" href={i?'#screenfile/discover':'#discover'}><Dices size={18}/>What should I {i?'watch':'play'} next?</a>}</section>)}</div>
- <a href="#tonight" className="nightCall"><Mark name="tonight"/><span><strong>Tonight</strong> Vote with a friend on what to play or watch.</span><ArrowUpRight/></a>
+
  <details className="deskPanel"><summary>Friends &amp; requests</summary>
  <Circle uid={user.id} compact/></details>
  <details className="deskPanel"><summary>Activity &amp; statistics</summary><Spotlight/><Stats uid={user.id}/></details>

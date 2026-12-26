@@ -78,9 +78,13 @@ function Posts({entries,people,uid,msg,refresh}:{entries:Row[];people:Row[];uid:
  {uid&&(uid===e.author?<button onClick={async()=>{if(!confirm('Remove public copy?'))return;const {error}=await db.from('sf_entries').delete().eq('id',e.id);if(error)msg(error.message);else refresh()}}>Unpublish</button>:<button onClick={()=>report(e.id,msg)}>Report</button>)}</div></article>)}{limit<entries.length&&<button className="ember" onClick={()=>more(limit+12)}>Load more</button>}</>
 }
 export function Inbox({uid}:{uid:string}){
+ const prices=useRows("sf_prices","id"),radar=useRows("sf_radar")
  const nights=useRows('sf_nights','created_at','id,author,title,created_at,pair'),updates=useRows('savefile_updates'),links=useRows('sf_links'),people=useRows('sf_people','id')
  const key='read-'+uid,[read,mark]=useState(localStorage.getItem(key)||'')
- const items=[...nights.rows.filter(r=>r.author!==uid).map(r=>({time:r.created_at,title:'Tonight · '+(people.rows.find(p=>p.id===r.author)?.name||'A friend')+' suggested '+r.title,url:'#tonight?pair='+r.pair})),...updates.rows.filter(r=>r.published).map(r=>({time:r.created_at,title:r.title,url:'#updates'})),...links.rows.filter(r=>r.target===uid).map(l=>({time:l.created_at,title:'New follower · @'+people.rows.find(p=>p.id===l.actor)?.handle,url:'#player/'+l.actor}))].sort((a,b)=>b.time.localeCompare(a.time))
+ const items=[
+ ...prices.rows.filter(x=>x.alert_at).map(x=>({time:x.alert_at,title:'Steam · '+x.title+' reached your target · ₹'+x.current_price/100,url:'#prices'})),
+ ...radar.rows.map(x=>({time:new Date(x.release_date+'T00:00:00+05:30').toISOString(),title:'Release day · '+x.title,url:'#radar?following=1'})).filter(x=>Date.parse(x.time)<=Date.now()),
+ ...nights.rows.filter(r=>r.author!==uid).map(r=>({time:r.created_at,title:'Tonight · '+(people.rows.find(p=>p.id===r.author)?.name||'A friend')+' suggested '+r.title,url:'#tonight?pair='+r.pair})),...updates.rows.filter(r=>r.published).map(r=>({time:r.created_at,title:r.title,url:'#updates'})),...links.rows.filter(r=>r.target===uid).map(l=>({time:l.created_at,title:'New follower · @'+people.rows.find(p=>p.id===l.actor)?.handle,url:'#player/'+l.actor}))].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))
  return <main className="terminal"><Heading tag="News, friends and polls" title="Notifications"/><Requests uid={uid}/><Alerts/><button className="ember" onClick={()=>{const stamp=new Date().toISOString();localStorage.setItem(key,stamp);mark(stamp)}}>Mark all read on this device</button>{items.map(r=><a className="dispatch" key={r.time+r.title} href={r.url}>{(!read||Date.parse(r.time)>Date.parse(read))&&'● '}{r.title} · {new Date(r.time).toLocaleDateString()}</a>)}{!items.length&&<p>No notifications yet.</p>}</main>
 }
 

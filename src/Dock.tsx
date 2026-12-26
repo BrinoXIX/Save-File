@@ -1,3 +1,4 @@
+import {PlanNav} from "./PlanTools"
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
   Search,
@@ -179,6 +180,7 @@ export default function Dock({
         {open && (
           <nav id="dockMenu" aria-label="More">
             {links.filter(([key]) => key !== "admin" || admin).map(link)}
+            <PlanNav close={()=>menu(false)}/>
             <a href="#profile" onClick={() => menu(false)}>
               <Settings2 />
               Profile settings

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRows } from "./Archive";
 import { supabase } from "./supabase";
 import {
@@ -40,10 +40,10 @@ export default function Tonight({
   return (
     <main className="terminal nights">
       <small>FRIENDS　/　PRIVATE POLLS</small>
-      <h1>Tonight</h1>
+      <h1>Tonight 2.0</h1>
       <p>
-        Pick a game or a screening together. Only you and your chosen friend can
-        see these suggestions and votes.
+        Swipe right for yes or left to pass. Vote to reveal your friend’s
+        answer. Two yes votes make a match.
       </p>
       {pairs.error || people.error ? (
         <p role="alert">{pairs.error || people.error}</p>
@@ -98,9 +98,14 @@ export function Ballot({
   uid: string;
   handle: string;
 }) {
+  const params = new URLSearchParams(location.hash.split("?")[1]);
+  const origin = useRef<number | null>(null);
+  const [drag, move] = useState(0);
   const [rows, set] = useState<Night[]>([]),
-    [title, write] = useState(""),
-    [kind, format] = useState("game"),
+    [title, write] = useState((params.get("title") || "").slice(0, 150)),
+    [kind, format] = useState(
+      Object.keys(labels).find((k) => k === params.get("kind")) || "game",
+    ),
     [error, warn] = useState(""),
     [busy, lock] = useState(false),
     [tick, refresh] = useState(0),
@@ -144,6 +149,18 @@ export function Ballot({
     else if (clear) write("");
     lock(false);
     refresh((n) => n + 1);
+  }
+  const unvoted = rows.filter(
+    (r) => !r.sf_ballots.some((b) => b.voter === uid),
+  );
+  const top = unvoted[0];
+  useEffect(() => {
+    move(0);
+    origin.current = null;
+  }, [top?.id]);
+  function vote(v: boolean) {
+    if (!top || busy) return;
+    void act(db.from("sf_ballots").insert({ nomination: top.id, vote: v }));
   }
   const matches = rows.filter(
     (r) => r.sf_ballots.filter((v) => v.vote).length === 2,
@@ -194,6 +211,70 @@ export function Ballot({
         </button>
       </form>
       {(error || failure) && <p role="alert">{error || failure}</p>}
+      {top && (
+        <section className="nightDeck" key={top.id}>
+          <article
+            style={{
+              transform:
+                "perspective(800px) translateX(" +
+                drag +
+                "px) rotateY(" +
+                drag / 8 +
+                "deg) rotateZ(" +
+                drag / 18 +
+                "deg)",
+            }}
+            onPointerDown={(e) => {
+              if (!busy && e.isPrimary) {
+                origin.current = e.clientX;
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }
+            }}
+            onPointerMove={(e) => {
+              if (e.isPrimary && origin.current !== null)
+                move(Math.min(145, Math.max(-145, e.clientX - origin.current)));
+            }}
+            onPointerCancel={() => {
+              move(0);
+              origin.current = null;
+            }}
+            onPointerUp={(e) => {
+              if (!e.isPrimary || origin.current === null) return;
+              const dx = e.clientX - origin.current;
+              origin.current = null;
+              move(0);
+              if (Math.abs(dx) > 60) vote(dx > 0);
+            }}
+          >
+            <small>
+              {labels[top.kind]} · {unvoted.length} left to vote
+            </small>
+            <h2>{top.title}</h2>
+            <span>
+              {drag > 60
+                ? "Release to say yes"
+                : drag < -60
+                  ? "Release to pass"
+                  : "← Pass　 /　 Yes →"}
+            </span>
+          </article>
+          <div className="planLine">
+            <button disabled={busy} onClick={() => vote(false)}>
+              Pass
+            </button>
+            <button
+              className="planPrimary"
+              disabled={busy}
+              onClick={() => vote(true)}
+            >
+              ♥ Yes
+            </button>
+          </div>
+        </section>
+      )}
+      {matches.length > 1 && (
+        <p>Matched · {matches.map((x) => x.title).join(" · ")}</p>
+      )}
       <div className="nightWinner" aria-live="polite">
         <strong>
           {winner
@@ -218,7 +299,7 @@ export function Ballot({
         !rows.length && (
           <p>
             No suggestions yet. Start with something you’d like to play or
-            watch.
+            watch. <a href="#smart">Get smart picks ↗</a>
           </p>
         )
       )}
@@ -247,11 +328,13 @@ export function Ballot({
               <h3>{r.title}</h3>
               <p>
                 @{handle}{" "}
-                {theirs
-                  ? theirs.vote
-                    ? "voted yes"
-                    : "passed"
-                  : "hasn’t voted yet"}
+                {!mine
+                  ? "· Vote to reveal"
+                  : theirs
+                    ? theirs.vote
+                      ? "voted yes"
+                      : "passed"
+                    : "hasn’t voted yet"}
               </p>
               <div>
                 {[true, false].map((v) => (
