@@ -1,5 +1,5 @@
 import "./room.css";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import {
   LockKeyhole,
   Upload,
@@ -13,6 +13,22 @@ import {
   Scan,
   ShieldCheck,
   LayoutGrid,
+  Eye,
+  EyeOff,
+  X,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Grid3X3,
+  Grid2X2,
+  Images,
+  ArrowDownWideNarrow,
+  ChevronDown,
+  GalleryHorizontalEnd,
+  FileLock2,
+  LoaderCircle,
+  Play,
 } from "lucide-react";
 import { supabase } from "./supabase";
 import {
@@ -80,7 +96,10 @@ function VideoTile({ item, secret }: { item: Item; secret: CryptoKey }) {
         aria-hidden="true"
         poster={item.meta.preview || undefined}
       />
-      <b className="gifLabel">{playing ? "VIDEO" : "▶ VIDEO"}</b>
+      <b className="roomBadge">
+        <Play size={12} fill="currentColor" />
+        {playing ? "Playing" : "Video"}
+      </b>
     </>
   );
 }
@@ -120,8 +139,35 @@ function AnimatedTile({ item, secret }: { item: Item; secret: CryptoKey }) {
   return (
     <>
       <img alt="" ref={ref} src={src || item.meta.preview || undefined} />
-      <b className="gifLabel">GIF</b>
+      <b className="roomBadge">GIF</b>
     </>
+  );
+}
+
+const dateLabel = (item: Item) =>
+  item.date
+    ? new Date(item.date).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "Undated";
+const fileType = (item: Item) => kind(item).slice(0, -1);
+const sections = [
+  ["All", LayoutGrid],
+  ["Photos", Picture],
+  ["Videos", Film],
+  ["GIFs", GalleryHorizontalEnd],
+] as const;
+function RoomSeal() {
+  return (
+    <div className="roomSeal" aria-hidden="true">
+      <div>
+        <span>
+          <LockKeyhole size={31} />
+        </span>
+      </div>
+    </div>
   );
 }
 export default function PrivateRoom({ leave }: { leave: () => void }) {
@@ -144,6 +190,16 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
   const [dimensions, measure] = useState("");
   const [fit, setFit] = useState(false);
   const viewer = useRef<HTMLDivElement>(null);
+  const [order, sort] = useState("latest"),
+    [compact, density] = useState(false),
+    [hidden, conceal] = useState(false);
+  const [reveal, toggle] = useState(false);
+  const grid = useRef<HTMLDivElement>(null);
+  const returnTo = useRef("");
+  const oldScroll = useRef(0);
+  const preservePosition = useRef(false);
+  const rowSpans = useRef(new Map<string, string>());
+  const wasViewing = useRef(false);
   function release() {
     setFit(false);
     measure("");
@@ -230,6 +286,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     if (error) throw Error("Unable to list files. Try Refresh.");
     const files = data.filter((f) => f.id && f.name !== "parts");
     if (!files.length && index > 0) return load(index - 1);
+    rowSpans.current.clear();
     list([]);
     go(index);
     next(data.length === 100);
@@ -272,6 +329,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
         "Enter the same passphrase twice, with at least 12 characters.",
       );
     form.reset();
+    toggle(false);
     const result = await unlockRoom(secret, envelope).catch(() => {
       throw Error("Could not unlock. Check your passphrase.");
     });
@@ -354,6 +412,8 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
           stream.stop();
           return;
         }
+        stop.current();
+        measure("");
         stop.current = stream.stop;
         view({ src: stream.src, item });
         return;
@@ -380,355 +440,575 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 30000);
     } else {
+      stop.current();
+      measure("");
       stop.current = () => URL.revokeObjectURL(url);
       view({ src: url, item });
     }
   }
+
   const visible = items.filter((f) => filter === "All" || kind(f) === filter);
-  useEffect(() => {
-    if (open) dialog.current?.scrollTo(0, 0);
+  if (order === "oldest") visible.reverse();
+  if (order === "largest") visible.sort((a, b) => b.meta.size - a.meta.size);
+  const position = media ? visible.indexOf(media.item) : -1;
+  const viewing = !!media;
+  function backToGrid() {
+    release();
+    warn("");
+  }
+  function openItem(item: Item) {
+    if (busy) return;
+    if (!media) {
+      oldScroll.current = dialog.current?.scrollTop || 0;
+      returnTo.current = item.id;
+    }
+    void run("Opening…", () => show(item));
+  }
+  function move(delta: number) {
+    const item = visible[position + delta];
+    if (media && item && !busy) openItem(item);
+  }
+  useLayoutEffect(() => {
+    if (!open) return;
+    if (media) {
+      viewer.current?.scrollTo(0, 0);
+      viewer.current?.focus({ preventScroll: true });
+      dialog.current?.scrollTo(0, 0);
+      preservePosition.current = wasViewing.current;
+      wasViewing.current = true;
+      returnTo.current = media.item.id;
+    } else if (wasViewing.current) {
+      wasViewing.current = false;
+      const tile = Array.from(
+        grid.current?.querySelectorAll<HTMLButtonElement>("[data-room-item]") ||
+          [],
+      ).find((el) => el.dataset.roomItem === returnTo.current);
+      if (!preservePosition.current)
+        dialog.current?.scrollTo(0, oldScroll.current);
+      tile?.focus({ preventScroll: true });
+      tile?.scrollIntoView({
+        block: preservePosition.current ? "center" : "nearest",
+      });
+    } else dialog.current?.scrollTo(0, 0);
   }, [open, media]);
-  if (open)
+  // Resize individual rows to the actual media ratio without cropping thumbnails.
+  useLayoutEffect(() => {
+    const el = grid.current;
+    if (!el || hidden || !open || viewing) return;
+    const resize = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const tile = entry.target as HTMLElement;
+        const span =
+          "span " +
+          Math.ceil(
+            entry.borderBoxSize?.[0]?.blockSize
+              ? entry.borderBoxSize[0].blockSize / 4
+              : tile.getBoundingClientRect().height / 4,
+          );
+        rowSpans.current.set(tile.dataset.tile!, span);
+        tile.style.gridRowEnd = span;
+      }
+    });
+    for (const tile of el.children) resize.observe(tile);
+    return () => resize.disconnect();
+  }, [open, viewing, hidden, filter, items, compact]);
+  const status = (
+    <div className="roomStatus" role="status" data-error={!!error}>
+      {busy && !error && <LoaderCircle className="spin" size={17} />}
+      {error || busy}
+      {progress !== null && (
+        <>
+          <progress max={100} value={progress} aria-label="Transfer progress" />
+          {progress}%
+          {busy.startsWith("Uploading") && (
+            <button onClick={() => (cancel.current = true)}>Cancel</button>
+          )}
+        </>
+      )}
+    </div>
+  );
+  if (!open)
     return (
       <dialog
         ref={dialog}
-        className="vault"
-        aria-label="Private room"
+        className="roomUI roomGate"
+        aria-labelledby="roomTitle"
         onCancel={(e) => {
           e.preventDefault();
-          if (media && !busy) release();
-          else lock();
+          lock();
         }}
       >
-        <div className="vaultInner">
-          <div className="vaultTop">
+        <div className="roomCover">
+          <div className="roomMast">
             <span>
-              <ShieldCheck /> SAVEFILE　 /　 PRIVATE
+              <ShieldCheck size={18} /> SaveFile　/　Private
             </span>
-            <button onClick={lock}>
-              <LockKeyhole size={17} />
-              Lock & exit
+            <button aria-label="Close private room" onClick={lock}>
+              <X />
             </button>
           </div>
-          {media ? (
-            <>
-              <div
-                className="mediaTools"
-                role="group"
-                aria-label="Media controls"
-              >
+          <RoomSeal />
+        </div>
+        <div className="gateBody">
+          <h2 id="roomTitle">
+            {envelope === "" ? "Set up your room" : "Private room"}
+          </h2>
+          {envelope === null ? (
+            !error && <p role="status">Checking access…</p>
+          ) : (
+            <form
+              autoComplete="off"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const form = e.currentTarget;
+                void run("Checking…", () => unlock(form));
+              }}
+            >
+              <p>
+                {envelope
+                  ? "Enter your passphrase to open your encrypted gallery."
+                  : "Use at least 12 characters. Save your passphrase in a password manager. If you forget it, your files cannot be recovered."}
+              </p>
+              <label htmlFor="roomKey">
+                {envelope ? "Passphrase" : "Create passphrase"}
+              </label>
+              <div className="roomSecret">
+                <input
+                  id="roomKey"
+                  autoComplete={envelope ? "current-password" : "new-password"}
+                  name="secret"
+                  required
+                  type={reveal ? "text" : "password"}
+                  minLength={12}
+                  maxLength={256}
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  placeholder="Your private passphrase"
+                />
                 <button
-                  onClick={() => {
-                    release();
-                    warn("");
-                  }}
-                  disabled={!!busy}
+                  type="button"
+                  onClick={() => toggle(!reveal)}
+                  aria-label={reveal ? "Hide passphrase" : "Show passphrase"}
                 >
-                  <ArrowLeft /> Gallery
-                </button>
-                <button
-                  aria-controls="private-media"
-                  onClick={() => {
-                    viewer.current?.scrollTo(0, 0);
-                    setFit(!fit);
-                  }}
-                >
-                  {fit ? <Scan /> : <Maximize />}
-                  {fit ? "Original size" : "Fit to screen"}
-                </button>
-                <button
-                  disabled={!!busy}
-                  onClick={() =>
-                    run("Preparing download…", () => show(media.item, true))
-                  }
-                >
-                  <Download />
-                  Download
+                  {reveal ? <EyeOff /> : <Eye />}
                 </button>
               </div>
-              <div
-                id="private-media"
-                className="vaultViewer"
-                data-fit={fit}
-                ref={viewer}
-                tabIndex={0}
-                role="region"
-                aria-label={
-                  fit
-                    ? "Media fitted to screen"
-                    : "Original size. Scroll to see the full media."
+              {!envelope && (
+                <>
+                  <label htmlFor="roomRepeat">Confirm passphrase</label>
+                  <input
+                    id="roomRepeat"
+                    autoComplete="new-password"
+                    name="repeat"
+                    required
+                    type="password"
+                    minLength={12}
+                    maxLength={256}
+                  />
+                </>
+              )}
+              {status}
+              <button className="roomPrimary" disabled={!!busy}>
+                {envelope ? "Unlock room" : "Create private room"}
+                <ArrowRight />
+              </button>
+            </form>
+          )}
+          {envelope === null && status}
+          <div className="roomSafety">
+            <Clock3 />
+            Locks when hidden or after 5 minutes of inactivity.
+          </div>
+        </div>
+      </dialog>
+    );
+  const current = media?.item;
+  return (
+    <dialog
+      ref={dialog}
+      className="roomUI roomOpen"
+      aria-label="Private room"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (media && !busy) backToGrid();
+        else lock();
+      }}
+      onKeyDown={(e) => {
+        if (
+          !media ||
+          busy ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.target instanceof HTMLVideoElement
+        )
+          return;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          if (
+            e.target === viewer.current &&
+            viewer.current.scrollWidth > viewer.current.clientWidth
+          )
+            return;
+          e.preventDefault();
+          move(e.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}
+    >
+      <div className="roomHeader">
+        <div className="roomBound">
+          <div className="roomIdentity">
+            <span>
+              <ShieldCheck />
+            </span>
+            <div>
+              Private room<span>SaveFile</span>
+            </div>
+          </div>
+          <div className="roomSafety">
+            <Clock3 />
+            Auto-lock after 5 min or when hidden
+          </div>
+          <button className="roomLock" onClick={lock}>
+            <LockKeyhole />
+            Lock &amp; exit
+          </button>
+        </div>
+      </div>
+      {media && current ? (
+        <div className="roomBound roomCinema">
+          <div className="roomPlayerBar">
+            <button onClick={backToGrid} disabled={!!busy}>
+              <ArrowLeft />
+              Gallery
+            </button>
+            <div className="roomStepper">
+              <button
+                aria-label="Previous file"
+                disabled={!!busy || position <= 0}
+                onClick={() => move(-1)}
+              >
+                <ChevronLeft />
+              </button>
+              <span aria-live="polite">
+                {position + 1} / {visible.length}
+              </span>
+              <button
+                aria-label="Next file"
+                disabled={!!busy || position >= visible.length - 1}
+                onClick={() => move(1)}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+            <div className="roomActions">
+              <button
+                aria-controls="private-media"
+                aria-label={fit ? "Original size" : "Fit to screen"}
+                title={fit ? "Original size" : "Fit to screen"}
+                onClick={() => {
+                  viewer.current?.scrollTo(0, 0);
+                  setFit(!fit);
+                }}
+              >
+                {fit ? <Scan /> : <Maximize />}
+                <span>{fit ? "Original size" : "Fit to screen"}</span>
+              </button>
+              <button
+                className="roomPrimary"
+                aria-label="Download"
+                title="Download"
+                disabled={!!busy}
+                onClick={() =>
+                  run("Preparing download…", () => show(current, true))
                 }
               >
-                {isVideo(media.item) ? (
-                  <video
-                    src={media.src}
-                    onLoadedMetadata={({ currentTarget: v }) =>
-                      measure(v.videoWidth + " × " + v.videoHeight)
+                <Download />
+                <span>Download</span>
+              </button>
+            </div>
+          </div>
+          {status}
+          <div className="roomStage">
+            <div
+              id="private-media"
+              className="roomViewer"
+              data-fit={fit}
+              ref={viewer}
+              tabIndex={0}
+              role="region"
+              aria-label={
+                fit
+                  ? "Media fitted to screen"
+                  : "Original size. Scroll to see the full media."
+              }
+            >
+              {isVideo(current) ? (
+                <video
+                  key={current.id}
+                  src={media.src}
+                  onLoadedMetadata={({ currentTarget: v }) =>
+                    measure(v.videoWidth + " × " + v.videoHeight)
+                  }
+                  controls
+                  playsInline
+                  disablePictureInPicture
+                  onError={() =>
+                    warn(
+                      "Playback unavailable. Download a copy to play it locally.",
+                    )
+                  }
+                />
+              ) : (
+                <img
+                  key={current.id}
+                  src={media.src}
+                  onLoad={({ currentTarget: i }) =>
+                    measure(i.naturalWidth + " × " + i.naturalHeight)
+                  }
+                  alt={fileType(current) + " from " + dateLabel(current)}
+                  onError={() =>
+                    warn("Image unavailable. Try downloading a copy.")
+                  }
+                />
+              )}
+            </div>
+          </div>
+          <div className="roomSpecs">
+            <strong>{current.meta.type.split("/")[1].toUpperCase()}</strong>
+            {dimensions && <span>{dimensions} px</span>}
+            <span>{size(current.meta.size)}</span>
+            <span>{dateLabel(current)}</span>
+            <span>{fit ? "Fit to screen" : "Original size"}</span>
+          </div>
+          <p className="roomNotice">
+            Downloaded copies stay on your device without encryption.
+          </p>
+        </div>
+      ) : (
+        <div className="roomBound roomLayout">
+          <aside className="roomRail">
+            <label className="roomPrimary roomUpload" aria-disabled={!!busy}>
+              <Upload />
+              Upload media
+              <input
+                type="file"
+                multiple
+                disabled={!!busy}
+                accept={[...types, ".gif"].join(",")}
+                onChange={(e) => {
+                  const files = Array.from(e.target.files || []);
+                  e.target.value = "";
+                  if (files.length) void run("Preparing…", () => upload(files));
+                }}
+              />
+            </label>
+            <p>Up to 1 GB per file</p>
+            <div
+              className="roomFilters"
+              role="group"
+              aria-label="Filter gallery"
+            >
+              {sections.map(([title, Icon]) => (
+                <button
+                  key={title}
+                  aria-pressed={filter === title}
+                  onClick={() => select(title)}
+                >
+                  <Icon />
+                  {title}
+                  <span>
+                    {
+                      items.filter((x) => title === "All" || kind(x) === title)
+                        .length
                     }
-                    controls
-                    playsInline
-                    disablePictureInPicture
-                    onError={() =>
-                      warn(
-                        "Playback unavailable. Download a copy to play it locally.",
-                      )
-                    }
-                  />
-                ) : (
-                  <img
-                    src={media.src}
-                    onLoad={({ currentTarget: i }) =>
-                      measure(i.naturalWidth + " × " + i.naturalHeight)
-                    }
-                    alt="Private image"
-                    onError={() =>
-                      warn("Image unavailable. Try downloading a copy.")
-                    }
-                  />
-                )}
-              </div>
-              <div className="mediaDetails">
-                <span>{media.item.meta.type.split("/")[1].toUpperCase()}</span>
-                {dimensions && <span>{dimensions} px</span>}
-                <span>{size(media.item.meta.size)}</span>
-                <span>{fit ? "Fit to screen" : "Original size"}</span>
-              </div>
-              <p className="downloadNotice">
-                Downloads are decrypted copies and stay on your device.
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="roomHint">
+              <FileLock2 />
+              <strong>Encrypted files</strong>
+              <p>
+                Keep this page open during transfers. Your room locks when
+                hidden or after 5 minutes of inactivity.
               </p>
-            </>
-          ) : (
-            <>
-              <div className="vaultLine">
-                <div>
-                  <h1>Private room</h1>
-                  <p>Photos, GIFs, screenshots and videos · 1 GB per file</p>
-                </div>
-                <label className="vaultUpload">
-                  <Upload size={18} />
-                  Upload media
-                  <input
-                    type="file"
-                    multiple
-                    disabled={!!busy}
-                    accept={[...types, ".gif"].join(",")}
-                    onChange={(e) => {
-                      const files = Array.from(e.target.files || []);
-                      e.target.value = "";
-                      if (files.length)
-                        void run("Preparing…", () => upload(files));
-                    }}
-                  />
-                </label>
-              </div>
-              <div className="vaultBar">
-                {["All", "Photos", "Videos", "GIFs"].map((title, i) => (
-                  <button
-                    key={title}
-                    aria-pressed={title === filter}
-                    onClick={() => select(title)}
+            </div>
+          </aside>
+          <section className="roomShelf" aria-label="Media gallery">
+            <div className="roomToolbar">
+              <h1>{filter === "All" ? "Gallery" : filter}</h1>
+              <div className="roomActions">
+                <label className="roomOrder">
+                  <ArrowDownWideNarrow />
+                  {order === "latest"
+                    ? "Newest"
+                    : order === "oldest"
+                      ? "Oldest"
+                      : "Largest"}
+                  <ChevronDown />
+                  <select
+                    aria-label="Sort this page"
+                    value={order}
+                    onChange={(e) => sort(e.target.value)}
                   >
-                    {i === 0 ? (
-                      <LayoutGrid />
-                    ) : i === 1 ? (
-                      <Picture />
-                    ) : (
-                      <Film />
-                    )}
-                    {title}{" "}
-                    {items.filter((x) => !i || kind(x) === title).length}
-                  </button>
-                ))}
+                    <option value="latest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="largest">Largest first</option>
+                  </select>
+                </label>
+                <button
+                  aria-label={compact ? "Larger previews" : "Smaller previews"}
+                  title={compact ? "Larger previews" : "Smaller previews"}
+                  onClick={() => {
+                    rowSpans.current.clear();
+                    density(!compact);
+                  }}
+                >
+                  {compact ? <Grid2X2 /> : <Grid3X3 />}
+                </button>
+                <button
+                  aria-label={hidden ? "Reveal previews" : "Hide previews"}
+                  title={hidden ? "Reveal previews" : "Hide previews"}
+                  onClick={() => conceal(!hidden)}
+                >
+                  {hidden ? <Eye /> : <EyeOff />}
+                </button>
                 <button
                   aria-label="Refresh gallery"
+                  title="Refresh gallery"
                   disabled={!!busy}
                   onClick={() => run("Refreshing…", () => load(page))}
                 >
                   <RefreshCw />
                 </button>
               </div>
-            </>
-          )}
-          <div role="status">
-            {error || busy}
-            {progress !== null && (
-              <>
-                <progress max={100} value={progress} />
-                {progress}%{" "}
-                {busy.startsWith("Uploading") && (
-                  <button onClick={() => (cancel.current = true)}>
-                    Cancel
-                  </button>
-                )}
-              </>
+            </div>
+            {status}
+            {(more || page > 0) && (
+              <p className="roomPage">
+                Page {page + 1} · Counts and sorting apply to this page.
+              </p>
             )}
-          </div>
-          {!media && (
-            <>
-              <div className="vaultGrid">
+            {hidden ? (
+              <div className="roomEmpty">
+                <EyeOff />
+                <h2>Previews hidden</h2>
+                <button onClick={() => conceal(false)}>Show previews</button>
+              </div>
+            ) : (
+              <div ref={grid} className="roomTiles" data-compact={compact}>
                 {visible.map((item, i) => (
-                  <article key={item.id}>
-                    <button
-                      className="vaultTile"
-                      disabled={!!busy}
-                      aria-label={
-                        "Open " +
-                        (isVideo(item) ? "video" : "image") +
-                        " " +
-                        (i + 1)
-                      }
-                      onClick={() => run("Opening…", () => show(item))}
-                    >
-                      {isVideo(item) && key.current ? (
-                        <VideoTile item={item} secret={key.current} />
-                      ) : kind(item) === "GIFs" && key.current ? (
-                        <AnimatedTile item={item} secret={key.current} />
-                      ) : item.meta.preview ? (
-                        <img src={item.meta.preview} loading="lazy" alt="" />
-                      ) : isVideo(item) ? (
-                        <Film />
-                      ) : (
-                        <Picture />
-                      )}
-                    </button>
-                    <div className="vaultCaption">
-                      <span>
-                        {new Date(item.date).toLocaleDateString(undefined, {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                        <small>
-                          {isVideo(item) ? "Video" : "Image"} ·{" "}
-                          {size(item.meta.size)}
-                        </small>
-                      </span>
+                  <article
+                    key={item.id}
+                    data-tile={item.id}
+                    style={{ gridRowEnd: rowSpans.current.get(item.id) }}
+                  >
+                    <div className="roomCard">
                       <button
-                        aria-label={"Delete item " + (i + 1)}
+                        className="roomPreview"
                         disabled={!!busy}
-                        onClick={() => {
-                          if (
-                            confirm(
-                              "Permanently delete this " +
-                                (isVideo(item) ? "video" : "image") +
-                                " from the private room?",
-                            )
-                          )
-                            void run("Deleting…", async () => {
-                              const paths = item.meta.legacy
-                                ? []
-                                : Array.from(
-                                    {
-                                      length: Math.ceil(item.meta.size / PART),
-                                    },
-                                    (_, i) => pathFor(item.id, i),
-                                  );
-                              await remove([...paths, item.id]);
-                              await load(page);
-                            });
-                        }}
+                        data-room-item={item.id}
+                        aria-label={"Open " + fileType(item) + " " + (i + 1)}
+                        onClick={() => openItem(item)}
                       >
-                        <Trash2 />
+                        {isVideo(item) && key.current ? (
+                          <VideoTile item={item} secret={key.current} />
+                        ) : kind(item) === "GIFs" && key.current ? (
+                          <AnimatedTile item={item} secret={key.current} />
+                        ) : item.meta.preview ? (
+                          <img src={item.meta.preview} loading="lazy" alt="" />
+                        ) : (
+                          <Picture />
+                        )}
                       </button>
+                      <div className="roomCaption">
+                        <div>
+                          {dateLabel(item)}
+                          <span>
+                            {fileType(item)} · {size(item.meta.size)}
+                          </span>
+                        </div>
+                        <button
+                          aria-label={
+                            "Delete " + fileType(item) + " " + (i + 1)
+                          }
+                          disabled={!!busy}
+                          onClick={() => {
+                            if (
+                              confirm(
+                                "Permanently delete this " +
+                                  fileType(item).toLowerCase() +
+                                  " from the private room?",
+                              )
+                            )
+                              void run("Deleting…", async () => {
+                                const paths = item.meta.legacy
+                                  ? []
+                                  : Array.from(
+                                      {
+                                        length: Math.ceil(
+                                          item.meta.size / PART,
+                                        ),
+                                      },
+                                      (_, i) => pathFor(item.id, i),
+                                    );
+                                await remove([...paths, item.id]);
+                                await load(page);
+                              });
+                          }}
+                        >
+                          <Trash2 />
+                        </button>
+                      </div>
                     </div>
                   </article>
                 ))}
               </div>
-              {!busy && !visible.length && !error && (
-                <p>
+            )}
+            {!hidden && !busy && !visible.length && !error && (
+              <div className="roomEmpty">
+                <Images />
+                <h2>
                   {items.length
-                    ? "No " + filter.toLowerCase() + " on this page."
-                    : "Upload your first photo or video to start your gallery."}
-                </p>
-              )}
-              {page > 0 && (
-                <button
-                  disabled={!!busy}
-                  onClick={() => run("Loading…", () => load(page - 1))}
-                >
-                  Previous page
-                </button>
-              )}
-              {more && (
-                <button
-                  disabled={!!busy}
-                  onClick={() => run("Loading…", () => load(page + 1))}
-                >
-                  Next page
-                </button>
-              )}
-            </>
-          )}
-          <p className="vaultNote">
-            Locks when hidden or after five minutes of inactivity. Keep this
-            page open during transfers.
-          </p>
+                    ? "No " + filter.toLowerCase() + " on this page"
+                    : "Your gallery is empty"}
+                </h2>
+                {items.length ? (
+                  <button onClick={() => select("All")}>Show all media</button>
+                ) : (
+                  <p>
+                    Choose Upload media to add photos, screenshots, videos or
+                    GIFs.
+                  </p>
+                )}
+              </div>
+            )}
+            {(page > 0 || more) && (
+              <div className="roomPager">
+                {page > 0 && (
+                  <button
+                    disabled={!!busy}
+                    onClick={() => run("Loading…", () => load(page - 1))}
+                  >
+                    <ChevronLeft />
+                    Previous page
+                  </button>
+                )}
+                {more && (
+                  <button
+                    disabled={!!busy}
+                    onClick={() => run("Loading…", () => load(page + 1))}
+                  >
+                    Next page
+                    <ChevronRight />
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
         </div>
-      </dialog>
-    );
-  return (
-    <dialog
-      ref={dialog}
-      className="privateRoom"
-      aria-labelledby="roomTitle"
-      onCancel={(e) => {
-        e.preventDefault();
-        lock();
-      }}
-    >
-      <div className="roomHead">
-        <h2 id="roomTitle">Private room</h2>
-        <button onClick={lock}>
-          <LockKeyhole size={16} />
-          Close
-        </button>
-      </div>
-      {envelope === null ? (
-        !error && <p>Checking access…</p>
-      ) : (
-        <form
-          autoComplete="off"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const form = e.currentTarget;
-            void run("Checking…", () => unlock(form));
-          }}
-        >
-          <p>
-            {envelope
-              ? "Enter your private passphrase to decrypt your files."
-              : "Choose a unique passphrase with at least 12 characters. Save it in a password manager. There’s no recovery if you forget it."}
-          </p>
-          <label>
-            {envelope ? "Passphrase" : "Create passphrase"}
-            <input
-              autoComplete={envelope ? "current-password" : "new-password"}
-              name="secret"
-              required
-              type="password"
-              minLength={12}
-              maxLength={256}
-            />
-          </label>
-          {!envelope && (
-            <label>
-              Confirm passphrase
-              <input
-                autoComplete="new-password"
-                name="repeat"
-                required
-                type="password"
-                minLength={12}
-                maxLength={256}
-              />
-            </label>
-          )}
-          <button className="primary" disabled={!!busy}>
-            {envelope ? "Unlock room" : "Create private room"}
-          </button>
-        </form>
       )}
-      <p role="status">{busy || error}</p>
     </dialog>
   );
 }

@@ -1,199 +1,713 @@
-body:has(.vault) {
+body:has(dialog.roomUI[open]) {
   overflow: hidden;
 }
-#root .vault {
+#root dialog.roomUI {
+  --base: #131316;
+  --sheet: #1e1e22;
+  --lift: #29292e;
+  --rule: #ffffff20;
+  --copy: #fcf9f1;
+  --sub: #b7b5b2;
+  --accent: #ffcf50;
+  --tone: #ffda78;
+  --tint: #ffcf5017;
+  --danger: #ffafa4;
+  --gutter: clamp(18px, 4.5vw, 86px);
+  padding: 0;
+  overscroll-behavior: contain;
+  isolation: isolate;
+  overflow: auto;
+  background: var(--base) !important;
+  color: var(--copy) !important;
+  color-scheme: dark;
+  text-align: left;
+  font:
+    500 15px/1.45 "DM Sans",
+    system-ui,
+    sans-serif;
+}
+html[data-theme="light"] #root dialog.roomUI {
+  --base: #f7f5ef;
+  --sheet: #fffefa;
+  --lift: #ece9e1;
+  --rule: #29200f26;
+  --copy: #211f1d;
+  --sub: #635f58;
+  --tone: #785000;
+  --tint: #ffda763d;
+  --danger: #9a211a;
+  color-scheme: light;
+}
+#root .roomUI :is(h1, h2, p) {
+  margin: 0;
+  color: inherit;
+}
+#root .roomUI :is(h1, h2) {
+  font:
+    800 clamp(36px, 3.4vw, 56px)/1.12 "Manrope",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+#root .roomUI p {
+  font:
+    500 14px/1.55 "DM Sans",
+    system-ui,
+    sans-serif;
+  color: var(--sub);
+}
+#root .roomUI :where(button, .roomUpload, .roomOrder) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 13px;
+  font:
+    700 14px/1.25 "DM Sans",
+    system-ui,
+    sans-serif;
+  color: var(--copy);
+  padding: 0 15px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    border-color 0.2s;
+}
+#root .roomUI button svg,
+.roomUI .roomSafety svg,
+.roomOrder svg,
+.roomUpload svg,
+.roomFilters svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+#root .roomUI :where(button, .roomOrder):hover {
+  background: var(--lift);
+  border-color: var(--sub);
+}
+#root .roomUI :is(button:disabled, [aria-disabled="true"]) {
+  opacity: 0.55;
+  cursor: default;
+}
+#root .roomUI :is(.roomPrimary, button.roomPrimary:hover) {
+  background: var(--accent);
+  color: #211910;
+  border-color: transparent;
+}
+#root .roomUI .roomPrimary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+#root .roomUI :is(button, input, .roomViewer):focus-visible,
+#root .roomUI :is(.roomOrder, .roomUpload):focus-within {
+  outline: 3px solid var(--tone);
+  outline-offset: 3px;
+}
+#root .roomUI .roomStatus:not(:empty) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--tone);
+  background: var(--tint);
+  margin: 16px 0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+#root .roomUI [data-error="true"] {
+  color: var(--danger) !important;
+}
+.roomStatus progress {
+  accent-color: var(--tone);
+  min-width: 60px;
+  flex: 1;
+  height: 8px;
+}
+.roomSafety {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sub);
+  font-size: 13px;
+}
+
+/* Entry */
+#root dialog.roomGate {
+  width: min(455px, calc(100vw - 32px));
+  border: 1px solid var(--rule);
+  max-height: 90vh;
+  max-height: calc(
+    100dvh - 32px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+  );
+  margin: auto;
+  border-radius: 26px !important;
+  box-shadow: 0 30px 100px #0007;
+  animation: openRoom 0.45s ease-out;
+}
+#root dialog.roomGate::backdrop {
+  background: #0c0a11b8;
+  backdrop-filter: blur(13px);
+}
+.roomCover {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at bottom, #63401c55, transparent 70%), #1c1917;
+  color: #ffdb84;
+  overflow: hidden;
+  padding: 14px 18px 26px;
+}
+.roomCover:before,
+.roomCover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.roomCover:before {
+  background: repeating-radial-gradient(
+    circle at 50% 58%,
+    transparent 0 19px,
+    #ffc65f30 20px,
+    transparent 21px 29px
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 27%,
+    #000 73%,
+    transparent
+  );
+}
+.roomCover:after {
+  background: radial-gradient(#ffdea43b 1px, transparent 1.4px) center / 14px
+    14px;
+  mask-image: linear-gradient(
+    110deg,
+    black,
+    transparent 40%,
+    transparent 60%,
+    black
+  );
+}
+.roomMast,
+.roomMast > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.roomMast > span {
+  font:
+    700 11px ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#root .roomMast button,
+#root .roomMast button:hover {
+  padding: 0;
+  border-radius: 50%;
+  border-color: #ffffff36;
+  color: #fffafa;
+  background: #ffffff0d;
+}
+.roomSeal {
+  display: grid;
+  place-items: center;
+  width: 106px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    #ffda84,
+    #8b500e 35%,
+    #fee2a4 68%,
+    #8f540f
+  );
+  box-shadow:
+    0 7px 0 #764213,
+    0 13px 22px #000a;
+  position: relative;
+  margin: -8px auto 5px;
+  transform: perspective(500px) rotateX(13deg);
+}
+.roomSeal > div {
+  display: grid;
+  place-items: center;
+  width: 94%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 5px solid #261f19;
+  background:
+    repeating-conic-gradient(#ffd988 0 2deg, transparent 2deg 10deg), #28201b;
+  animation: dialIn 1.25s cubic-bezier(0.28, 0.84, 0.32, 1) both;
+}
+.roomSeal span {
+  display: grid;
+  place-items: center;
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 4px solid #211c16;
+  background: linear-gradient(120deg, #ffe494, #ffbd36 60%, #eaa83d);
+  color: #332312;
+  box-shadow: inset 1px 2px 1px #fff6;
+}
+.roomSeal:after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  border-inline: 5px solid transparent;
+  border-top: 8px solid #ffde87;
+}
+@keyframes dialIn {
+  0% {
+    transform: rotate(-185deg);
+  }
+  70% {
+    transform: rotate(26deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes openRoom {
+  from {
+    opacity: 0;
+    transform: perspective(950px) translateZ(-80px) rotateX(-7deg);
+  }
+}
+.gateBody {
+  padding: clamp(20px, 4vw, 32px);
+}
+#root .roomGate h2 {
+  font-size: clamp(28px, 6vw, 36px);
+  margin: 0 0 8px;
+}
+#root .roomGate label {
+  display: block;
+  font-size: 14px;
+  color: var(--copy);
+  margin: 18px 0 7px;
+  font-weight: 700;
+}
+.roomSecret {
+  position: relative;
+}
+#root .roomGate input {
+  width: 100%;
+  font-size: 16px;
+  color: var(--copy);
+  background: var(--sheet);
+  padding: 0 13px;
+  border: 1px solid var(--rule);
+  height: 50px;
+  border-radius: 12px;
+}
+#root .roomGate .roomSecret input {
+  padding-right: 50px;
+}
+#root .roomGate .roomSecret button {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  padding: 0;
+  color: var(--sub);
+  border: 0;
+  background: none;
+}
+#root .roomGate .roomPrimary {
+  width: 100%;
+  margin-top: 20px;
+  min-height: 49px;
+  font-size: 16px;
+}
+.roomGate .roomSafety {
+  margin-top: 19px;
+  justify-content: center;
+  font-size: 12px;
+}
+
+/* Gallery */
+#root dialog.roomOpen {
   position: fixed;
   inset: 0;
-  z-index: 9000;
-  background:
-    radial-gradient(ellipse at top right, #193a36, transparent 55%), #0b1112;
-  color: #f8faf3;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: calc(20px + env(safe-area-inset-top))
-    max(4vw, env(safe-area-inset-left)) calc(30px + env(safe-area-inset-bottom))
-    max(4vw, env(safe-area-inset-right));
-  isolation: isolate;
-  text-align: left;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0 !important;
+  border: 0;
+  animation: none;
+  scroll-padding-block: 98px 28px;
 }
-.vaultInner {
-  max-width: 1560px;
-  margin: auto;
+#root dialog.roomOpen::backdrop {
+  background: #111014;
 }
-.vaultTop,
-.vaultLine,
-.vaultBar,
-.vaultCaption,
-.vaultTop > span,
-#root .vault button,
-.vaultUpload,
-.vault [role="status"] {
+.roomBound {
+  width: 100%;
+  max-width: 1820px;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left))
+    max(var(--gutter), env(safe-area-inset-right));
+  margin-inline: auto;
+}
+.roomHeader {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--base);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--rule);
+}
+.roomHeader .roomBound,
+.roomIdentity,
+.roomToolbar,
+.roomActions,
+.roomCaption,
+.roomPager,
+.roomPlayerBar,
+.roomStepper,
+.roomSpecs {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.vaultTop,
-.vaultLine,
-.vaultCaption {
-  justify-content: space-between;
+.roomHeader .roomBound {
+  min-height: 82px;
+  gap: 25px;
 }
-.vaultTop {
-  border-bottom: 1px solid #e3fff121;
-  padding-bottom: 18px;
+.roomIdentity {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+  margin-right: auto;
 }
-.vaultTop > span {
-  font: 700 12px monospace;
-  letter-spacing: 0.14em;
-  color: #9ef4d1;
-}
-#root .vault button,
-#root .vaultUpload {
-  font: 650 14px system-ui;
-  color: #effaf5;
-  background: #ffffff0a;
+.roomIdentity > span {
+  width: 44px;
+  aspect-ratio: 1;
   border-radius: 14px;
-  padding: 12px 17px;
-  min-height: 44px;
-  justify-content: center;
-  border: 1px solid #deffef24;
-  cursor: pointer;
-}
-.vaultLine {
-  margin: clamp(24px, 4vw, 68px) 0 28px;
-  flex-wrap: wrap;
-}
-#root .vault h1 {
-  margin: 0;
-  font: 850 clamp(38px, 5vw, 82px)/1.05 system-ui;
-  letter-spacing: -0.065em;
-  color: #f8faf3;
-}
-#root .vault p {
-  font: 400 15px/1.5 system-ui;
-  color: #b8cbc5;
-  margin: 10px 0;
-}
-#root .vaultUpload {
-  position: relative;
-  overflow: hidden;
-  background: #96f5ce;
-  color: #091c17;
-  padding: 15px 22px;
-}
-.vaultUpload input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.vaultUpload:focus-within,
-#root .vault button:focus-visible {
-  outline: 3px solid #fcba79;
-  outline-offset: 2px;
-}
-.vaultBar {
-  flex-wrap: wrap;
-  border-bottom: 1px solid #ffffff21;
-  padding-bottom: 16px;
-}
-#root .vaultBar button {
-  border-radius: 30px;
-}
-#root .vault button svg {
-  height: 18px;
-  width: 18px;
-}
-#root .vaultBar button:last-child {
-  margin-left: auto;
-  padding: 12px;
-}
-#root .vault button[aria-pressed="true"] {
-  background: #faf8ed;
-  color: #0c1c18;
-}
-#root .vault button:not(:disabled):hover {
-  border-color: #9ff4cd;
-  color: #9ff4cd;
-  background: #102c28;
-}
-.vaultGrid {
-  display: grid;
-  align-items: start;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 22px;
-  padding: 20px 0;
-}
-#root .vaultGrid article {
-  overflow: hidden;
-  border-radius: 20px;
-  background: #172020;
-  border: 1px solid #ffffff16;
-  padding: 0;
-  min-width: 0;
-}
-#root .vaultGrid .vaultTile {
-  position: relative;
-  width: 100%;
-  padding: 0;
-  min-height: 84px;
-  grid-template-columns: minmax(0, 1fr);
-  overflow: hidden;
-  background: #080f11;
-  border: 0;
-  border-radius: 0;
   display: grid;
   place-items: center;
+  color: #211910;
+  background: var(--accent);
 }
-#root .vaultGrid .vaultTile img {
+.roomIdentity div > span {
   display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
+  font:
+    700 10px/1.5 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--sub);
+  margin-top: 2px;
 }
-#root dialog.vault .vaultTile video {
+#root .roomOpen .roomLock {
+  border-radius: 100px;
+}
+.roomLayout {
+  display: grid;
+  grid-template-columns: clamp(190px, 17vw, 252px) minmax(0, 1fr);
+  gap: clamp(25px, 4vw, 72px);
+  padding-block: clamp(26px, 3vw, 53px) calc(40px + env(safe-area-inset-bottom));
+  align-items: start;
+}
+.roomRail {
+  position: sticky;
+  top: calc(118px + env(safe-area-inset-top));
+}
+#root .roomUI .roomUpload {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 50px;
+  font-size: 16px;
+}
+#root .roomUI .roomRail > p {
+  text-align: center;
+  margin-top: 9px;
+  font-size: 13px;
+}
+#root .roomUI :is(.roomUpload input, .roomOrder select) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.roomFilters {
+  display: grid;
+  gap: 6px;
+  padding: 22px 0;
+  border-block: 1px solid var(--rule);
+  margin-top: 22px;
+}
+#root .roomFilters button {
+  background: transparent;
+  border-color: transparent;
+  justify-content: flex-start;
+  gap: 13px;
+  color: var(--sub);
+  font-size: 15px;
+  min-height: 47px;
+}
+#root .roomFilters button span {
+  font:
+    700 12px/1.3 ui-monospace,
+    monospace;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#root .roomFilters button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--tone);
+}
+.roomHint {
+  margin: 24px 4px 0;
+  color: var(--sub);
+}
+.roomHint svg {
+  display: inline-block;
+  vertical-align: middle;
+  width: 17px;
+  margin-right: 6px;
+}
+.roomHint strong {
+  font-size: 13px;
+  color: var(--copy);
+}
+#root .roomHint p {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.roomToolbar {
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.roomActions {
+  gap: 7px;
+}
+#root .roomUI .roomActions button:has(> svg:only-child) {
+  padding: 0;
+}
+#root .roomUI .roomOrder {
+  position: relative;
+  gap: 7px;
+  padding-inline: 12px;
+}
+.roomOrder svg:last-of-type {
+  width: 14px;
+}
+#root .roomUI p.roomPage {
+  margin: 0 0 17px;
+}
+.roomTiles {
+  --gap: 18px;
+  --tile: 254px;
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--tile), 100%), 1fr));
+  grid-auto-rows: 4px;
+  column-gap: var(--gap);
+}
+.roomTiles[data-compact="true"] {
+  --tile: 184px;
+  --gap: 12px;
+}
+.roomTiles article {
+  padding: 0 0 var(--gap);
+  min-width: 0;
+  grid-row-end: span 62;
+  align-self: start;
+}
+.roomCard {
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+  transition:
+    transform 0.25s,
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .roomCard:hover {
+    transform: perspective(1100px) rotateX(1deg) translateY(-3px);
+    border-color: var(--tone);
+    box-shadow: 0 10px 24px #0f0c091a;
+  }
+}
+#root .roomTiles button.roomPreview {
+  position: relative;
+  min-height: 62px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  border-radius: 0;
+  padding: 0;
+  border: 0;
+  background: var(--lift);
+  color: var(--sub);
+}
+#root .roomUI .roomPreview:focus-visible {
+  outline-offset: -4px;
+}
+#root .roomUI .roomPreview:disabled {
+  opacity: 1;
+}
+#root .roomUI .roomPreview :is(img, video) {
   display: block;
   width: 100%;
   height: auto;
   max-height: none;
   object-fit: contain;
-  pointer-events: none;
   background: transparent;
+  pointer-events: none;
 }
-.vaultCaption {
-  padding: 12px 14px;
-  font: 600 14px system-ui;
+.roomBadge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 7px;
+  background: #0c0c10d9;
+  padding: 6px 8px;
+  font:
+    700 11px/1.1 ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  color: white;
+  text-transform: uppercase;
 }
-#root .vaultCaption small {
+#root .roomUI .roomBadge svg {
+  width: 10px;
+  height: 10px;
+}
+.roomCaption {
+  padding: 10px 10px 10px 15px;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 2px;
+}
+.roomCaption span {
   display: block;
-  font: 400 12px system-ui;
-  color: #adbfba;
-  margin-top: 4px;
-  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sub);
+  margin-top: 3px;
 }
-#root .vaultCaption button {
-  padding: 10px;
-  min-width: 44px;
+#root .roomCaption button {
+  border: 0;
+  background: transparent;
+  color: var(--sub);
+  padding: 0;
 }
-#root .vaultCaption button:hover {
-  color: #ffb69c;
-  border-color: currentColor;
+#root .roomCaption button:hover {
+  background: #d3554624;
+  color: var(--danger);
 }
-#root .vault .vaultNote {
-  font-size: 13px;
-  padding: 20px 0;
+.roomPager {
+  justify-content: center;
+  margin: 16px auto;
 }
-#root dialog.vault .vaultViewer {
+.roomEmpty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: clamp(55px, 9vw, 148px) 20px;
+  border: 1px dashed var(--rule);
+  border-radius: 22px;
+  background: var(--sheet);
+}
+.roomEmpty > svg {
+  height: 52px;
+  width: 52px;
+  color: var(--tone);
+  stroke-width: 1.3;
+}
+#root .roomUI .roomEmpty h2 {
+  font-size: 26px;
+}
+.roomEmpty p {
+  max-width: 34ch;
+}
+
+/* The viewer uses the source dimensions unless the user chooses fit. */
+.roomCinema {
+  --available: max(
+    230px,
+    calc(
+      100dvh - 298px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    )
+  );
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+}
+.roomPlayerBar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  padding-block: 21px;
+}
+.roomPlayerBar > button {
+  justify-self: start;
+}
+.roomStepper {
+  font:
+    700 13px ui-monospace,
+    monospace;
+  white-space: nowrap;
+  gap: 15px;
+}
+#root .roomStepper button {
+  border-radius: 50%;
+  padding: 0;
+}
+.roomPlayerBar .roomActions {
+  justify-self: end;
+}
+.roomStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--available);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at center, var(--tint), transparent 68%),
+    var(--sheet);
+}
+#root dialog.roomUI .roomViewer {
   width: fit-content;
   max-width: 100%;
-  max-height: 72dvh;
+  max-height: var(--available);
   margin-inline: auto;
   overflow: auto;
   background: transparent;
   scrollbar-width: thin;
   overscroll-behavior-x: contain;
 }
-#root dialog.vault .vaultViewer :is(img, video) {
+#root dialog.roomUI .roomViewer :is(img, video) {
   display: block;
   margin-inline: auto;
   width: auto;
@@ -202,222 +716,326 @@ body:has(.vault) {
   max-height: none;
   object-fit: contain;
 }
-#root dialog.vault .vaultViewer[data-fit="true"] :is(img, video) {
+#root dialog.roomUI .roomViewer[data-fit="true"] :is(img, video) {
   max-width: 100%;
-  max-height: 72dvh;
+  max-height: var(--available);
 }
-.vault [role="status"]:not(:empty) {
-  margin-top: 16px;
-  color: #ffce99;
-  flex-wrap: wrap;
+#root dialog.roomUI .roomViewer:focus:not(:focus-visible) {
+  outline: none;
 }
-.vault progress {
-  accent-color: #96f5ce;
-  max-width: 100%;
-}
-@media (max-width: 650px) {
-  .vaultGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .vaultCaption {
-    padding: 8px;
-    font-size: 11px;
-    gap: 2px;
-  }
-  #root .vaultCaption small {
-    font-size: 10px;
-  }
-  #root .vaultCaption button {
-    min-width: 34px;
-    padding: 6px;
-  }
-  #root .vaultBar button {
-    font-size: 12px;
-    padding: 9px;
-  }
-  #root .vaultBar button:not(:last-child) svg {
-    display: none;
-  }
-  .vaultBar {
-    gap: 4px;
-  }
-  #root .vaultUpload {
-    width: 100%;
-  }
-  .vaultTop > span {
-    font-size: 10px;
-    letter-spacing: 0.02em;
-  }
-}
-#root dialog.vault {
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  border: 0;
-  border-radius: 0;
-  box-sizing: border-box;
-  margin: 0;
-  animation: none;
-}
-#root dialog.vault::backdrop {
-  background: #0b1112;
-}
-#root dialog.vault .vaultTile img {
-  max-height: none;
-}
-
-/* The global dialog and terminal themes override local backgrounds and captions. */
-html[data-theme="light"] #root dialog.vault {
-  color-scheme: light;
-  background:
-    radial-gradient(ellipse at top right, #ddf6eb, transparent 55%), #f6f8f5 !important;
-  color: #102925 !important;
-  border-radius: 0 !important;
-}
-html[data-theme="light"] #root dialog.vault::backdrop {
-  background: #f6f8f5;
-}
-html[data-theme="light"] #root .vault h1,
-html[data-theme="light"] #root .vault .vaultCaption,
-html[data-theme="light"] #root .privateRoom :is(h2, label) {
-  color: #102925;
-}
-html[data-theme="light"] #root :is(.vault, .privateRoom) p {
-  color: #455f59;
-}
-html[data-theme="light"] #root .vault .vaultCaption small {
-  color: #455f59 !important;
-}
-html[data-theme="light"] #root .vault .vaultTop > span {
-  color: #08634f;
-}
-html[data-theme="light"] #root .vault :is(.vaultTop, .vaultBar) {
-  border-color: #c2d7ce;
-}
-html[data-theme="light"] #root .vault .vaultGrid article {
-  background: white;
-  border-color: #c9dcd4;
-  box-shadow: 0 6px 16px #14382b0a;
-}
-html[data-theme="light"] #root .vault button:not(.vaultTile),
-html[data-theme="light"]
-  #root
-  .privateRoom
-  :is(button:not(.primary), input[type="password"]) {
-  color: #173f35;
-  background: white;
-  border-color: #aac4bb;
-}
-html[data-theme="light"] #root .vault button[aria-pressed="true"],
-html[data-theme="light"] #root .vault .vaultUpload,
-html[data-theme="light"] #root .privateRoom button.primary {
-  color: white;
-  background: #08634f;
-  border-color: #08634f;
-}
-html[data-theme="light"]
-  #root
-  .vault
-  button:not(.vaultTile):not(:disabled):hover {
-  background: #d4f2e6;
-  color: #064534;
-  border-color: #08634f;
-}
-html[data-theme="light"]
-  #root
-  .vault
-  .vaultCaption
-  button:not(:disabled):hover {
-  color: #952719;
-  background: #fff1eb;
-  border-color: #b1432c;
-}
-html[data-theme="light"] #root .vault .vaultUpload:hover {
-  background: #064534;
-}
-html[data-theme="light"]
-  #root
-  :is(.vault, .privateRoom)
-  [role="status"]:not(:empty) {
-  color: #87400d;
-}
-html[data-theme="light"] #root .vault progress {
-  accent-color: #08634f;
-}
-html[data-theme="light"]
-  #root
-  :is(.vault, .privateRoom)
-  :is(button, input):focus-visible,
-html[data-theme="light"] #root .vault .vaultUpload:focus-within {
-  outline: 3px solid #824805;
-  outline-offset: 2px;
-}
-html[data-theme="light"] #root .vault .vaultTile:focus-visible {
-  outline-color: white;
-  outline-offset: -5px;
-}
-
-#root dialog.vault .mediaTools,
-#root dialog.vault .mediaDetails {
-  display: flex;
-  align-items: center;
+.roomSpecs {
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
+  margin: 19px 0 8px;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 600;
 }
-#root dialog.vault .mediaTools {
-  margin: clamp(16px, 3vh, 32px) auto;
+.roomSpecs strong {
+  background: var(--tint);
+  color: var(--tone);
+  font:
+    800 12px ui-monospace,
+    monospace;
+  border-radius: 6px;
+  padding: 5px 9px;
 }
-#root dialog.vault .mediaTools button {
-  gap: 8px;
-  border-radius: 30px;
+.roomSpecs span + span {
+  border-left: 1px solid var(--rule);
+  padding-left: 10px;
 }
-#root dialog.vault .mediaDetails {
-  margin: 18px auto 0;
-  font: 600 13px/1.5 system-ui;
-  font-variant-numeric: tabular-nums;
-}
-.mediaDetails span {
-  white-space: nowrap;
-}
-.mediaDetails span + span:before {
-  content: "·";
-  margin-right: 8px;
-  opacity: 0.65;
-}
-#root dialog.vault p.downloadNotice {
+#root .roomUI .roomNotice {
   text-align: center;
   font-size: 13px;
 }
-#root dialog.vault .vaultViewer:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+
+@media (max-height: 680px) {
+  .roomRail {
+    position: static;
+  }
+  .roomCover {
+    padding-block: 8px 12px;
+  }
+  .roomSeal {
+    width: 77px;
+    margin-top: -5px;
+  }
+  .roomSeal svg {
+    width: 23px;
+  }
+  .gateBody {
+    padding: 18px 24px;
+  }
 }
-@media (max-width: 540px) {
-  #root dialog.vault .mediaTools {
+@media (max-width: 940px) {
+  .roomLayout {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .roomRail,
+  .roomShelf {
+    width: 100%;
+    position: static;
+  }
+  .roomRail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    justify-content: space-between;
+  }
+  #root .roomRail .roomUpload {
+    width: auto;
+    min-height: 45px;
+  }
+  #root .roomUI .roomRail > p {
+    margin: 0;
+  }
+  .roomHint {
+    display: none;
+  }
+  .roomFilters {
+    display: flex;
+    width: 100%;
+    gap: 5px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  #root .roomFilters button {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+    border: 1px solid var(--rule);
+    gap: 7px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  #root .roomFilters button span {
+    margin-left: 0;
+  }
+  .roomTiles {
+    --tile: 210px;
+    --gap: 14px;
+  }
+  .roomTiles[data-compact="true"] {
+    --tile: 155px;
+  }
+  #root .roomUI .roomPlayerBar .roomActions button {
+    padding: 0;
+  }
+  .roomPlayerBar .roomActions span {
+    display: none;
+  }
+  .roomHeader .roomSafety {
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .roomHeader .roomBound {
+    min-height: 68px;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-block: 12px;
+  }
+  .roomIdentity {
+    font-size: 17px;
+  }
+  .roomIdentity > span {
+    width: 38px;
+  }
+  #root .roomUI .roomLock {
+    padding-inline: 13px;
+    font-size: 13px;
+  }
+  .roomHeader .roomSafety {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  .roomHeader .roomSafety svg {
+    width: 14px;
+    height: 14px;
+  }
+  .roomLayout {
+    padding-top: 19px;
+    gap: 17px;
+  }
+  .roomTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --gap: 10px;
+  }
+  .roomTiles[data-compact="true"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --gap: 8px;
+  }
+  #root .roomUI .roomFilters button {
+    font-size: 13px;
+    gap: 5px;
+    padding: 0 4px;
+    border-radius: 10px;
+  }
+  #root .roomUI .roomFilters button svg {
+    display: none;
+  }
+  #root .roomUI .roomFilters button span {
+    font-size: 11px;
+  }
+  #root .roomUI .roomToolbar h1 {
+    font-size: 29px;
+  }
+  .roomToolbar {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .roomActions {
     gap: 5px;
   }
-  #root dialog.vault .mediaTools button {
+  #root .roomUI .roomOrder {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .roomOrder svg:first-child {
+    display: none;
+  }
+  .roomCard {
+    border-radius: 13px;
+  }
+  .roomCaption {
     font-size: 12px;
-    padding: 9px;
+    padding: 7px 3px 7px 9px;
+  }
+  .roomCaption span {
+    font-size: 11px;
+  }
+  .roomBadge {
+    font-size: 9px;
+    padding: 4px 6px;
+    left: 6px;
+    top: 6px;
+  }
+  .roomTiles[data-compact="true"] .roomCaption {
+    flex-direction: column;
+    align-items: start;
+    padding: 7px 5px 0;
+    font-size: 11px;
+  }
+  .roomTiles[data-compact="true"] .roomCaption button {
+    align-self: flex-end;
+  }
+  .roomPlayerBar {
+    gap: 4px;
+    padding: 14px 0;
+  }
+  .roomStepper {
+    gap: 6px;
+    font-size: 12px;
+  }
+  #root .roomPlayerBar > button {
+    padding: 0 10px;
+    font-size: 13px;
     gap: 4px;
   }
-  #root dialog.vault .mediaTools button svg {
-    width: 15px;
-    height: 15px;
+  .roomSpecs {
+    gap: 7px;
+    font-size: 12px;
   }
-  #root dialog.vault .mediaDetails {
-    font-size: 11px;
-    gap: 5px;
+  .roomSpecs span + span {
+    padding-left: 7px;
   }
-  .mediaDetails span + span:before {
-    margin-right: 5px;
+  .roomCinema {
+    --available: max(
+      210px,
+      calc(
+        100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+      )
+    );
   }
 }
-@media (max-width: 380px) {
-  #root dialog.vault .mediaTools button svg {
-    display: none;
+@media (max-width: 426px) {
+  #root .roomPlayerBar > button {
+    padding: 0 6px;
+  }
+  .roomPlayerBar {
+    grid-template-columns: auto 1fr auto;
+    justify-items: center;
+  }
+  .roomPlayerBar .roomActions {
+    gap: 3px;
+  }
+  .roomStepper {
+    gap: 2px;
+  }
+  .roomCaption {
+    flex-wrap: wrap;
+  }
+  .roomCaption button {
+    margin-left: auto;
+  }
+}
+@media (max-width: 375px) {
+  #root dialog.roomUI {
+    --gutter: 12px;
+  }
+  .roomPlayerBar {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 8px;
+  }
+  .roomStepper {
+    grid-area: 2/1/3/-1;
+  }
+  .roomFilters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .roomTiles:not([data-compact="true"]) {
+    grid-template-columns: 1fr;
+  }
+  .roomTiles[data-compact="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root dialog.roomUI,
+  #root dialog.roomUI * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+#root .roomUI .roomPreview:hover {
+  background: var(--lift);
+}
+#root .roomUI .roomShelf .roomStatus:not(:empty) {
+  position: sticky;
+  top: calc(90px + env(safe-area-inset-top));
+  z-index: 2;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+}
+@media (max-width: 720px) {
+  #root .roomUI .roomShelf .roomStatus:not(:empty) {
+    top: calc(108px + env(safe-area-inset-top));
+  }
+  #root .roomUI .roomRail .roomUpload {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 410px) {
+  #root .roomUI .roomActions .roomOrder {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  #root .roomUI .roomToolbar h1 {
+    font-size: 26px;
+  }
+  .roomStepper {
+    font-size: 11px;
+  }
+  .roomPlayerBar {
+    gap: 2px;
   }
 }
