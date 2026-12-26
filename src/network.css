@@ -1,0 +1,2204 @@
+/* The social layout owns its landmarks. Legacy collection editors keep their own styles. */
+html[data-theme]
+  #root
+  :is(
+    .airport.network[data-room],
+    .shared-app.shared-app,
+    .airport:not([data-room])
+  ) {
+  --club-bg: #0c0c11;
+  --club-panel: #17171f;
+  --club-text: #faf9ff;
+  --club-muted: #aaaaba;
+  --club-line: #ffffff19;
+  --field: #101017;
+  --wash: #282337;
+  --source: #bfadff;
+  --mark: #c7b9ff;
+  --tint: #b9a3ff1b;
+  --foil: #ff77ad;
+  --frost: #181820f5;
+  --spot: var(--source);
+  --signal: var(--mark);
+  --club-accent: var(--mark);
+  --line: var(--club-line);
+  --text: var(--club-text);
+  --muted: var(--club-muted);
+  --bg: var(--club-bg);
+  --surface: var(--club-panel);
+  --surface2: var(--wash);
+  --blue: var(--mark);
+  --blue-bg: var(--wash);
+  --story: linear-gradient(135deg, #ffae62, #ff459c 45%, #754aff);
+  background: var(--bg);
+  color: var(--text);
+  font:
+    500 15px/1.48 "DM Sans",
+    system-ui,
+    sans-serif;
+}
+html[data-theme] #root .airport.network[data-room="screenfile"] {
+  --mark: #81e4fe;
+  --source: #7cdeff;
+  --tint: #6cbfff20;
+  --wash: #173142;
+}
+html[data-theme="light"]
+  #root
+  :is(
+    .airport.network[data-room],
+    .shared-app.shared-app,
+    .airport:not([data-room])
+  ) {
+  --club-bg: #f5f6fb;
+  --club-panel: white;
+  --field: #f5f6fb;
+  --club-text: #17161e;
+  --club-muted: #585b6e;
+  --club-line: #2020391f;
+  --mark: #623cce;
+  --wash: #eceafc;
+  --frost: #fffffffa;
+  --tint: #7943ea12;
+}
+html[data-theme="light"] #root .airport.network[data-room="screenfile"] {
+  --mark: #046081;
+  --wash: #d7f1fc;
+  --tint: #0e91b512;
+}
+html[data-theme] #root .airport.network[data-room] {
+  --rail: 228px;
+  --top: calc(65px + env(safe-area-inset-top));
+  --edge: clamp(18px, 3.4vw, 68px);
+  padding: var(--top) 0 0 var(--rail);
+  margin: 0;
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+#root
+  .network
+  :is(
+    .scrollMeter,
+    .festoon,
+    .snowfall,
+    .christmas-lights,
+    .holiday-lights,
+    .sf-snowcap:before
+  ) {
+  display: none !important;
+}
+#root .network .flurry {
+  opacity: 0.24;
+  pointer-events: none;
+}
+#root
+  .network
+  :where(
+    .networkTop,
+    .networkSide,
+    .networkBottom,
+    #networkMenu,
+    .networkHome,
+    .guidePanel,
+    .screenCover
+  )
+  :is(a, button) {
+  color: inherit;
+  text-decoration: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  font-family: inherit;
+}
+#root
+  .network
+  :where(
+    .networkTop,
+    .networkSide,
+    .networkBottom,
+    #networkMenu,
+    .networkHome,
+    .guidePanel,
+    .screenCover
+  )
+  button {
+  margin: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+#root .network .networkTop,
+#root .networkSide,
+#root .networkBottom,
+#root #networkMenu {
+  position: fixed;
+  z-index: 301;
+  background: var(--frost);
+  backdrop-filter: blur(24px);
+  color: var(--text);
+  font-size: 15px;
+}
+#root .network .networkTop {
+  inset: 0 0 auto;
+  height: var(--top);
+  display: flex;
+  align-items: center;
+  padding: env(safe-area-inset-top) 24px 0;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  border-radius: 0;
+}
+#root .networkTop > :is(a, button) {
+  height: 40px;
+  min-width: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#root .networkTop .networkBrand {
+  width: calc(var(--rail) - 38px);
+  justify-content: start;
+  margin-right: auto;
+}
+#root .networkBrand .brandPair {
+  display: block;
+  width: min(158px, 100%);
+}
+#root .networkBrand .brandPair img {
+  width: 100%;
+  height: 36px;
+  object-fit: contain;
+  object-position: left center;
+}
+#root .network .networkSearch {
+  display: flex;
+  justify-content: start;
+  width: clamp(260px, 38vw, 660px);
+  border-radius: 30px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--bg);
+  margin-right: auto;
+  font-weight: 500;
+  font-size: 14px;
+}
+#root .networkSearch span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.networkSearch kbd {
+  font: 600 12px system-ui;
+  white-space: nowrap;
+  margin-left: auto;
+}
+#root .network .networkTop .publishLink {
+  font-weight: 700;
+  font-size: 14px;
+}
+#root .network .networkFace {
+  border-radius: 50%;
+  height: 36px;
+  width: 36px;
+  background: var(--wash);
+  overflow: hidden;
+}
+#root .network .networkFace :is(img, span),
+#root .networkHome .avi :is(img, span) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#root .networkSide {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  inset: var(--top) auto 0 0;
+  width: var(--rail);
+  padding: 18px 13px 34px;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+  backdrop-filter: none;
+  z-index: 300;
+}
+#root .networkSide small {
+  font: 750 11px system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin: 15px 6px 5px;
+  padding: 17px 6px 7px;
+  border-top: 1px solid var(--line);
+}
+#root .network .networkSide a,
+#root .network #networkMenu :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  border-radius: 11px;
+  min-height: 43px;
+  font-weight: 570;
+  padding: 9px 13px;
+  line-height: 1.2;
+  text-align: left;
+  transition:
+    transform 0.25s,
+    background 0.22s;
+}
+#root .network .networkSide a:hover,
+#root .network #networkMenu :is(a, button):hover {
+  background: var(--tint);
+  transform: perspective(600px) translateX(3px) rotateY(-7deg);
+}
+#root .network .networkSide a[aria-current],
+#root .network #networkMenu a[aria-current] {
+  background: var(--wash);
+  color: var(--mark);
+  font-weight: 800;
+}
+#root .network .networkSide a[aria-current] svg {
+  fill: var(--tint);
+}
+#root #networkMenu {
+  position: absolute;
+  right: 16px;
+  top: calc(100% + 6px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 10px;
+  border-radius: 20px;
+  box-shadow: 0 16px 80px #0004;
+  background: var(--club-panel);
+  border: 1px solid var(--line);
+  width: min(420px, 95vw);
+  max-height: calc(100dvh - var(--top) - 98px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#root #networkMenu svg {
+  width: 19px;
+  flex: none;
+}
+#root .networkBottom {
+  display: none;
+}
+#root
+  .network
+  :is(
+    .networkTop,
+    .networkSide,
+    .networkBottom,
+    .stream,
+    .guidePanel,
+    .screenCover,
+    .homeStats
+  )
+  :is(button, a):hover {
+  color: var(--mark);
+}
+#root
+  .network
+  :is(
+    .networkTop,
+    .networkSide,
+    .networkBottom,
+    .stream,
+    .guidePanel,
+    .screenCover,
+    .homeStats
+  )
+  :is(button, a):active {
+  scale: 0.95;
+}
+#root .network :focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+}
+#root .network :is(main, .ops) {
+  scroll-margin-top: calc(var(--top) + 10px);
+}
+#root .network .networkHome {
+  display: grid;
+  grid-template-columns: minmax(0, 680px) minmax(308px, 374px);
+  gap: clamp(20px, 3vw, 55px);
+  align-items: start;
+  width: calc(100% - var(--edge) * 2);
+  max-width: 1100px;
+  padding: 28px 0 0;
+  margin: 0 auto;
+}
+#root .networkHome .homeSummary {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+#root .networkHome .stream {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+#root .network .winterHome {
+  margin: 0;
+  min-height: 224px;
+  isolation: isolate;
+  align-items: end;
+  padding: 18px;
+  color: white;
+  background:
+    linear-gradient(0deg, #080712f7, #10081dc7 38%, #230d3812),
+    url(/worlds.webp) center 24% / 302% auto;
+  border-radius: 18px;
+}
+#root .network .winterHome section {
+  max-width: 100%;
+  width: 100%;
+  padding: 0;
+}
+#root .network .winterHome section h1 {
+  font:
+    800 26px/1.15 "Manrope",
+    sans-serif;
+  margin: 42px 0 7px;
+  letter-spacing: -0.04em;
+  text-shadow: 0 1px 3px #0005;
+}
+#root .network .winterHome .passenger {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0;
+}
+#root .network .winterHome .passenger .avi {
+  border-radius: 50%;
+  overflow: hidden;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  background: #3b2e53;
+  color: white;
+  border: 1px solid #fff6;
+}
+#root .network .winterHome .passenger > div {
+  font-size: 13px;
+  flex: 1;
+  line-height: 1.4;
+  min-width: 85px;
+}
+#root .network .winterHome .passenger p {
+  font-size: 13px;
+  color: #faf7ff;
+}
+#root .network .winterHome .passenger button,
+#root .network .winterHome :is(.artEdit, .passLink) {
+  padding: 8px 11px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border: 1px solid #fff4;
+  background: #161424bd;
+  border-radius: 10px;
+  font-weight: 650;
+  min-height: 36px;
+  font-size: 12px;
+  color: #fff;
+}
+#root .network .winterHome .passLink {
+  inset: 16px auto auto 16px;
+}
+#root .networkHome .homeStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 15px 0;
+}
+#root .homeStats section {
+  background: var(--club-panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 11px;
+  min-width: 0;
+}
+#root .homeStats section > a:first-child {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px;
+  font-size: 16px;
+}
+#root .homeStats section > a:first-child svg {
+  color: var(--mark);
+  width: 19px;
+}
+#root .homeStats section > a:first-child svg:last-child {
+  grid-area: 1/2;
+  width: 15px;
+  color: var(--muted);
+}
+#root .homeStats :is(strong, span) {
+  grid-column: 1/-1;
+}
+#root .homeStats span {
+  color: var(--muted);
+  font-size: 13px;
+}
+#root .homeStats .deskDraw {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mark);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 9px;
+}
+#root .homeStats .deskDraw svg {
+  flex: none;
+  width: 15px;
+}
+#root .homeSummary :is(.deskPanel, .rewardTrack) {
+  padding: 0 8px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  max-width: 100%;
+  overflow-x: auto;
+}
+#root .homeSummary .deskPanel summary {
+  font-size: 15px;
+  padding: 13px 0;
+  display: flex;
+  align-items: center;
+}
+#root .homeSummary .rewardTrack summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 12px 0;
+}
+#root .homeSummary .rewardTrack summary progress {
+  order: 4;
+  flex: 1 0 100%;
+  width: 100%;
+}
+#root .homeSummary .rewardTrack summary span {
+  font-size: 12px;
+}
+#root .homeSummary .rewardTrack summary strong {
+  font-size: 15px;
+}
+#root .homeSummary .rewardTrack summary svg:last-child {
+  margin-left: auto;
+}
+#root .homeSummary :is(.metrics, .missionList, .finder) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#root .homeSummary :is(.deskPanel, .rewardTrack)[open] {
+  padding-bottom: 14px;
+}
+#root .homeSummary .deskPanel h2 {
+  font-size: 20px;
+}
+#root .homeSummary .deskPanel .refine {
+  display: flex;
+  flex-wrap: wrap;
+}
+#root .network .homeSummary .refine :is(button, a) {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--tint);
+  font-size: 13px;
+}
+#root .networkHome .storyRail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 4px 0 14px;
+}
+#root .storyRail a {
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 86px;
+  flex: none;
+  font-size: 12px;
+  line-height: 1.32;
+  text-align: center;
+}
+#root .storyRail i,
+#root .streamCard header i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--club-panel), var(--club-panel)) padding-box,
+    var(--story) border-box;
+  border: 3px solid transparent;
+  box-shadow: inset 0 0 0 3px var(--bg);
+  width: 68px;
+  height: 68px;
+  overflow: hidden;
+  font-style: normal;
+  font-size: 23px;
+  transition: transform 0.4s;
+}
+#root .storyRail a:hover i {
+  transform: perspective(300px) rotateY(30deg) rotateZ(-10deg);
+}
+#root .storyRail i svg {
+  width: 26px;
+  height: 26px;
+}
+#root .storyRail a:nth-child(3n + 1) i {
+  color: var(--mark);
+  --story: linear-gradient(135deg, #57e5dd, #955bff);
+}
+#root .storyRail a:nth-child(3n + 2) i {
+  --story: linear-gradient(135deg, #886bff, #fc489b);
+}
+#root .storyRail img,
+#root .streamCard header i img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+#root .streamSort,
+#root .streamCard > :is(header, footer),
+#root .streamCard header > a,
+#root .streamCard > footer > div,
+#root .streamCard > footer button,
+#root .networkHome .streamTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#root .network .streamSort {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 15px;
+  gap: 20px;
+}
+#root .network .streamSort button {
+  font-size: 15px;
+  min-height: 46px;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+#root .network .streamSort button[aria-pressed="true"] {
+  border-color: var(--mark);
+  color: var(--text);
+}
+#root .network .streamSort select {
+  color: var(--muted);
+  background: var(--bg);
+  width: 64px;
+  font-size: 14px;
+  border: 0;
+  margin-left: auto;
+  padding: 0;
+  min-height: 40px;
+}
+#root .streamCard,
+#root .streamEmpty {
+  background: var(--club-panel);
+  padding: 18px;
+  border-radius: 19px;
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+#root .streamEmpty a {
+  color: var(--mark);
+}
+#root .streamCard header {
+  justify-content: space-between;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+#root .streamCard header i {
+  height: 42px;
+  width: 42px;
+  border-width: 2px;
+  flex: none;
+  color: var(--mark);
+}
+#root .streamCard header i svg {
+  width: 18px;
+}
+#root .streamCard header time {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+#root .streamCard header small {
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--mark);
+  padding: 5px 10px;
+  font-size: 12px;
+}
+#root .streamCard .streamMedia {
+  display: block;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--field);
+}
+#root .streamCard .streamMedia img {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  transition: transform 0.55s;
+}
+#root .streamCard .streamTitle {
+  justify-content: space-between;
+  margin-top: 14px;
+}
+#root .streamTitle svg {
+  flex: none;
+  width: 19px;
+}
+#root .streamTitle h2,
+#root .streamEmpty h2 {
+  font:
+    800 clamp(21px, 2vw, 28px)/1.2 Manrope,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+#root .streamCard > p {
+  margin: 10px 0;
+  color: var(--muted);
+  white-space: pre-line;
+  line-height: 1.57;
+}
+#root .streamCard > footer {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 18px 0 0;
+  padding: 12px 0 0;
+  gap: 15px;
+  font-size: 14px;
+  justify-content: start;
+}
+#root .streamCard > footer :is(button, a) {
+  min-height: 36px;
+  gap: 6px;
+}
+#root .streamCard > footer > div {
+  background: var(--field);
+  gap: 8px;
+  padding: 0 5px;
+  border-radius: 22px;
+  font-weight: 700;
+}
+#root .streamCard > footer div button {
+  padding: 0 4px;
+}
+#root .streamCard > footer svg {
+  width: 21px;
+}
+#root .streamCard > footer > button:last-child {
+  margin-left: auto;
+}
+#root .streamCard > footer button[aria-pressed="true"] {
+  color: var(--mark);
+}
+#root .streamCard > footer button[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+#root .networkHome .stream .talk button {
+  color: var(--mark);
+  padding: 8px;
+}
+#root .networkHome .stream .talk .primary {
+  color: var(--bg);
+}
+#root .streamCard[data-type="update"] {
+  border-top: 2px solid var(--mark);
+}
+/* Uninterrupted, full-bleed artwork with an independent poster plane. */
+#root .network .newScreens {
+  background: none !important;
+  color: var(--text);
+  min-height: auto;
+}
+#root .network .screenCover {
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #14111f;
+  color: white;
+  container-type: inline-size;
+}
+#root .network .screenSlide {
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  min-height: clamp(360px, 38cqw, 515px);
+  padding: 44px 6% 68px;
+  background: radial-gradient(
+    ellipse at 70% 50%,
+    #394781,
+    #22193a 65%,
+    #161020
+  );
+  isolation: isolate;
+  position: relative;
+}
+#root .network .screenSlide:after {
+  content: "";
+  inset: 0;
+  position: absolute;
+  background:
+    linear-gradient(90deg, #090915e8, #0e0d1da3 55%, #12132522),
+    linear-gradient(0deg, #0808109e, transparent 72%);
+  z-index: -1;
+}
+#root .network .screenSlide .screenScene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+  max-height: none;
+}
+#root .network .screenPrint {
+  width: clamp(140px, 20%, 246px);
+  flex: none;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 10px;
+  transform: perspective(1000px) rotateY(13deg) rotateZ(-3deg);
+  box-shadow:
+    -4px 3px #d7d6e5aa,
+    -9px 8px 0 #121116,
+    0 22px 48px #0008;
+}
+#root .network .screenCopy {
+  width: min(64%, 580px);
+  min-width: 0;
+}
+#root .network .screenCopy small {
+  color: #98e9ff !important;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 750;
+}
+#root .network .screenCopy h2 {
+  margin: 15px 0;
+  font:
+    800 clamp(28px, 4.3cqw, 60px)/1.06 Manrope,
+    system-ui;
+  letter-spacing: -0.05em;
+  color: white;
+}
+#root .network .screenWord {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(76px, 10vw, 130px);
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 3px 9px #0008);
+}
+#root .network .screenCopy p {
+  line-height: 1.65;
+  font-size: 15px;
+  color: #e5e5ed;
+  margin: 12px 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+#root .network .screenCopy > div,
+#root .network .screenSteps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+#root .network .screenCopy :is(button, a),
+#root .network .screenSteps button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 24px;
+  padding: 0 17px;
+  height: 44px;
+  font-weight: 700;
+  color: white;
+  background: #15142199;
+  border: 1px solid #fff5;
+  font-size: 14px;
+}
+#root .network .screenCopy button {
+  color: #151221;
+  background: #fff;
+}
+#root .network .screenSteps {
+  position: absolute;
+  right: 20px;
+  bottom: 15px;
+  border-radius: 32px;
+  padding: 2px;
+  font-size: 13px;
+  background: #0a0b15ba;
+  font-variant-numeric: tabular-nums;
+}
+#root .network .screenSteps button {
+  padding: 0 9px;
+  height: 39px;
+  border: none;
+  background: none;
+}
+#root .network .screenSteps svg {
+  width: 20px;
+}
+#root .network .screenCover button:hover {
+  color: #10131c;
+  background: #98e9ff;
+}
+#root
+  .network
+  :is(
+    .terminal,
+    .ops,
+    .cinema-main,
+    .newScreens .sf-main,
+    .titlePage,
+    .drawPage,
+    .cinemaPassportPage
+  ) {
+  width: calc(100% - 2 * var(--edge)) !important;
+  max-width: 1370px !important;
+  padding: 28px 0 0 !important;
+  margin: 0 auto !important;
+  min-width: 0;
+}
+#root .network .terminal:not(.planner, .folio) {
+  max-width: 1140px !important;
+}
+#root
+  .network
+  :is(
+    .terminal > h1,
+    .ops h1,
+    .titleInfo h1,
+    .showMast h1,
+    .gameMast h1,
+    .folioInfo h1,
+    .boxOffice h1,
+    .updates-heading h2,
+    .journal-layout h1
+  ) {
+  font:
+    800 clamp(28px, 3vw, 44px)/1.12 Manrope,
+    system-ui !important;
+  letter-spacing: -0.045em !important;
+}
+#root .network .newScreens .posterWall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(175px, 45%), 1fr));
+  gap: 26px 16px;
+}
+#root .network .newScreens .sf-card {
+  padding: 0;
+  min-width: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  box-shadow: none;
+  border-radius: 0;
+}
+#root .network .newScreens .sf-poster {
+  border-radius: 12px;
+  aspect-ratio: 2/3;
+}
+#root .network .newScreens .sf-card h3 {
+  font-size: 16px;
+  line-height: 1.3;
+}
+#root .network .newScreens .sf-card p {
+  font-size: 13px;
+}
+#root .network .newScreens .sf-rating {
+  background: #0d0e1bea;
+  color: white;
+  border-radius: 14px;
+}
+#root .network .gameBill {
+  border-radius: 18px;
+  min-height: clamp(325px, 30vw, 460px);
+  padding: 54px 5% 78px;
+}
+#root .network .gameStory h2 {
+  font-size: clamp(28px, 3.1vw, 52px);
+}
+#root .network .gameControls {
+  background: var(--club-panel) !important;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  gap: 10px;
+}
+#root .network .gameArchive .film-art {
+  border-radius: 12px;
+}
+#root .network .gameArchive .film-card {
+  background: none;
+  color: var(--text);
+}
+#root
+  .network
+  :is(.screenRow, .holiday-shelf, .cinemaBrowse, .holiday-welcome) {
+  border-color: var(--line);
+}
+#root
+  .network
+  :is(
+    .filmTop,
+    .holiday-welcome,
+    .shelf-heading,
+    .spread,
+    .ops,
+    .drawHead,
+    .folioTop,
+    .screenRow
+  )
+  > h2,
+#root .network .shelf-heading h2,
+#root .network .spread h2 {
+  font-size: clamp(23px, 2vw, 32px) !important;
+  letter-spacing: -0.04em;
+  font-family: Manrope, system-ui;
+}
+#root .network .ops {
+  display: block;
+  min-height: 74svh;
+}
+#root .network .ops > aside {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  position: relative;
+  top: auto;
+  border: 0;
+  padding: 0 0 16px;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+#root .network .ops > aside small {
+  flex: 0 0 100%;
+  font: 700 13px system-ui;
+  letter-spacing: 0.06em;
+  color: var(--mark);
+}
+#root .network .ops > aside button {
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 24px;
+  background: var(--club-panel);
+  border: 1px solid var(--line);
+}
+#root .network .ops > aside button[aria-pressed="true"] {
+  background: var(--source);
+  color: #14121b;
+}
+#root .network .ops > section {
+  min-width: 0;
+}
+#root .network .ops .records {
+  overflow: auto;
+}
+#root .network .ops .member {
+  background: var(--club-panel);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  margin: 0;
+}
+#root .network .ops .metrics > div {
+  border-radius: 15px;
+  background: linear-gradient(140deg, var(--wash), var(--club-panel));
+  border: 1px solid var(--line);
+}
+#root .network .ops .histogram i {
+  background: linear-gradient(#e286ff, #876df6);
+  border-radius: 9px 9px 2px 2px;
+  transform-origin: bottom;
+}
+#root
+  .network
+  :is(
+    .dispatch,
+    .talk,
+    .circle > aside,
+    .circle > .conversation,
+    .myTake,
+    .blog-article,
+    .planPaper,
+    .planCard,
+    .planTools,
+    .nightGrid article,
+    .identity,
+    .nightEmpty,
+    .ticketReverse
+  ) {
+  box-shadow: none;
+  border: 1px solid var(--line);
+  background: var(--club-panel);
+  border-radius: 16px;
+}
+#root .network .identity {
+  padding: 15px;
+}
+#root .network .circle > aside {
+  padding: 13px;
+  min-width: 0;
+}
+#root .network .circle > aside section {
+  border-radius: 8px;
+  background: var(--field);
+}
+#root .network .conversation {
+  padding: 18px;
+  min-width: 0;
+}
+#root .network .conversation .bubble {
+  border-radius: 17px;
+}
+#root .network .circle {
+  gap: 18px;
+  grid-template-columns: minmax(240px, 0.67fr) minmax(0, 1.4fr);
+}
+#root .network :is(.planner, .nights, .social) > small {
+  font: 700 12px system-ui;
+  letter-spacing: 0.08em;
+}
+#root .network .planner .planNav a[aria-current] {
+  color: #191729;
+}
+#root .network .planCard {
+  border-radius: 17px;
+}
+#root .network .planCard > img {
+  object-position: 50% 28%;
+  height: clamp(190px, 18vw, 285px);
+}
+#root
+  .network
+  :is(
+    .updates-heading,
+    .drawHead,
+    .watchNext .drawHead,
+    .journal-layout .journal-head
+  ) {
+  background: linear-gradient(
+    115deg,
+    var(--club-panel),
+    var(--wash)
+  ) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px;
+  color: var(--text) !important;
+  padding: clamp(22px, 4vw, 54px);
+}
+#root .network .updates-heading :is(h2, p, .section-kicker),
+#root .network .drawHead :is(h1, small, p) {
+  color: var(--text) !important;
+}
+#root .network .drawHead h1 {
+  font:
+    800 clamp(34px, 5vw, 72px)/1.04 Manrope,
+    system-ui !important;
+  letter-spacing: -0.055em;
+}
+#root .network .updates-heading:after {
+  display: none;
+}
+#root .network .updates-section .update-card {
+  background: var(--club-panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#root .network .updates-section .update-card h3 {
+  font-size: clamp(22px, 2.4vw, 35px);
+}
+#root .network .journal-layout aside {
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--club-panel);
+}
+#root .network .folioInfo h1,
+#root .network .boxOffice h1 {
+  font-style: normal;
+}
+#root .network .boxOffice .ticketReverse {
+  mask: none;
+  color: var(--text);
+}
+#root .network .endmark {
+  width: calc(100% - 2 * var(--edge));
+  max-width: 1370px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin: 44px auto 0;
+  gap: 16px;
+  border-color: var(--line);
+  padding: 20px 0 80px;
+}
+#root .network .endmark .brandPair img {
+  max-width: 110px;
+}
+html[data-theme] #root .network dialog.roomUI {
+  --base: var(--club-bg);
+  --sheet: var(--club-panel);
+  --lift: var(--wash);
+  --rule: var(--club-line);
+  --copy: var(--club-text);
+  --sub: var(--club-muted);
+  --accent: var(--source);
+  --tone: var(--mark);
+  --tint: #9c7afa20;
+}
+#root .roomUI .roomCard {
+  border-radius: 15px;
+}
+#root .roomUI .roomHeader {
+  backdrop-filter: blur(20px);
+}
+/* Crew */
+#root .network .guideButton {
+  position: fixed;
+  z-index: 258;
+  right: 22px;
+  bottom: 24px;
+  padding: 0;
+  background: var(--story);
+  border-radius: 50%;
+  width: 62px;
+  height: 62px;
+  border: 2px solid var(--club-panel);
+  box-shadow: 0 5px 24px #0005;
+}
+.guideArt {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.guideButton .guideArt {
+  border-radius: 50%;
+  overflow: hidden;
+}
+.guideButton > svg:last-child {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  background: var(--club-panel);
+  color: var(--mark);
+  border-radius: 100%;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+}
+#root .network .guidePanel {
+  width: min(430px, 94vw);
+  max-height: 88dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--club-panel);
+  border-radius: 22px;
+  box-shadow: 0 32px 90px #0006;
+  overflow: auto;
+}
+#root .guidePanel::backdrop {
+  background: #07071699;
+  backdrop-filter: blur(10px);
+}
+#root .guidePanel > div {
+  padding: 18px;
+}
+#root
+  .guidePanel
+  :is(header, form, .guideGroup, .guideChoices, .guideChoices a) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+}
+#root .guidePanel header button {
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--field);
+}
+#root .guidePanel .guideGroup button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  isolation: isolate;
+  background: var(--field);
+  border-radius: 18px;
+  border: 2px solid transparent;
+  transition: transform 0.4s;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+}
+#root .guidePanel .guideGroup button:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--g), transparent 72%);
+  z-index: -1;
+  opacity: 0.38;
+}
+#root .guidePanel .guideGroup button[aria-pressed="true"] {
+  border-color: var(--g);
+  transform: perspective(700px) translateZ(14px);
+}
+#root .guidePanel .guideGroup {
+  margin: 16px 0;
+}
+#root .guideGroup .guideArt {
+  max-height: 176px;
+  width: 100%;
+}
+#root .guidePanel h3 {
+  font:
+    800 22px Manrope,
+    system-ui;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+#root .guidePanel p {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+#root .guidePanel .guideChoices {
+  flex-wrap: wrap;
+  justify-content: start;
+}
+#root .guidePanel .guideChoices a {
+  border-radius: 16px;
+  background: var(--tint);
+  color: var(--mark);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+#root .guidePanel form {
+  border: 1px solid var(--line);
+  padding: 6px 8px 6px 14px;
+  border-radius: 26px;
+  background: var(--field);
+  margin: 14px 0 5px;
+}
+#root .guidePanel input {
+  border: 0;
+  background: none;
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  padding: 0;
+  color: var(--text);
+}
+#root .guidePanel form button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex: none;
+  color: #181422;
+  background: var(--source);
+  display: grid;
+  place-items: center;
+}
+#root .guidePanel small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.guideArt :is(.gArm, .gBody, .gHead, .gEyes, .gSmile) {
+  transform-box: fill-box;
+}
+.guideArt .gArm {
+  transform-origin: 12% 87%;
+  animation: waveHand 3.9s ease-in-out infinite;
+}
+.guideArt .gHead {
+  transform-origin: 52% 95%;
+  animation: guideNod 4s ease-in-out infinite;
+}
+.guideArt .gEyes {
+  transform-origin: center;
+  animation: lookAround 4.5s linear infinite;
+}
+.guideArt .gBody {
+  transform-origin: 50% 96%;
+  animation: guideBreathe 3s ease-in-out infinite;
+}
+.guideArt.char1 :is(.gArm, .gHead, .gBody) {
+  animation-delay: -1s;
+}
+.guideArt.char2 :is(.gArm, .gHead, .gBody) {
+  animation-delay: -2s;
+}
+.guideArt.char1 .gEyes {
+  animation: none;
+}
+@keyframes guideBreathe {
+  50% {
+    transform: scaleY(0.985) rotate(1deg);
+  }
+}
+@keyframes waveHand {
+  0%,
+  12%,
+  25%,
+  100% {
+    transform: rotate(0deg);
+  }
+  6%,
+  18% {
+    transform: rotate(-20deg);
+  }
+}
+@keyframes lookAround {
+  0%,
+  43%,
+  47%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes guideNod {
+  0%,
+  85%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  45% {
+    transform: rotate(4deg);
+  }
+}
+/* A floating stack of separate card planes, with the site's own login art on the front. */
+html #root .admission[data-product] {
+  --ink: #f9f8ff;
+  --paper: #181721;
+  --sub: #b3b3c5;
+  --field: #0e0e16;
+  --rule: #ffffff20;
+  --accent: #c0aaff;
+  --focus: #a997ff;
+  color-scheme: dark;
+  background:
+    radial-gradient(ellipse at 22% 42%, #34234f 0, transparent 51%), #0c0c12;
+  padding-inline: max(5vw, env(safe-area-inset-left))
+    max(5vw, env(safe-area-inset-right));
+  width: 100%;
+  max-width: none;
+}
+html #root .admission[data-product="cinema"] {
+  --accent: #83e3ff;
+  --focus: #83e3ff;
+  background:
+    radial-gradient(ellipse at 22% 42%, #16374a 0, transparent 51%), #0a0e15;
+}
+#root .admission .accessStage {
+  grid-template-columns: minmax(0, 1.35fr) minmax(385px, 0.9fr);
+  max-width: 1210px;
+  gap: 7%;
+  padding: 28px 0;
+}
+#root .admission :is(.accessTop, .accessCopyright) {
+  max-width: 1350px;
+}
+#root .admission .accessPass {
+  width: 100%;
+  color-scheme: dark;
+  mask: none;
+  border: 1px solid var(--rule);
+  box-shadow: 0 34px 110px #05031666;
+  border-radius: 24px;
+  animation-name: passRise;
+}
+#root .admission .passBody h1 {
+  font-size: clamp(30px, 3vw, 44px);
+}
+#root .admission .accessSubmit {
+  background: linear-gradient(112deg, var(--accent), #efacda);
+  border-radius: 28px;
+  font-size: 16px;
+  color: #140d28;
+}
+#root .admission[data-product="cinema"] .accessSubmit {
+  background: linear-gradient(112deg, #8bdfff, #adabff);
+}
+#root .admission .passBody .accessReset {
+  color: var(--accent);
+}
+#root .admission .accessTabs button[aria-pressed="true"] {
+  color: #fff;
+  background: #342f46;
+}
+#root .admission .clubIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+#root .admission .posters {
+  width: min(100%, 65vh, 650px);
+  aspect-ratio: 1.38;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  perspective: 1050px;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease-out;
+  transform: translate3d(var(--drift, 0), var(--rise, 0), 0);
+}
+#root .posters i {
+  grid-area: 1/1;
+  width: 37%;
+  height: 86%;
+  border-radius: 18px;
+  background: url("/worlds.webp") 0% center/305% 100%;
+  box-shadow:
+    0 0 0 1px #ffffff52,
+    0 24px 44px #06021360,
+    0 5px 0 #322541;
+  transform: translateX(-72%) rotateY(23deg) rotateZ(-11deg);
+}
+#root .posters i:nth-child(2) {
+  background-image: var(--login-art, url("/worlds.webp"));
+  background-position: center;
+  z-index: 2;
+  transform: translateZ(72px);
+  animation: driftFront 7s ease-in-out infinite;
+}
+#root .admission[style*="--login-art"] .posters i:nth-child(2) {
+  background-size: cover;
+}
+#root .posters i:last-child {
+  background-position: 100% center;
+  transform: translateX(72%) rotateY(-23deg) rotateZ(11deg);
+}
+#root .admission[data-product="cinema"] .posters i:nth-child(2) {
+  background-position: 100% center;
+}
+#root .admission[data-product="cinema"] .posters i:last-child {
+  background-position: center;
+}
+#root .admission[style*="--login-art"] .posters i:nth-child(2) {
+  background-position: center;
+}
+#root .introText {
+  position: relative;
+  z-index: 3;
+}
+#root .admission .introText h2 {
+  color: #fff;
+  letter-spacing: -0.066em;
+  font:
+    850 clamp(40px, 4vw, 68px)/1.02 Manrope,
+    system-ui;
+  margin: 0;
+}
+#root .introText p {
+  color: #c9c6db;
+  margin: 14px auto 0;
+  max-width: 370px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+#root .admission .accessCopyright {
+  border-color: #ffffff1c;
+}
+@keyframes driftFront {
+  0%,
+  100% {
+    transform: translateZ(72px) rotateY(-6deg) rotateZ(2deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 90px) rotateY(6deg) rotateZ(-2deg);
+  }
+}
+@keyframes swingIn {
+  from {
+    opacity: 0.25;
+    transform: perspective(1080px) translate3d(0, 20px, -60px) rotateX(-7deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes flipIn {
+  from {
+    opacity: 0;
+    transform: perspective(940px) translate3d(-16px, 16px, -90px)
+      rotateY(-25deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stepUp {
+  from {
+    opacity: 0.25;
+    transform: translateY(26px) scale(0.94);
+  }
+}
+@keyframes posterTurn {
+  0% {
+    transform: perspective(1000px) translateZ(-120px) rotateY(-65deg);
+  }
+  70% {
+    transform: perspective(1000px) translateZ(30px) rotateY(18deg);
+  }
+}
+@keyframes bloom {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes photoPush {
+  from {
+    transform: scale(1.13);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root
+    .network
+    :is(
+      .terminal,
+      .ops > section,
+      .newScreens .sf-main,
+      .networkHome .stream,
+      .titlePage,
+      .cinema-main,
+      .cinemaPassportPage,
+      .drawPage,
+      .roomLayout
+    ) {
+    animation: swingIn 0.52s cubic-bezier(0.2, 0.75, 0.23, 1);
+    transform-origin: 50% 140px;
+  }
+  #root .network :is(.screenScene, .streamMedia img) {
+    animation: photoPush 1.2s ease-out;
+  }
+  #root .network .screenPrint {
+    animation: posterTurn 0.8s cubic-bezier(0.2, 0.75, 0.23, 1);
+  }
+  #root
+    .network
+    :is(
+      .streamCard,
+      .dispatch,
+      .homeSummary,
+      .planCard,
+      .circle > aside,
+      .conversation,
+      .nightGrid article,
+      .moviePanel,
+      .update-card,
+      .blog-article,
+      .ops .member,
+      .roomCard,
+      .frameRail button,
+      .metrics > div,
+      .homeStats section,
+      .sf-card,
+      .film-card,
+      .storyRail a,
+      .guidePanel[open],
+      #networkMenu,
+      .guideGroup button,
+      .refine,
+      .deskPanel[open] > *:not(summary)
+    ) {
+    animation: flipIn 0.55s cubic-bezier(0.15, 0.66, 0.24, 1) backwards;
+  }
+  #root
+    .network
+    :is(
+      .streamCard,
+      .dispatch,
+      .planCard,
+      .ops .member,
+      .roomCard,
+      .metrics > div,
+      .homeStats section,
+      .sf-card,
+      .film-card,
+      .storyRail a,
+      .guideGroup button
+    ):nth-child(2n) {
+    animation-delay: 65ms;
+  }
+  #root
+    .network
+    :is(
+      .streamCard,
+      .dispatch,
+      .planCard,
+      .ops .member,
+      .roomCard,
+      .metrics > div,
+      .homeStats section,
+      .sf-card,
+      .film-card,
+      .storyRail a,
+      .guideGroup button
+    ):nth-child(3n) {
+    animation-delay: 120ms;
+  }
+  #root .network .ops .histogram i {
+    animation: bloom 0.7s ease-out backwards;
+  }
+  #root .network .streamCard > footer button[aria-pressed="true"] {
+    animation: stepUp 0.25s ease-out;
+  }
+  #root
+    .network
+    :is(
+      .streamCard,
+      .planCard,
+      .ops .metrics > div,
+      .homeStats section,
+      .dispatch,
+      .roomCard,
+      .nightGrid article,
+      .update-card,
+      .titleSpread,
+      .screenPrint,
+      .winterHome
+    ) {
+    transition:
+      transform 0.36s cubic-bezier(0.17, 0.77, 0.25, 1),
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  #root .network .guidePanel[open] .guideGroup button {
+    animation: stepUp 0.45s ease-out backwards;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #root
+    .network
+    :is(
+      .planCard,
+      .streamCard,
+      .ops .metrics > div,
+      .homeStats section,
+      .dispatch,
+      .roomCard,
+      .nightGrid article,
+      .update-card,
+      .titleSpread,
+      .winterHome
+    ):hover {
+    transform: perspective(1180px) rotateX(var(--rx, 1deg))
+      rotateY(var(--ry, -2deg)) translateZ(6px);
+    border-color: var(--mark);
+    box-shadow: 0 14px 32px #0002;
+  }
+  #root .network .screenPrint:hover {
+    transform: perspective(950px) rotateY(-12deg) translateZ(72px);
+  }
+}
+@media (max-width: 1180px) {
+  html[data-theme] #root .airport.network[data-room] {
+    --rail: 194px;
+    --edge: 22px;
+  }
+  #root .network .networkSide a {
+    font-size: 14px;
+    gap: 10px;
+    padding: 9px 8px;
+  }
+  #root .networkHome .homeStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #root .network .networkHome {
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr) 306px;
+  }
+  #root .network .homeStats .deskDraw {
+    font-size: 11px;
+  }
+  #root .network .networkTop {
+    gap: 10px;
+    padding-inline: 17px;
+  }
+  #root .network .screenCopy h2 {
+    font-size: 32px;
+  }
+  #root .network .circle {
+    grid-template-columns: minmax(230px, 0.85fr) minmax(0, 1.5fr);
+  }
+  #root .network .planGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1000px) {
+  html[data-theme] #root .airport.network[data-room] {
+    --rail: 0px;
+    padding-bottom: calc(65px + env(safe-area-inset-bottom));
+  }
+  #root .network .networkBrand {
+    width: 146px;
+  }
+  #root .networkSide {
+    display: none;
+  }
+  #root .network .networkBottom {
+    display: flex;
+    align-items: stretch;
+    inset: auto 0 0;
+    gap: 0;
+    background: var(--frost);
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    z-index: 290;
+  }
+  #root .network .networkBottom a {
+    flex: 1 1 20%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+  }
+  #root .network .networkBottom a[aria-current] {
+    color: var(--mark);
+  }
+  #root .network .networkBottom a[aria-current] svg {
+    stroke-width: 2.5;
+    fill: var(--tint);
+  }
+  #root .network .guideButton {
+    bottom: calc(75px + env(safe-area-inset-bottom));
+    right: 14px;
+    width: 49px;
+    height: 49px;
+  }
+  #root .network .networkSearch {
+    width: min(34vw, 400px);
+  }
+  #root .networkSearch kbd,
+  .network .publishLink span {
+    display: none;
+  }
+  #root .network .networkHome {
+    grid-template-columns: minmax(0, 1fr) 302px;
+  }
+  #root .network .networkTop {
+    gap: 8px;
+  }
+  #root .admission .accessStage {
+    gap: 3%;
+  }
+}
+@media (max-width: 800px) {
+  html[data-theme] #root .airport.network[data-room] {
+    --edge: 16px;
+    --top: calc(56px + env(safe-area-inset-top));
+  }
+  #root .network .networkTop {
+    padding-inline: max(13px, env(safe-area-inset-left))
+      max(12px, env(safe-area-inset-right));
+    gap: 7px;
+  }
+  #root .network .networkSearch {
+    width: auto;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--text);
+    margin: 0;
+    justify-content: center;
+  }
+  #root .network .networkSearch span,
+  #root .network .networkTop .publishLink {
+    display: none;
+  }
+  #root .network .networkBrand {
+    width: min(36vw, 148px);
+    min-width: 0;
+  }
+  #root .network .networkHome {
+    display: flex;
+    flex-direction: column;
+    max-width: 630px;
+    gap: 15px;
+    width: calc(100% - var(--edge) * 2);
+    padding-top: 15px;
+  }
+  #root .network .networkHome > * {
+    width: 100%;
+    min-width: 0;
+  }
+  #root .network .homeSummary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root .network .homeSummary .winterHome {
+    min-height: 172px;
+    padding: 15px;
+    background-position: center 29%;
+  }
+  #root .network .homeSummary .winterHome h1 {
+    font-size: 24px;
+    margin-top: 48px;
+  }
+  #root .network .homeSummary .homeStats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin: 10px 0 0;
+  }
+  #root .homeStats section {
+    padding: 12px 2px;
+    text-align: center;
+  }
+  #root .homeStats section > a:first-child {
+    grid-template-columns: 1fr;
+    place-items: center;
+    font-size: 12px;
+  }
+  #root .homeStats section > a:first-child svg:last-child,
+  #root .network .homeStats .deskDraw {
+    display: none;
+  }
+  #root .homeStats span {
+    font-size: 11px;
+  }
+  #root .network .homeSummary .rewardTrack {
+    margin: 0;
+  }
+  #root .network .homeSummary .rewardTrack summary {
+    padding: 9px 0;
+  }
+  #root .network .homeSummary .deskPanel {
+    margin: 0;
+  }
+  #root .network .homeSummary .deskPanel summary {
+    font-size: 14px;
+    padding: 8px 0;
+  }
+  #root .network .stream .storyRail {
+    gap: 4px;
+  }
+  #root .storyRail i {
+    width: 60px;
+    height: 60px;
+  }
+  #root .network .circle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root .network .ops > aside {
+    flex-wrap: nowrap;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  #root .network .ops > aside small {
+    display: none;
+  }
+  #root .network .ops > aside button {
+    flex: none;
+  }
+  #root .network .screenSlide {
+    min-height: 330px;
+    padding: 32px 5% 78px;
+  }
+  #root .network .screenPrint {
+    width: 22%;
+    min-width: 90px;
+  }
+  #root .network .screenCopy {
+    width: auto;
+    flex: 1;
+  }
+  #root .network .screenCopy p {
+    font-size: 14px;
+    -webkit-line-clamp: 2;
+  }
+  #root .network .gameBill {
+    padding: 65px 20px 80px;
+  }
+  #root
+    .network
+    :is(
+      .terminal,
+      .ops,
+      .cinema-main,
+      .newScreens .sf-main,
+      .titlePage,
+      .drawPage,
+      .cinemaPassportPage
+    ) {
+    padding-top: 18px !important;
+  }
+  #root .admission .accessStage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    max-width: 485px;
+    padding: 15px 0;
+  }
+  #root .admission .clubIntro {
+    flex-direction: row;
+    width: 100%;
+    padding: 4px 0;
+    justify-content: center;
+    gap: 14px;
+    text-align: left;
+  }
+  #root .admission .posters {
+    width: 39%;
+    max-width: 160px;
+    flex-shrink: 0;
+  }
+  #root .admission .posters i {
+    border-radius: 8px;
+  }
+  #root .admission .introText h2 {
+    font-size: clamp(24px, 5.7vw, 34px);
+  }
+  #root .introText p {
+    display: none;
+  }
+  #root .admission .accessTop .brandPair {
+    width: 122px;
+  }
+}
+@media (max-width: 600px) {
+  #root .networkTop > :is(a, button) {
+    min-width: 30px;
+  }
+  #root .network .networkTop .networkFace {
+    width: 31px;
+    height: 31px;
+  }
+  #root .network .networkTop svg {
+    width: 21px;
+  }
+  #root .network .networkTop .networkBrand {
+    flex: 1;
+    max-width: 130px;
+  }
+  #root .network #networkMenu {
+    right: 2.5vw;
+  }
+  #root .network #networkMenu :is(a, button) {
+    font-size: 13px;
+    gap: 7px;
+    padding-inline: 6px;
+  }
+  #root .network .streamSort {
+    gap: 12px;
+  }
+  #root .network .streamSort button {
+    font-size: 13px;
+  }
+  #root .streamCard {
+    padding: 13px;
+  }
+  #root .streamCard > footer {
+    font-size: 13px;
+    gap: 12px;
+  }
+  #root .streamCard > footer > div {
+    gap: 2px;
+  }
+  #root .network .planGrid {
+    grid-template-columns: 1fr;
+  }
+  #root .network .screenSlide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: 12px;
+    min-height: 390px;
+    align-content: end;
+    padding: 115px 16px 68px;
+  }
+  #root .network .screenSlide:after {
+    background: linear-gradient(
+      0deg,
+      #09091aff 0%,
+      #080814ca 52%,
+      transparent 100%
+    );
+  }
+  #root .network .screenCopy {
+    grid-area: 1/1/2/-1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px;
+    grid-template-columns: subgrid;
+    gap: 8px;
+  }
+  #root .network .screenPrint {
+    grid-area: 1/2;
+    align-self: start;
+    justify-self: end;
+    width: 71px;
+    min-width: 0;
+    z-index: 2;
+  }
+  #root .network .screenCopy :is(h2, small, b) {
+    grid-column: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 12px;
+  }
+  #root .network .screenCopy h2 {
+    font-size: 26px;
+    min-height: 52px;
+  }
+  #root .network .screenWord {
+    max-height: 66px;
+  }
+  #root .network .screenCopy :is(p, div) {
+    grid-column: 1/-1;
+    margin: 4px 0 0;
+  }
+  #root .network .screenCopy > div {
+    gap: 6px;
+  }
+  #root .network .screenCopy :is(button, a) {
+    font-size: 12px;
+    padding: 0 11px;
+    min-height: 41px;
+    height: auto;
+  }
+  #root .network .screenSteps {
+    bottom: 11px;
+    right: 12px;
+  }
+  #root .network .showMast {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #root .network .showMast h1 {
+    flex-basis: 100%;
+  }
+  #root .network .showMast :is(button, a) {
+    font-size: 12px;
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  #root .network .gameBill {
+    min-height: 0;
+  }
+  #root .network .gameStory h2 {
+    font-size: 28px;
+  }
+  #root .network .newScreens .posterWall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+  #root .network .filmTop {
+    flex-wrap: wrap;
+  }
+  #root .network :is(.filmTop, .gameControls) input {
+    font-size: 16px;
+  }
+  #root .network .planNav a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  #root .network .streamSort {
+    gap: 7px;
+  }
+  #root .network .streamSort select {
+    width: 54px;
+  }
+  #root .network .networkBottom a {
+    font-size: 10px;
+  }
+  #root .network .screenCopy :is(button, a) {
+    font-size: 11px;
+    padding: 0 8px;
+  }
+  #root .network .showMast :is(button, a) {
+    padding: 8px;
+    font-size: 11px;
+  }
+  #root .network .networkTop > a[aria-label="Messages"] {
+    display: none;
+  }
+  #root .network .homeStats strong {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root :is(.network, .admission, .shared-app) *,
+  #root :is(.network, .admission, .shared-app) *:after,
+  #root :is(.network, .admission, .shared-app) *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#root .stream .streamSplash {
+  margin: 14px 0 0;
+  display: flex;
+  align-items: end;
+  aspect-ratio: 3.3;
+  background:
+    linear-gradient(9deg, #160c29e0, transparent 70%),
+    url(/worlds.webp) 0 45%/303% auto;
+  border-radius: 14px;
+  padding: 5%;
+  font-size: clamp(20px, 2.6vw, 32px);
+  line-height: 1.1;
+  font-weight: 850;
+  color: white;
+  letter-spacing: -0.035em;
+}
+#root .stream .streamSplash:nth-child(2) {
+  background-color: #201938;
+}
+#root .streamCard:nth-of-type(even) .streamSplash {
+  background-position:
+    center,
+    100% 48%;
+}

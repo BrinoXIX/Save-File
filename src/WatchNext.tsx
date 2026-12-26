@@ -160,15 +160,7 @@ export default function WatchNext({
         <a href="#screenfile">My cinema ↗</a>
       </nav>
       <section className="drawHead">
-        <div className="reelDeck" aria-hidden="true">
-          {[-1, 1, 0].map((n) => (
-            <div key={n}>
-              <Film />
-              <b>SCREENFILE</b>
-              <span>✦</span>
-            </div>
-          ))}
-        </div>
+        <Film className="drawMark" aria-hidden="true"/>
         <small>SCREENFILE　 /　 DISCOVER</small>
         <h1>
           What should I<br />
@@ -226,7 +218,7 @@ export default function WatchNext({
       )}
       <div role="status">
         {loading ? (
-          "Checking your cinema…"
+          "Checking your library…"
         ) : busy === "draw" ? (
           <div className="projector">
             <Clapperboard />

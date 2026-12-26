@@ -33,9 +33,9 @@ function printTicket(
   avatar: HTMLImageElement | null,
 ) {
   const c = canvas.getContext("2d")!;
-  const ink = "#24151a",
-    paper = "#fff1d5",
-    coral = "#ff805c";
+  const ink = "#191732",
+    paper = "#f3f3ff",
+    coral = "#84e2fc";
   const serial = member.uid.slice(0, 8).toUpperCase();
   const text = (
     label: string,
@@ -89,7 +89,7 @@ function printTicket(
   shade.addColorStop(1, "#23091850");
   c.fillStyle = shade;
   c.fillRect(0, 0, 1140, 328);
-  text("SCREENFILE   /   CINEMA", 58, 93, 40, 960, coral, true);
+  text("SCREENFILE   /   MEMBER", 58, 93, 40, 960, coral, true);
   text("Passport", 49, 232, 136, 750, paper);
   c.fillStyle = paper;
   c.beginPath();
@@ -128,7 +128,7 @@ function printTicket(
   c.save();
   c.translate(1440, 0);
   c.rotate(Math.PI / 2);
-  text("ADMIT ONE", 58, 105, 69, 446);
+  text("SCREENFILE", 58, 105, 69, 446);
   text(serial, 551, 99, 38, 238, ink, true);
   let x = 62;
   for (const n of serial.repeat(4)) {
@@ -147,21 +147,8 @@ function printTicket(
     ink,
     true,
   );
-  text("SCREEN 01", 552, 268, 34, 245, ink, true);
+  text("LIBRARY", 552, 268, 34, 245, ink, true);
   c.restore();
-  c.strokeStyle = ink;
-  c.lineWidth = 3;
-  c.setLineDash([12, 14]);
-  c.beginPath();
-  c.moveTo(1140, 0);
-  c.lineTo(1140, 828);
-  c.stroke();
-  c.globalCompositeOperation = "destination-out";
-  for (const y of [0, 828]) {
-    c.beginPath();
-    c.arc(1140, y, 36, 0, 2 * Math.PI);
-    c.fill();
-  }
   c.restore();
 }
 
@@ -192,7 +179,7 @@ export default function CinemaPassport(member: Member) {
     fail(false);
     if (loading || error) return;
     Promise.all([
-      loadImage("/cinema.webp"),
+      loadImage("/worlds.webp"),
       loadImage(photo || "/screenfile-512.png"),
     ])
       .then(([scene, avatar]) => {
@@ -293,17 +280,17 @@ export default function CinemaPassport(member: Member) {
             </div>
           </div>
           {!ready && !failed && !error && (
-            <span role="status">Printing your ticket…</span>
+            <span role="status">Printing your card…</span>
           )}
         </div>
         <section>
           <small>
             <Ticket size={20} /> ScreenFile
           </small>
-          <h1>Cinema passport</h1>
+          <h1>ScreenFile passport</h1>
           {error || failed ? (
             <p role="alert">
-              Couldn’t prepare your ticket.{" "}
+              Couldn’t prepare your card.{" "}
               <button onClick={() => (error ? refresh() : retry((n) => n + 1))}>
                 Try again
               </button>
@@ -311,13 +298,13 @@ export default function CinemaPassport(member: Member) {
           ) : (
             <>
               <p>
-                Flip your ticket for viewing stats and XP. Download the front as
+                Flip your card for viewing stats and XP. Download the front as
                 a PNG to share your collection totals.
               </p>
               <div className="stubControls">
                 <button disabled={!ready} onClick={() => flip(!back)}>
                   <Rotate3D size={18} />
-                  {back ? "Show front" : "Flip ticket"}
+                  {back ? "Show front" : "Flip card"}
                 </button>
                 <button disabled={!ready} onClick={download}>
                   <Download size={18} />

@@ -1,6 +1,16 @@
-import {PlanNav} from "./PlanTools"
-import { useEffect, useState, useRef, type ReactNode } from "react";
+import { paths } from "./PlanTools";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Home,
+  Gamepad2,
+  Clapperboard,
+  Compass,
+  HeartHandshake,
+  UsersRound,
+  ContactRound,
+  NotebookPen,
+  Radio,
+  ShieldCheck,
   Search,
   Menu,
   X,
@@ -8,52 +18,38 @@ import {
   SunMedium,
   MoonStar,
   Snowflake,
-  Mail,
+  Bell,
   Settings2,
+  MessageCircle,
+  PlusSquare,
 } from "lucide-react";
+import { Guide } from "./Crew";
 import Brand from "./Brand";
 import QuickFind from "./QuickFind";
-
 const icons = {
-  dashboard: "M3 4h8v9H3zM15 4h6v5h-6zM3 17h8v3H3zM15 13h6v7h-6z",
-  games:
-    "M7 5h10q3 0 4 5l1 7q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-7q1-5 4-5ZM6 10h4M8 8v4m7-1h.4M18 9h.4",
-  screenfile: "M2 8l18-5 1 4L3 12zM3 12h18v9H3zM7 7l3 3M13 5l3 3M10 16h4",
-  discover: "M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM19 2v4m-2-2h4",
-  tonight: "M3 4h18v12H10l-5 5v-5H3zM7 10l3 3 7-6",
-  friends:
-    "M5 10V6l3-3 3 3v4l-3 2zM2 21v-4l6-2 6 2v4M15 4l4 2v4l-3 2m1 3 5 2v4",
-  passport:
-    "M4 3h16v18H4zM8 17h8M8 10a4 4 0 1 0 8 0 4 4 0 1 0-8 0M8 10h8M12 6v8",
-  blogs: "M4 3h16v18H4zM8 7h8M8 11h8M8 15h4",
-  updates: "M2 12h4l3-8 5 16 3-8h5",
-  admin: "M12 2l8 4v6q0 6-8 10-8-4-8-10V6zM8 12l3 3 5-6",
+  dashboard: Home,
+  games: Gamepad2,
+  screenfile: Clapperboard,
+  discover: Compass,
+  tonight: HeartHandshake,
+  friends: UsersRound,
+  passport: ContactRound,
+  blogs: NotebookPen,
+  updates: Radio,
+  admin: ShieldCheck,
 };
 type Section = keyof typeof icons;
 export function Mark({ name }: { name: Section }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      width="21"
-      height="21"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.85"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={icons[name]} />
-    </svg>
-  );
+  const Icon = icons[name];
+  return <Icon size={22} strokeWidth={1.9} />;
 }
 const links: [Section, string][] = [
-  ["dashboard", "Dashboard"],
+  ["dashboard", "Home"],
   ["games", "Games"],
   ["screenfile", "ScreenFile"],
-  ["discover", "Discover"],
-  ["tonight", "Tonight"],
+  ["discover", "Explore"],
   ["friends", "Friends"],
+  ["tonight", "Tonight"],
   ["passport", "Passport"],
   ["blogs", "Journal"],
   ["updates", "Updates"],
@@ -81,6 +77,49 @@ export default function Dock({
   weather,
   logout,
 }: Options) {
+  useEffect(() => {
+    const media = window.matchMedia(
+      "(hover:hover) and (prefers-reduced-motion:no-preference)",
+    );
+    let frame = 0,
+      prev: HTMLElement | null = null;
+    const reset = () => {
+      prev?.style.removeProperty("--rx");
+      prev?.style.removeProperty("--ry");
+      prev = null;
+    };
+    const move = (e: PointerEvent) => {
+      if (!media.matches || e.pointerType !== "mouse") return;
+      const card =
+        e.target instanceof Element
+          ? e.target.closest<HTMLElement>(
+              ".planCard,.streamCard,.ops .metrics>div,.homeStats section,.dispatch,.roomCard,.nightGrid article,.update-card,.titleSpread,.winterHome",
+            )
+          : null;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (card !== prev) reset();
+        if (!card || !card.isConnected) return;
+        prev = card;
+        const b = card.getBoundingClientRect(),
+          strength = b.width > 500 ? 2.4 : 6;
+        card.style.setProperty(
+          "--rx",
+          (0.5 - (e.clientY - b.top) / b.height) * strength + "deg",
+        );
+        card.style.setProperty(
+          "--ry",
+          ((e.clientX - b.left) / b.width - 0.5) * strength + "deg",
+        );
+      });
+    };
+    document.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      document.removeEventListener("pointermove", move);
+      cancelAnimationFrame(frame);
+      reset();
+    };
+  }, []);
   const [open, menu] = useState(false),
     [search, find] = useState(false);
   const screen = route.startsWith("#screenfile");
@@ -139,48 +178,57 @@ export default function Dock({
   );
   return (
     <>
-      <header className="newDock" ref={root}>
-        <a className="dockLogo" href="#dashboard">
+      <header className="networkTop" ref={root}>
+        <a className="networkBrand" href="#dashboard">
           <Brand screen={screen} />
         </a>
-        <nav className="dockMain" aria-label="Main">
-          {links.slice(0, 7).map(link)}
-        </nav>
-        <div className="dockActions">
-          <button
-            title="Search libraries (Ctrl / ⌘ K)"
-            aria-label="Search libraries"
-            onClick={() => {
-              menu(false);
-              find(true);
-            }}
-          >
-            <Search />
-          </button>
-          <a href="#inbox" aria-label="Notifications">
-            <Mail />
-          </a>
-          <a
-            className="avi"
-            href={screen ? "#screenfile/passport" : "#passport"}
-            aria-label="My passport"
-          >
-            {avatar}
-          </a>
-          <button
-            ref={toggle}
-            aria-label="Menu"
-            aria-expanded={open}
-            aria-controls="dockMenu"
-            onClick={() => menu(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-        </div>
+        <button
+          className="networkSearch"
+          aria-label="Search libraries"
+          onClick={() => {
+            menu(false);
+            find(true);
+          }}
+        >
+          <Search size={20} />
+          <span>Search games, movies and series</span>
+          <kbd>⌘ K</kbd>
+        </button>
+        <a href="#profile" className="publishLink" aria-label="Share a game">
+          <PlusSquare />
+          <span>Publish</span>
+        </a>
+        <a href="#inbox" aria-label="Notifications">
+          <Bell />
+        </a>
+        <a href="#friends" aria-label="Messages">
+          <MessageCircle />
+        </a>
+        <a
+          className="networkFace"
+          href={screen ? "#screenfile/passport" : "#passport"}
+          aria-label="My passport"
+        >
+          {avatar}
+        </a>
+        <button
+          ref={toggle}
+          aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="networkMenu"
+          onClick={() => menu(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
         {open && (
-          <nav id="dockMenu" aria-label="More">
-            {links.filter(([key]) => key !== "admin" || admin).map(link)}
-            <PlanNav close={()=>menu(false)}/>
+          <nav id="networkMenu" aria-label="More">
+            {links.filter(([k]) => k !== "admin" || admin).map(link)}
+            {paths.slice(0, -1).map(([path, label, Icon]) => (
+              <a key={path} href={"#" + path} onClick={() => menu(false)}>
+                <Icon />
+                {label}
+              </a>
+            ))}
             <a href="#profile" onClick={() => menu(false)}>
               <Settings2 />
               Profile settings
@@ -200,6 +248,30 @@ export default function Dock({
           </nav>
         )}
       </header>
+      <nav className="networkSide" aria-label="Main">
+        {links.slice(0, 7).map(link)}
+        <small>Planner</small>
+        {paths.slice(0, -1).map(([path, label, Icon]) => (
+          <a
+            key={path}
+            href={"#" + path}
+            aria-current={current === path ? "page" : undefined}
+          >
+            <Icon size={21} />
+            {label}
+          </a>
+        ))}
+        <small>SaveFile</small>
+        {links.slice(7, admin ? 10 : 9).map(link)}
+        <a href="#profile">
+          <Settings2 size={21} />
+          Profile settings
+        </a>
+      </nav>
+      <nav className="networkBottom" aria-label="Mobile navigation">
+        {links.slice(0, 5).map(link)}
+      </nav>
+      <Guide uid={uid} admin={admin} route={route} />
       {search && <QuickFind uid={uid} close={() => find(false)} />}
     </>
   );

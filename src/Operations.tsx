@@ -20,7 +20,7 @@ export default function Operations({members}:{members:ReactNode}){
  const rows=(tab==='Profiles'?[...people.rows,...data.rows]:data.rows).filter(r=>JSON.stringify(r).toLowerCase().includes(query.toLowerCase())&&(filter==='All'||(filter==='Open'?!r.resolved:filter==='Reviews'?!!r.review:!!r.featured)))
  return <main className="ops">
  <aside><small>SaveFile / Admin</small>{tabs.map(t=><button key={t} aria-pressed={t===tab} onClick={()=>{choose(t);edit(null);search('');by('All');go(0);msg('')}}>{t}</button>)}</aside>
- <section><small>Operations　/　{new Date().toLocaleDateString()}</small><h1>{tab}</h1>
+ <section key={tab}><small>Operations　/　{new Date().toLocaleDateString()}</small><h1>{tab}</h1>
  <p role="status">{message||data.error}</p>
  {tab==='Overview'?stats?<><Metrics items={{Members:stats.members,Games:stats.games,'Screen titles':stats.screen,'Play logs':stats.sessions}}/><h2>Signups · last 14 days (UTC)</h2><Bars values={Array.from({length:14},(_,i)=>{const day=new Date(Date.now()-(13-i)*86400000).toISOString().slice(0,10);return {label:day.slice(8),count:(stats.joins||[]).filter((v:string)=>v===day).length}})}/></>:!message&&<Loading error=""/>:
  tab==='Website logos'?<SiteLogos/>:tab==='Login backgrounds'?<LoginArt/>:tab==='Members'?members:tab==='Suggestions'?<Ideas admin/>:

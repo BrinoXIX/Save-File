@@ -25,7 +25,8 @@ import './watchNext.css'
 import './edition4.css'
 import './prism.css'
 import './planner.css'
-import {PlanNav} from './PlanTools'
+import {Stream} from './Feed'
+import './network.css'
 const Planner=lazy(()=>import('./Planner'))
 import {RewardPanel,useRewards} from './Rewards'
 const Discover=lazy(()=>import('./Discover'))
@@ -99,7 +100,7 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  const [effect,equip]=useState(0)
  useEffect(()=>{db.rpc('motion_avatar').then(r=>equip(r.data||0))},[])
  const [profile,set]=useState<Profile>({display_name:String(user.user_metadata?.display_name||user.email?.split('@')[0]||'Player').slice(0,50),username:'',avatar:''}),[editing,edit]=useState(false),[counts,count]=useState<(number|null)[]>([]),[ready,loaded]=useState(false),[error,err]=useState('')
- const [light,toggle]=useState(document.documentElement.dataset.theme==='light'),[snow,weather]=useState(localStorage.getItem('savefile-holiday-effects')!=='off')
+ const [light,toggle]=useState(document.documentElement.dataset.theme==='light'),[snow,weather]=useState(localStorage.getItem('savefile-holiday-effects')==='on')
  useEffect(()=>{db.from('sf_profiles').select('*').eq('id',user.id).maybeSingle().then(async({data,error})=>{
  if(error)return err(error.message)
  const username=user.user_metadata?.username
@@ -117,27 +118,29 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  loaded(true)})},[user.id])
  useEffect(()=>{if(route==='#dashboard')Promise.all(['savefile_games','screenfile_titles','savefile_posts','savefile_updates'].map(async t=>(await db.from(t).select('id',{count:'exact',head:true})).count)).then(count)},[route])
  const avatar=effect?<span className={'floatFace motion'+effect}><img src={face(effect)} alt=""/></span>:profile.avatar?<img src={profile.avatar} alt=""/>:profile.display_name[0]
- return <div className="airport" data-frame={days<20?0:(Math.floor(days/20)-1)%6+1} data-room={route.split(/[/?]/)[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
+ return <div className="airport network" data-frame={days<20?0:(Math.floor(days/20)-1)%6+1} data-room={route.split(/[/?]/)[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
  <Dock route={route} uid={user.id} admin={admin} avatar={avatar} snow={snow} light={light}
  weather={()=>{weather(!snow);localStorage.setItem('savefile-holiday-effects',snow?'off':'on')}}
  theme={()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('savefile-theme',t);toggle(t==='light')}}
  logout={async()=>{await disconnect().catch(()=>{});await db.auth.signOut({scope:'local'})}}/>
- {snow&&<><div className="flurry" aria-hidden="true"/><div className="festoon" aria-hidden="true"><HolidayLights/></div></>}
+ {snow&&<div className="flurry" aria-hidden="true"/>}
  {award!==null&&<button role="status" className="award" onClick={dismiss}><b>{award?'+'+award+' XP':'Daily XP collected'}　×</b><span>{days} active days{rewards.data?` · ${rewards.xp} XP total`:""}</span></button>}
  {
- ['#smart','#prices','#radar','#watch','#episodes'].includes(route.split('?')[0])?<Suspense fallback={<main className="terminal">Opening planner…</main>}><Planner key={route} route={route} uid={user.id}/></Suspense>:route==='#discover'?<Suspense fallback={<main className="terminal">Opening Discover…</main>}><Discover key={user.id} uid={user.id}/></Suspense>:route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library banner={user.user_metadata?.savefile_banner} userId={user.id} email={user.email||''}/></Suspense>:route==='#screenfile/passport'?<Suspense fallback={<main className="terminal">Opening cinema passport…</main>}><CinemaPassport uid={user.id} name={profile.display_name} handle={profile.username} photo={effect?face(effect):profile.avatar} xp={rewards.xp} days={days}/></Suspense>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs viewer={user.id} userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Suspense fallback={null}><Operations members={<Admin/>}/></Suspense>:route.split('?')[0]==='#tonight'?<Tonight key={route} uid={user.id} initialPair={new URLSearchParams(route.split('?')[1]).get('pair')||''}/>:route==='#friends'?<Circle uid={user.id}/>:route.split('/')[0]==='#passport'?<Passport uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar} days={days} xp={rewards.xp} effect={effect} equip={equip}/>:route==='#suggestions'?<main className="terminal"><a href="#dashboard">← Dashboard</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#profile'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
- <main className="terminal homeDesk">
- <HomeBanner key={user.id}><section><small>SAVEFILE　 /　 MY SPACE</small><h1>Welcome back, {profile.display_name}</h1><div className="passenger"><span className="avi">{avatar}</span><div><strong>{admin?<Badge id={user.id}/>:"Member"}</strong><p>{profile.username?'@'+profile.username:'Set your username'}</p></div><button disabled={!ready} onClick={()=>edit(true)}>Edit profile</button></div>{error&&<p>{error}</p>}</section>
+ ['#smart','#prices','#radar','#watch','#episodes'].includes(route.split('?')[0])?<Suspense fallback={<main className="terminal">Opening planner…</main>}><Planner key={route} route={route} uid={user.id}/></Suspense>:route==='#discover'?<Suspense fallback={<main className="terminal">Opening Discover…</main>}><Discover key={user.id} uid={user.id}/></Suspense>:route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library banner={user.user_metadata?.savefile_banner} userId={user.id} email={user.email||''}/></Suspense>:route==='#screenfile/passport'?<Suspense fallback={<main className="terminal">Opening ScreenFile passport…</main>}><CinemaPassport uid={user.id} name={profile.display_name} handle={profile.username} photo={effect?face(effect):profile.avatar} xp={rewards.xp} days={days}/></Suspense>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs viewer={user.id} userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route==='#admin'?<Suspense fallback={null}><Operations members={<Admin/>}/></Suspense>:route.split('?')[0]==='#tonight'?<Tonight key={route} uid={user.id} initialPair={new URLSearchParams(route.split('?')[1]).get('pair')||''}/>:route==='#friends'?<Circle uid={user.id}/>:route.split('/')[0]==='#passport'?<Passport uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar} days={days} xp={rewards.xp} effect={effect} equip={equip}/>:route==='#suggestions'?<main className="terminal"><a href="#dashboard">← Dashboard</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#profile'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
+ <main className="networkHome">
+ <div className="homeSummary">
+ 
+ <HomeBanner key={user.id}><section><h1>{profile.display_name}</h1><div className="passenger"><span className="avi">{avatar}</span><div><strong>{admin?<Badge id={user.id}/>:"Member"}</strong><p>{profile.username?'@'+profile.username:'Set your username'}</p></div><button disabled={!ready} onClick={()=>edit(true)}>Edit profile</button></div>{error&&<p>{error}</p>}</section>
  <a className="passLink" href="#passport">Passport ↗</a></HomeBanner>
- <PlanNav/>
+
  <RewardPanel days={days} rewards={rewards}/>
- <div className="deskLinks">{gates.map(([n,r],i)=><section key={r}><a href={'#'+r}><Mark name={r}/><strong>{n}</strong><span>{counts[i]??'—'} {['games','titles','posts','updates'][i]}</span><ArrowUpRight/></a>{i<2&&<a className="deskDraw" href={i?'#screenfile/discover':'#discover'}><Dices size={18}/>What should I {i?'watch':'play'} next?</a>}</section>)}</div>
+ <div className="homeStats">{gates.map(([n,r],i)=><section key={r}><a href={'#'+r}><Mark name={r}/><strong>{n}</strong><span>{counts[i]??'—'} {['games','titles','posts','updates'][i]}</span><ArrowUpRight/></a>{i<2&&<a className="deskDraw" href={i?'#screenfile/discover':'#discover'}><Dices size={18}/>What should I {i?'watch':'play'} next?</a>}</section>)}</div>
 
  <details className="deskPanel"><summary>Friends &amp; requests</summary>
  <Circle uid={user.id} compact/></details>
  <details className="deskPanel"><summary>Activity &amp; statistics</summary><Spotlight/><Stats uid={user.id}/></details>
  <details className="deskPanel"><summary>Account &amp; settings</summary>
- <div className="refine"><a className="primary" href="#passport">SaveFile Passport ↗</a><a href="#profile">Public profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div></details>{editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p){set(p);if(effect&&p.avatar!==profile.avatar)void db.rpc('motion_avatar',{choice:0}).then(r=>{if(!r.error)equip(0);else err("Photo saved. Switch to Original in Passport to display it.")})}edit(false)}}/>}</main>}
+ <div className="refine"><a className="primary" href="#passport">SaveFile Passport ↗</a><a href="#profile">Public profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div></details></div><Stream uid={user.id} admin={admin}/>{editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p){set(p);if(effect&&p.avatar!==profile.avatar)void db.rpc('motion_avatar',{choice:0}).then(r=>{if(!r.error)equip(0);else err("Photo saved. Switch to Original in Passport to display it.")})}edit(false)}}/>}</main>}
 
  <footer className="endmark"><a href="#dashboard"><Brand screen={route.startsWith("#screenfile")}/></a><span>© {new Date().getFullYear()} SaveFile. All rights reserved.</span><span>Games by <a href="https://rawg.io">RAWG</a>　 ·　 Film & TV by <a href="https://www.themoviedb.org">TMDB</a></span><a href="#blogs">Journal</a><a href="#updates">Updates</a><button onClick={()=>window.scrollTo(0,0)}>Back to top ↑</button>{route.startsWith("#screenfile")&&<small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small>}</footer>
  </div>

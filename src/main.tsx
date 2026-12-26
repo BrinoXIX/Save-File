@@ -35,6 +35,7 @@ import "./glass.css";
 import "./collection.css";
 import "./prism.css";
 import "./admission.css";
+import "./network.css";
 function Secret({
   label,
   value,
@@ -262,13 +263,6 @@ function App() {
         );
       }}
     >
-      <div className="accessScenery" aria-hidden="true">
-        <div />
-        <i />
-        <span className="bauble">
-          <Snowflake size="48%" />
-        </span>
-      </div>
       <header className="accessTop">
         <Brand screen={screen} />
         {mode !== "update" && (
@@ -281,33 +275,20 @@ function App() {
         )}
       </header>
       <div className="accessStage">
-        <div className="accessCaption">
-          <span>
-            <Snowflake size={16} /> Winter edition
-          </span>
-          <h2>
-            {screen ? "Movie night" : "Game night"}
-            <em>.</em>
-          </h2>
+        <div className="clubIntro">
+          <div className="posters" aria-hidden="true"><i/><i/><i/></div>
+          <div className="introText">
+          <h2>{screen?'Your watchlist,':'Your games,'}<br/>{screen?'your way.':'your circle.'}</h2>
+          <p>{screen?'Track every episode and find where to watch.':'Share your picks and plan what to play or watch with friends.'}</p>
+          </div>
         </div>
         <section
           className="accessPass"
           data-joining={joining}
           aria-label={
-            screen ? "ScreenFile admission" : "SaveFile member access"
+            screen ? "ScreenFile sign in" : "SaveFile member access"
           }
         >
-          <div className="passStrip">
-            {screen ? (
-              <>
-                <Ticket size={22} /> ScreenFile <b>Admit one</b>
-              </>
-            ) : (
-              <>
-                <Gamepad2 size={22} /> SaveFile <b>Player 01</b>
-              </>
-            )}
-          </div>
           <div className="passBody">
             <h1>{title}</h1>
             <p>
@@ -317,7 +298,7 @@ function App() {
                   ? "One account for SaveFile and ScreenFile."
                   : mode === "login"
                     ? screen
-                      ? "Your seat is waiting."
+                      ? "Your watchlist is waiting."
                       : "Pick up where you left off."
                     : mode === "reset"
                       ? "Enter your email to get a reset link."
@@ -502,11 +483,6 @@ function App() {
               </form>
             )}
           </div>
-          {screen && (
-            <div className="passStub" aria-hidden="true">
-              <i /> SCREEN 01　/　ROW A
-            </div>
-          )}
         </section>
       </div>
       <footer className="accessCopyright">
