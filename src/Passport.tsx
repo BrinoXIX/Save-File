@@ -1,3 +1,4 @@
+import { sprite, spriteName } from "./Sprites";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import { founder } from "./Circle";
@@ -14,9 +15,8 @@ async function image(src: string) {
   await img.decode();
   return img;
 }
-const portraits = [0, 6, 3, 21, 28, 30];
 export function face(n: number) {
-  return "/faces/" + portraits[n - 1] + ".jpg";
+  return sprite(35 + n);
 }
 export function Passport({
   uid,
@@ -24,6 +24,7 @@ export function Passport({
   handle,
   photo,
   days,
+  xp,
   effect,
   equip,
 }: {
@@ -32,6 +33,7 @@ export function Passport({
   handle: string;
   photo: string;
   days: number;
+  xp: number;
   effect: number;
   equip: (n: number) => void;
 }) {
@@ -113,7 +115,7 @@ export function Passport({
         c.font = bold + " " + size + "px " + (mono ? "monospace" : "system-ui");
         c.fillText(s, x, y, width);
       }
-      const xp = days * 10 + Math.floor(days / 20) * 200;
+
       const mint = "#93f6cb",
         paper = "#f4f3e7",
         ink = "#102522";
@@ -183,7 +185,7 @@ export function Passport({
       print(
         "SF   /   " +
           uid.slice(0, 8).toUpperCase() +
-          "      •      MEMBER EDITION",
+          "      •      LEVEL " + (Math.floor(xp/250)+1),
         60,
         928,
         25,
@@ -218,7 +220,7 @@ export function Passport({
     return () => {
       live = false;
     };
-  }, [uid, name, handle, photo, days, effect, refresh]);
+  }, [uid, name, handle, photo, days, xp, effect, refresh]);
   return (
     <main className="terminal folio">
       <div className="folioTop">
@@ -283,32 +285,28 @@ export function Passport({
           photo stays saved.
         </p>
         <div className="motionGrid">
-          {["Original", "Ace", "Nova", "Echo", "Hex", "Captain", "Orbit"].map(
-            (title, i) => (
-              <button
-                key={i}
-                disabled={busy || (!!i && days < 1 + (i - 1) * 4)}
-                aria-pressed={effect === i}
-                onClick={async () => {
-                  lock(true);
-                  const r = await supabase!.rpc("motion_avatar", { choice: i });
-                  lock(false);
-                  if (r.error) msg(r.error.message);
-                  else equip(i);
-                }}
-              >
-                <span className={i ? "floatFace motion" + i : ""}>
-                  <img
-                    src={i ? face(i) : photo || "/savefile-512.png"}
-                    alt=""
-                  />
-                </span>
-                {i && days < 1 + (i - 1) * 4
-                  ? "Day " + (1 + (i - 1) * 4)
-                  : title}
-              </button>
-            ),
-          )}
+          {[
+            "Original",
+            ...Array.from({ length: 6 }, (_, i) => spriteName(36 + i)),
+          ].map((title, i) => (
+            <button
+              key={i}
+              disabled={busy || (!!i && days < 1 + (i - 1) * 4)}
+              aria-pressed={effect === i}
+              onClick={async () => {
+                lock(true);
+                const r = await supabase!.rpc("motion_avatar", { choice: i });
+                lock(false);
+                if (r.error) msg(r.error.message);
+                else equip(i);
+              }}
+            >
+              <span className={i ? "floatFace motion" + i : ""}>
+                <img src={i ? face(i) : photo || "/savefile-512.png"} alt="" />
+              </span>
+              {i && days < 1 + (i - 1) * 4 ? "Day " + (1 + (i - 1) * 4) : title}
+            </button>
+          ))}
         </div>
       </section>
       {uid === founder && room && (

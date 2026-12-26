@@ -1,6 +1,7 @@
+import {sprite,spriteName} from './Sprites'
 import {useState,useEffect} from 'react'
 import {supabase} from './supabase'
-import {Bell,Trophy} from 'lucide-react'
+import {Bell} from 'lucide-react'
 import './clubhouse.css'
 const db=supabase!
 const supported='serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
@@ -73,31 +74,7 @@ export function useVisits(){
  useEffect(()=>{if(award===null)return;const t=setTimeout(()=>show(null),4800);return()=>clearTimeout(t)},[award])
  return {days,award,dismiss:()=>show(null)}
 }
-const metals=['Copper','Jade','Sapphire','Ruby','Gold','Prism']
-export function Progress({days}:{days:number}){
- if(!days)return null
- const rank=Math.floor(days/20)
- return <section className="clubBox milestones"><div><small><Trophy size={16}/> VISIT REWARDS　/　{days} ACTIVE {days===1?'DAY':'DAYS'}</small>
- <h2>{days*10+rank*200} XP</h2><p>{rank?metals[(rank-1)%6]+' frame equipped · ':''}10 XP per active day. Missed days don’t reset progress.</p></div>
- <div><strong>{20-days%20} days to {metals[rank%6]} · +200 XP</strong>
- <div className="stamps" aria-hidden="true">{Array.from({length:20},(_,i)=><i className={i<days%20?'lit':''} key={i}/>)}</div>
- <p>Every 20 days your profile frame changes. One visit per day, India time.</p></div></section>
-}
-const names='Ace Pilot Champ Echo Rider Velvet Nova Blaze Queen Frost Raven Scout Corsair Volt Sage Tide Ronin Regent Rogue Lotus Arrow Hex Diva Lens Shadow Fjord Doc Gold Captain King Orbit Willow Riot Pearl Rush Mystic'.split(' ')
 export function Faces({pick,disabled}:{pick:(src:string)=>void;disabled:boolean}){
- const [pending,wait]=useState(false),[error,say]=useState('')
- async function select(i:number){
- wait(true);say('')
- try{
- const r=await fetch('/faces/'+i+'.jpg')
- if(!r.ok)throw Error()
- const blob=await r.blob()
- if(blob.type!=='image/jpeg')throw Error()
- const reader=new FileReader()
- reader.onload=()=>{pick(String(reader.result));wait(false)}
- reader.onerror=()=>{say('Try again.');wait(false)}
- reader.readAsDataURL(blob)
- }catch{say('Could not load this portrait.');wait(false)}
- }
- return <details className="faces"><summary>Choose an avatar · 36</summary><div>{names.map((name,i)=><button type="button" disabled={pending||disabled} key={name} title={name} onClick={()=>select(i)}><img loading="lazy" src={'/faces/'+i+'.jpg'} alt={name}/></button>)}</div><p role="status">{error}</p></details>
+ const [open,show]=useState(false)
+ return <details className="faces" onToggle={e=>show(e.currentTarget.open)}><summary>Pixel portraits · 36</summary>{open&&<div>{Array.from({length:36},(_,i)=><button type="button" disabled={disabled} key={i} title={spriteName(i)} onClick={()=>pick(sprite(i))}><img loading="lazy" src={sprite(i)} alt={spriteName(i)}/></button>)}</div>}</details>
 }

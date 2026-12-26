@@ -269,8 +269,37 @@ export default function Feature({
           {sample ? "Save to library" : film ? "Edit title" : "Edit game"}
         </button>
       </div>
-      <section className="titleSpread">
+      <section
+        className={film ? "titleSpread cinemaPass" : "titleSpread"}
+        onPointerMove={
+          film
+            ? (event) => {
+                if (
+                  event.pointerType !== "mouse" ||
+                  matchMedia("(prefers-reduced-motion: reduce)").matches
+                )
+                  return;
+                const node = event.currentTarget,
+                  rect = node.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / rect.width,
+                  y = (event.clientY - rect.top) / rect.height;
+                node.style.setProperty("--ticketY", (x - 0.5) * 6 + "deg");
+                node.style.setProperty("--ticketX", (0.5 - y) * 8 + "deg");
+                node.style.setProperty("--lightX", x * 100 + "%");
+              }
+            : undefined
+        }
+        onPointerLeave={
+          film ? (e) => e.currentTarget.removeAttribute("style") : undefined
+        }
+      >
         <div className="titleVisual" data-portrait={compact}>
+          {film && (
+            <div className="ticketBrand">
+              <span>ScreenFile</span>
+              <b>ADMIT ONE</b>
+            </div>
+          )}
           {source && source !== failed ? (
             <img
               key={source}
@@ -301,6 +330,12 @@ export default function Feature({
           )}
         </div>
         <div className="titleInfo">
+          {film && (
+            <div className="ticketNumber">
+              SF　/　{e.id.slice(0, 8).toUpperCase()}
+              <i aria-hidden="true" />
+            </div>
+          )}
           <div className="titleKicker">
             <b>{type}</b>
             {year && <span>{year}</span>}
@@ -350,14 +385,11 @@ export default function Feature({
           <button
             className="jumpShots"
             onClick={() =>
-              document
-                .getElementById("frames")
-                ?.scrollIntoView({
-                  behavior: matchMedia("(prefers-reduced-motion: reduce)")
-                    .matches
-                    ? "instant"
-                    : "smooth",
-                })
+              document.getElementById("frames")?.scrollIntoView({
+                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "instant"
+                  : "smooth",
+              })
             }
           >
             <Expand size={16} />

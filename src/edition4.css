@@ -1,0 +1,872 @@
+/* ScreenFile ticket. The cutouts meet the perforation even as the stub grows. */
+#root .airport .titlePage[data-medium="film"] {
+  max-width: 1380px;
+  perspective: 1750px;
+}
+#root .titlePage .titleSpread.cinemaPass {
+  --paper: #fff0d7;
+  --stub: clamp(390px, 35vw, 520px);
+  --club-muted: #645345;
+  --club-line: #47251438;
+  --mark: #953626;
+  background: var(--paper);
+  color: #241915;
+  position: relative;
+  border: none;
+  border-radius: 20px;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  mask:
+    radial-gradient(
+        circle 16px at calc(100% - var(--stub)) 0,
+        transparent 96%,
+        black
+      )
+      top/100% 51% no-repeat,
+    radial-gradient(
+        circle 16px at calc(100% - var(--stub)) 100%,
+        transparent 96%,
+        black
+      )
+      bottom/100% 51% no-repeat;
+}
+#root .cinemaPass .titleVisual {
+  min-height: clamp(405px, 34vw, 520px);
+  overflow: hidden;
+  border-right: 12px solid var(--paper);
+}
+#root .cinemaPass .titleInfo {
+  border-left: 2px dashed #936b5266;
+  align-self: stretch;
+  padding: clamp(24px, 2.4vw, 42px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  background: repeating-linear-gradient(
+    110deg,
+    transparent 0 4px,
+    #d3a3730d 4px 5px
+  );
+}
+#root .titlePage .cinemaPass .titleInfo h1 {
+  font: 900 clamp(34px, 3.2vw, 58px)/0.99 system-ui;
+  letter-spacing: -0.064em;
+  color: #241915;
+  margin: 14px 0 18px;
+}
+#root .cinemaPass .titleTags span {
+  color: #53392d;
+  border-color: #53392d55;
+}
+#root .cinemaPass .titleKicker {
+  color: #952d22;
+}
+#root .cinemaPass .titleRecord {
+  margin: 16px 0;
+  padding-top: 17px;
+}
+#root .cinemaPass .titleRecord img {
+  width: clamp(70px, 6vw, 96px);
+  transform: perspective(540px) rotateY(-11deg) rotateZ(-4deg);
+}
+#root .cinemaPass .titleRecord dd {
+  color: #241915;
+}
+#root .cinemaPass .jumpShots {
+  background: #281b18;
+  color: #fff2d7;
+  align-self: start;
+}
+.ticketBrand {
+  z-index: 1;
+  pointer-events: none;
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+  background: #ff795e;
+  color: #221616;
+  font: 900 italic 21px/1 system-ui;
+  letter-spacing: -0.06em;
+  overflow: hidden;
+  box-shadow: 0 3px 22px #0003;
+}
+.ticketBrand span {
+  padding: 11px 14px;
+}
+.ticketBrand b {
+  font: 800 12px monospace;
+  letter-spacing: 0.13em;
+  padding: 14px;
+  background: #fff0d7;
+}
+.ticketNumber {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 25px;
+  color: #704334;
+  font: 700 13px monospace;
+  letter-spacing: 0.08em;
+}
+.ticketNumber i {
+  height: 32px;
+  flex: 1;
+  max-width: 49%;
+  background: repeating-linear-gradient(
+    90deg,
+    #301913 0 2px,
+    transparent 2px 4px,
+    #301913 4px 5px,
+    transparent 5px 7px,
+    #301913 7px 11px,
+    transparent 11px 14px,
+    #301913 14px 15px,
+    transparent 15px 16px,
+    #301913 16px 19px,
+    transparent 19px 23px
+  );
+}
+@media (max-width: 930px) {
+  #root .titlePage .titleSpread.cinemaPass {
+    grid-template-columns: 100%;
+    mask: none;
+    border-radius: 16px;
+    background: transparent;
+  }
+  #root .cinemaPass .titleVisual {
+    border: 0;
+    aspect-ratio: 16/9;
+    min-height: 0;
+    mask:
+      radial-gradient(circle 12px at 0 100%, transparent 94%, black) left/51%
+        100% no-repeat,
+      radial-gradient(circle 12px at 100% 100%, transparent 94%, black)
+        right/51% 100% no-repeat;
+  }
+  #root .cinemaPass .titleInfo {
+    border: 0;
+    border-top: 2px dashed #af856e;
+    background: var(--paper);
+    padding: 22px;
+    mask:
+      radial-gradient(circle 12px at 0 0, transparent 94%, black) left/51% 100%
+        no-repeat,
+      radial-gradient(circle 12px at 100% 0, transparent 94%, black) right/51%
+        100% no-repeat;
+  }
+  .ticketNumber {
+    margin-bottom: 16px;
+  }
+  .ticketBrand {
+    top: 12px;
+    left: 12px;
+    font-size: 16px;
+  }
+  .ticketBrand b,
+  .ticketBrand span {
+    padding: 9px;
+  }
+  #root .cinemaPass .titleRecord img {
+    width: 72px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cinemaPass {
+    animation: admit 0.92s cubic-bezier(0.17, 0.77, 0.23, 1) backwards;
+    transform: rotateX(var(--ticketX, 0deg)) rotateY(var(--ticketY, 0deg));
+    transition: transform 0.32s ease-out;
+  }
+  .cinemaPass:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        107deg,
+        transparent 39%,
+        #ffffff42 49%,
+        transparent 59%
+      )
+      var(--lightX, 0%) center/280% 100%;
+    pointer-events: none;
+    animation: scanPass 1.3s ease-out;
+  }
+  .cinemaPass .titleInfo {
+    animation: foldStub 0.85s 0.12s cubic-bezier(0.16, 0.8, 0.22, 1) backwards;
+    transform-origin: left center;
+  }
+  .cinemaPass .ticketBrand {
+    animation: stampIt 0.5s 0.58s backwards;
+  }
+  @keyframes admit {
+    from {
+      opacity: 0;
+      transform: translateY(58px) rotateX(55deg) rotateY(-12deg) rotateZ(-4deg)
+        scale(0.84);
+    }
+  }
+  @keyframes foldStub {
+    from {
+      transform: perspective(1000px) rotateY(-80deg);
+    }
+  }
+  @keyframes stampIt {
+    from {
+      opacity: 0;
+      transform: scale(1.8) rotate(-10deg);
+    }
+    65% {
+      transform: scale(0.94);
+    }
+  }
+  @keyframes scanPass {
+    from {
+      background-position: 100% center;
+    }
+    to {
+      background-position: 0 center;
+    }
+  }
+}
+/* Player hub */
+#root .airport .homeDesk {
+  max-width: 1320px;
+  padding-bottom: 32px;
+}
+#root .homeDesk .winterHome {
+  min-height: clamp(250px, 23vw, 345px);
+  padding: clamp(26px, 3.5vw, 50px);
+  border-radius: 22px;
+}
+#root .homeDesk .winterHome h1 {
+  font-size: clamp(34px, 3.6vw, 60px);
+  margin: 14px 0 22px;
+  text-wrap: balance;
+}
+#root .airport .homeDesk .winterHome .passenger {
+  flex-wrap: wrap;
+}
+#root .deskLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 32px;
+}
+#root .deskLinks section {
+  background: var(--club-panel);
+  border: 1px solid var(--club-line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+#root .deskLinks section:nth-child(-n + 2) {
+  background:
+    linear-gradient(120deg, var(--tint), transparent), var(--club-panel);
+}
+#root .deskLinks section:nth-child(2) {
+  --tint: #f676691c;
+  --mark: #ff907d;
+}
+html[data-theme="light"] #root .deskLinks section:nth-child(2) {
+  --mark: #a52a1e;
+}
+#root .deskLinks a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 22px 24px;
+  color: var(--club-text);
+  text-decoration: none;
+}
+#root .deskLinks strong {
+  font-size: clamp(19px, 2vw, 30px);
+  letter-spacing: -0.045em;
+}
+#root .deskLinks a span {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--club-muted);
+}
+#root .deskLinks a svg {
+  color: var(--mark);
+  flex: none;
+}
+#root .deskLinks .deskDraw {
+  padding-block: 16px;
+  border-top: 1px solid var(--club-line);
+  font-weight: 650;
+  font-size: 15px;
+}
+#root .deskLinks a:hover {
+  background: var(--tint);
+}
+.deskPanel {
+  border-top: 1px solid var(--club-line);
+  padding: 0 4px;
+}
+.deskPanel summary,
+.rewardTrack summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 0;
+}
+.deskPanel summary {
+  justify-content: space-between;
+  font-weight: 650;
+  font-size: 18px;
+  letter-spacing: -0.035em;
+}
+.deskPanel summary:after {
+  content: "+";
+  font: 400 22px monospace;
+  color: var(--mark);
+}
+.deskPanel[open] summary:after {
+  content: "−";
+}
+.deskPanel[open] {
+  padding-bottom: 20px;
+}
+.deskPanel summary::-webkit-details-marker,
+.rewardTrack summary::-webkit-details-marker {
+  display: none;
+}
+.rewardTrack {
+  margin-top: 12px;
+}
+.rewardTrack summary {
+  font-size: 14px;
+  border-bottom: 1px solid var(--club-line);
+}
+.rewardTrack summary span,
+.missionList span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rewardTrack summary strong {
+  font-size: 17px;
+}
+.rewardTrack[open] summary > svg {
+  transform: rotate(180deg);
+}
+.xpMedal {
+  background: var(--source);
+  color: #11231b;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-weight: 850;
+}
+.rewardTrack progress {
+  appearance: none;
+  border: none;
+  background: var(--club-line);
+  height: 7px;
+  flex: 1;
+  border-radius: 20px;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+}
+.rewardTrack progress::-webkit-progress-bar {
+  background: transparent;
+}
+.rewardTrack progress::-webkit-progress-value {
+  background: var(--mark);
+  border-radius: 20px;
+}
+.rewardTrack progress::-moz-progress-bar {
+  background: var(--mark);
+}
+.missionList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 32px;
+  margin: 24px 0;
+}
+.missionList > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px;
+}
+.missionList span {
+  color: var(--mark);
+  font-weight: 750;
+  font-size: 14px;
+}
+#root .missionList small,
+.missionList progress {
+  grid-column: 1/-1;
+}
+#root .homeDesk .missionList small {
+  font: 500 14px/1.5 system-ui !important;
+  letter-spacing: 0 !important;
+  color: var(--club-muted);
+}
+#root .rewardTrack p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 10px 0;
+  color: var(--club-muted);
+}
+#root .rewardTrack a {
+  color: var(--mark);
+}
+#root .airport .endmark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin: 32px auto 0;
+  width: min(92%, 1500px);
+  padding: 26px 0 calc(34px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--club-line);
+  font-size: 13px;
+}
+#root .endmark small {
+  width: 100%;
+  font-size: 12px;
+}
+#root .endmark button {
+  min-height: 42px;
+}
+@media (max-width: 840px) {
+  .missionList {
+    grid-template-columns: 1fr 1fr;
+  }
+  #root .deskLinks a {
+    flex-wrap: wrap;
+    padding: 16px;
+    gap: 8px;
+  }
+  #root .deskLinks a span {
+    width: 100%;
+    order: 3;
+    margin: 0;
+  }
+  #root .deskLinks a svg:last-child {
+    margin-left: auto;
+    width: 18px;
+  }
+  .rewardTrack summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+  }
+  .rewardTrack summary progress {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .rewardTrack summary > svg {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .rewardTrack summary > span:nth-of-type(2) {
+    grid-column: 1/3;
+  }
+  .rewardTrack summary > span:last-of-type {
+    grid-column: 3;
+  }
+}
+@media (max-width: 680px) {
+  #root .homeDesk .winterHome {
+    padding: 139px 18px 18px;
+  }
+  #root .homeDesk .winterHome h1 {
+    font-size: 31px;
+  }
+  #root .homeDesk .winterHome section {
+    max-width: 100%;
+  }
+  #root .deskLinks {
+    gap: 10px;
+  }
+  #root .deskLinks section:nth-child(-n + 2) {
+    grid-column: 1/-1;
+  }
+  #root .deskLinks section:nth-child(-n + 2) a span {
+    width: auto;
+    margin-left: auto;
+    order: 0;
+    font-size: 12px;
+  }
+  #root .deskLinks section:nth-child(-n + 2) a svg:last-child {
+    margin-left: 0;
+  }
+  #root .deskLinks section:nth-child(n + 3) svg:last-child {
+    display: none;
+  }
+  #root .deskLinks .deskDraw {
+    padding-block: 12px;
+    font-size: 14px;
+  }
+  .missionList {
+    grid-template-columns: 1fr;
+  }
+  .rewardTrack summary {
+    font-size: 12px;
+  }
+  .rewardTrack summary strong {
+    font-size: 15px;
+  }
+  #root .airport .endmark {
+    justify-content: start;
+    gap: 12px 18px;
+  }
+  #root .endmark span {
+    width: 100%;
+  }
+}
+/* Collections */
+#root .airport .showMast {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+#root .airport :is(.showMast, .gameMast) h1 {
+  font: 800 clamp(32px, 3.5vw, 56px)/1.07 system-ui;
+  letter-spacing: -0.065em;
+  margin: 0 auto 0 0;
+  color: var(--club-text);
+}
+#root .showMast :is(a, button),
+#root .marquee .filmButtons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 12px 16px;
+  border-radius: 13px;
+  text-decoration: none;
+  background: var(--tint);
+  color: var(--mark);
+}
+#root .showMast button {
+  background: var(--source);
+  color: #271313;
+}
+#root .marquee .filmButtons a {
+  background: #170e1188;
+  color: #fff;
+  border: 1px solid #fff5;
+}
+#root .marquee .filmButtons {
+  flex-wrap: wrap;
+}
+#root .airport .theatre .marquee {
+  min-height: clamp(335px, 28vw, 475px);
+  padding: 42px 5% 80px;
+  justify-content: flex-start;
+  gap: 4%;
+  border-radius: 20px;
+  flex-direction: row;
+}
+#root .airport .theatre .ticketPoster {
+  width: clamp(144px, 13vw, 216px);
+  transform: perspective(800px) rotateY(10deg);
+  border: 1px solid #fff5;
+}
+#root .airport .theatre .filmInfo {
+  width: min(600px, 65%);
+  margin: 0;
+}
+#root .theatre .filmInfo h2 {
+  font: 800 clamp(32px, 3.8vw, 62px)/1.02 system-ui;
+  letter-spacing: -0.055em;
+  color: #fff7ee;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+#root .theatre .titleArt {
+  max-height: 102px;
+  max-width: 100%;
+}
+#root .theatre .filmInfo .plot,
+#root .airport .gameStory .gameSummary {
+  -webkit-line-clamp: 2;
+}
+#root .theatre .turnFilm {
+  gap: 14px;
+}
+#root .airport .cinemaBrowse .filmTop h2 {
+  font-weight: 800;
+  font-family: inherit;
+}
+#root .airport .screenRow > h3 {
+  font: 700 21px system-ui;
+  letter-spacing: -0.04em;
+}
+#root .airport .posterWall,
+#root .airport .gameArchive .cinema-grid:not(.cinema-list) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(185px, 100%), 1fr));
+  gap: 28px 18px;
+  align-items: start;
+}
+#root .airport .posterWall .sf-card {
+  display: block;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  min-width: 0;
+  width: 100%;
+}
+#root .airport .posterWall .sf-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2/3;
+  margin: 0 0 13px;
+  box-shadow: 0 6px 12px #0002;
+}
+#root .airport .posterWall .sf-card h3,
+#root .gameArchive .cinema-grid:not(.cinema-list) .film-caption h3 {
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  margin: 0 0 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+}
+#root .airport .posterWall .sf-card .filmGenre {
+  display: none;
+}
+#root .airport .posterWall .sf-card p {
+  font-size: 13px;
+  color: var(--club-muted);
+}
+#root .airport .posterWall .sf-card .sf-card-status {
+  color: white;
+  background: #170d13ce;
+  left: 9px;
+  bottom: 10px;
+  right: auto;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+#root .airport .gameArchive .cinema-grid:not(.cinema-list) .film-art {
+  aspect-ratio: 4/5;
+  margin-bottom: 13px;
+}
+#root .gameArchive .cinema-grid:not(.cinema-list) .film-card {
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+}
+#root .gameArchive .gameControls {
+  gap: 14px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--club-line);
+}
+#root .gameArchive .collection-chips {
+  flex: 1 1 100%;
+  border-bottom: 1px solid var(--club-line);
+  padding-bottom: 12px;
+}
+#root .gameArchive .cinema-view button {
+  border-radius: 50%;
+  min-width: 38px;
+  min-height: 38px;
+}
+#root .gameArchive .filtered-collection .shelf-heading h2 {
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#root .gameArchive .filtered-collection h2 span {
+  white-space: nowrap;
+}
+#root .gameArchive .cinema-tools {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+#root .airport .gameBill {
+  min-height: clamp(350px, 27vw, 500px);
+  padding: 54px 5% 80px;
+  border-radius: 20px;
+}
+#root .airport .gameBill .gamePrint {
+  width: calc(16% * var(--coverSize));
+  max-width: 42%;
+  order: 2;
+  transform: perspective(860px) rotateY(-14deg) rotateZ(3deg);
+}
+#root .airport .gameBill .gameStory {
+  margin-right: auto;
+}
+#root .airport .gameStory h2 {
+  font-size: clamp(32px, 3.6vw, 60px);
+}
+#root .airport .gameBill .gamePrint:hover,
+#root .airport .theatre .ticketPoster:hover {
+  transform: perspective(860px) rotateY(0) scale(1.04);
+}
+#root .airport .gameMast {
+  flex-wrap: wrap;
+}
+#root .airport .gameMast .findNext {
+  font-size: 15px;
+}
+#root .airport .airnav nav a {
+  white-space: nowrap;
+}
+#root .airport .endmark .brandPair img {
+  max-width: 145px;
+}
+#root .airport .endmark .brandPair {
+  width: 145px;
+}
+@media (max-width: 760px) {
+  #root .airport .gameMast h1 {
+    flex: 1 1 55%;
+    font-size: clamp(24px, 7vw, 33px);
+  }
+  #root .airport .showMast h1 {
+    flex-basis: 100%;
+  }
+  #root .airport .showMast :is(a, button) {
+    flex: 1;
+    font-size: 14px;
+    padding: 10px;
+  }
+  #root .airport .gameMast :is(.randomPlay, .findNext) {
+    font-size: 14px;
+    min-height: 44px;
+    flex: 1 1 42%;
+    white-space: nowrap;
+    justify-content: center;
+  }
+  #root .airport .theatre .marquee,
+  #root .airport .gameBill {
+    padding: 26px 17px 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 310px;
+  }
+  #root .airport .gameBill {
+    padding-top: 62px;
+  }
+  #root .airport .gameBill .gamePrint {
+    width: calc(31% * var(--coverSize));
+    order: 0;
+  }
+  #root .airport .gameBill .gameStory {
+    margin: auto;
+    width: 100%;
+    flex: 0 1 auto;
+  }
+  #root .airport .theatre .ticketPoster {
+    width: 94px;
+  }
+  #root .airport .theatre .filmInfo {
+    width: 100%;
+  }
+  #root .theatre .filmInfo .plot,
+  #root .airport .gameStory .gameSummary {
+    display: none;
+  }
+  #root .theatre .filmInfo h2,
+  #root .airport .gameStory h2 {
+    font-size: 29px;
+    margin: 12px 0;
+  }
+  #root .airport .gameBill .gameStory button,
+  #root .marquee .filmButtons :is(button, a) {
+    font-size: 13px;
+    padding: 10px;
+    min-height: 44px;
+  }
+  #root .marquee .filmButtons a {
+    border: none;
+    background: transparent;
+  }
+  #root .airport .posterWall,
+  #root .airport .gameArchive .cinema-grid:not(.cinema-list) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+  #root .gameArchive .cinema-tools {
+    gap: 8px;
+  }
+  #root .gameArchive .cinema-tools .cinema-sort {
+    flex: 1 1 95px;
+    padding-inline: 8px;
+  }
+  #root .gameArchive .cinema-tools .cinema-search {
+    flex-basis: 100%;
+  }
+  #root .gameArchive .cinema-tools .cinema-view button {
+    min-width: 32px;
+    min-height: 34px;
+  }
+  #root .gameArchive .film-status {
+    font-size: 10px;
+    padding: 5px;
+    white-space: nowrap;
+  }
+  #root .airport .filmFilters > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #root .airport .filmFilters button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  #root .airport .airnav nav[data-open="true"] {
+    max-height: calc(100dvh - 110px - env(safe-area-inset-top));
+    overflow: auto;
+  }
+  #root .airport :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root
+    .airport
+    :is(
+      .gameBill .gamePrint,
+      .theatre .ticketPoster,
+      .cinemaPass .titleRecord img
+    ) {
+    transform: none;
+    transition: none;
+  }
+}
+#root .cinemaPass .ticketBrand {
+  z-index: 1;
+  pointer-events: none;
+}
+#root .cinemaPass .titleVisual .stillSwitch {
+  z-index: 2;
+}
+#root .airport .gameArchive .cinema-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 760px) {
+  #root .airport .gameArchive .cinema-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 1100px) and (max-width: 1250px) {
+  #root .airport .airnav nav a {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+}
