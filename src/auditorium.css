@@ -1,0 +1,236 @@
+#root .airport .theatre.auditorium {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  perspective: 1100px;
+  background: radial-gradient(ellipse at 50% 0, #6d202c, #1c0c14 62%, #09050a);
+  padding: clamp(14px, 1.65vw, 29px) 3.8% clamp(56px, 5vw, 86px);
+}
+.auditorium .cinemaScreen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 6px #0c0709,
+    0 0 0 7px #c797613f,
+    0 4px 44px #ffac7145;
+  animation: cinemaEnterZoom 1.45s cubic-bezier(0.15, 0.72, 0.2, 1) both;
+}
+#root .airport .auditorium .marquee {
+  border-radius: 0;
+  padding-inline: 4.5%;
+}
+#root .airport .auditorium .turnFilm {
+  z-index: 2;
+}
+.auditorium .houseLights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: cinemaEnterLight 1.6s both;
+  background:
+    linear-gradient(108deg, transparent 20%, #fff1cd16 32%, transparent 45%),
+    linear-gradient(-108deg, transparent 24%, #fff1cd18 38%, transparent 55%);
+  mix-blend-mode: screen;
+}
+.auditorium .velvet {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50.15%;
+  z-index: 3;
+  pointer-events: none;
+  transform: translateX(-93.5%);
+  animation: cinemaEnterDrape 1.4s cubic-bezier(0.65, 0.03, 0.18, 1) both;
+  box-shadow: 8px 0 26px #090007aa;
+  background:
+    linear-gradient(180deg, #2c030994, transparent 24%, #0b000688 89%, #130309),
+    repeating-linear-gradient(
+      93deg,
+      #270009 0%,
+      #6c091e 1.6%,
+      #aa1733 3.6%,
+      #6f0920 5%,
+      #2a010f 7%,
+      #120008 8%,
+      #430212 9%
+    );
+  border-right: 3px double #e7bb67;
+}
+.auditorium .rightWing {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1) translateX(-93.5%);
+  --side: -1;
+}
+.auditorium .velvet:after {
+  content: "";
+  position: absolute;
+  bottom: 12%;
+  right: 0;
+  left: 0;
+  height: 6px;
+  border-block: 1px solid #e9b55f;
+  background: linear-gradient(90deg, #a66d2b, #f9ce6b, #ac782f);
+  opacity: 0.85;
+}
+.auditorium .seatBanks {
+  position: absolute;
+  z-index: 4;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: clamp(48px, 4.5vw, 78px);
+  pointer-events: none;
+  animation: cinemaEnterSeats 1.4s cubic-bezier(0.27, 0.7, 0.18, 1) both;
+  perspective: 360px;
+  background: linear-gradient(180deg, transparent, #130a10);
+}
+.seatBanks > div {
+  position: absolute;
+  inset: 0 -2%;
+  display: flex;
+  justify-content: space-between;
+  transform-origin: center bottom;
+}
+.seatBanks > div:nth-child(2) {
+  top: 25%;
+  transform: translateZ(39px);
+  filter: brightness(0.76);
+}
+.seatBanks > div:nth-child(3) {
+  top: 57%;
+  transform: translateZ(80px);
+  filter: brightness(0.56);
+}
+.seatBanks span {
+  display: flex;
+  width: 46%;
+  gap: 3px;
+}
+.seatBanks span i {
+  position: relative;
+  flex: 1;
+  border-radius: 40% 40% 12% 12%;
+  border-top: 2px solid #d5766e;
+  background: linear-gradient(#8b1e34, #3d0817 55%, #190912);
+  box-shadow:
+    inset 4px 0 6px #180208c9,
+    inset -5px 0 7px #1b0008;
+}
+.seatBanks span i:after {
+  content: "";
+  position: absolute;
+  inset: 9% 11%;
+  border-top: 1px solid #ffdfb659;
+  border-radius: 38%;
+}
+.seatBanks span:first-child i:last-child:before,
+.seatBanks span:last-child i:first-child:before {
+  content: "";
+  position: absolute;
+  top: 13%;
+  left: -7px;
+  width: 4px;
+  height: 4px;
+  background: #ffe09c;
+  box-shadow: 0 0 8px #ffb330;
+  border-radius: 50%;
+}
+.seatBanks span:first-child i:last-child:before {
+  left: auto;
+  right: -7px;
+}
+#root .airport .auditorium .replayEntrance {
+  position: absolute;
+  left: calc(3.8% + 15px);
+  bottom: calc(clamp(56px, 5vw, 86px) + 15px);
+  display: grid;
+  place-items: center;
+  color: #fff9ee;
+  background: #120b0bd9;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  z-index: 2;
+}
+#root .airport .auditorium .replayEntrance:hover {
+  background: #6a1924;
+}
+@keyframes cinemaEnterDrape {
+  0% {
+    transform: scaleX(var(--side, 1)) translateX(0);
+  }
+  100% {
+    transform: scaleX(var(--side, 1)) translateX(-93.5%);
+  }
+}
+@keyframes cinemaEnterZoom {
+  from {
+    transform: translate3d(0, -5%, -470px) rotateX(9deg);
+    filter: brightness(0.45);
+  }
+  to {
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes cinemaEnterLight {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+@keyframes cinemaEnterSeats {
+  from {
+    transform: translate3d(0, -85%, 130px) scale(1.24);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  #root .airport .theatre.auditorium {
+    border-radius: 16px;
+  }
+  #root .airport .auditorium .marquee {
+    padding-inline: 14px;
+  }
+  #root .airport .auditorium .turnFilm {
+    right: 10px;
+    left: auto;
+    bottom: 12px;
+    transform: none;
+    gap: 6px;
+  }
+  #root .airport .auditorium .replayEntrance {
+    left: calc(3.8% + 10px);
+  }
+  #root .airport .showMast {
+    gap: 6px;
+  }
+  #root .airport .showMast :is(a, button) {
+    padding: 10px 6px;
+    gap: 5px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .seatBanks span i:nth-child(n + 6):not(:last-child) {
+    display: none;
+  }
+  .auditorium .velvet {
+    background-size: 190% 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auditorium :is(.velvet, .cinemaScreen, .houseLights, .seatBanks) {
+    animation: none;
+  }
+  .auditorium .houseLights,
+  #root .airport .auditorium .replayEntrance {
+    display: none;
+  }
+}

@@ -1,10 +1,11 @@
+import Auditorium from './Auditorium'
 import WatchNext from './WatchNext'
 import Brand from './Brand'
 import {Picture} from './BannerArt'
 import {tilt,resetTilt} from './depth'
 import Feature,{visit,useRestore} from './Feature'
 import {useEffect,useRef,useState} from 'react';
-import {Film,Plus,Search,X,Pencil,Star,ArrowLeft,Sun,Moon,Snowflake,Clapperboard,LibraryBig,Tv,Bookmark,CheckCheck,Pause,ArrowUpRight,Sparkles} from 'lucide-react';
+import {Ticket,Film,Plus,Search,X,Pencil,Star,ArrowLeft,Sun,Moon,Snowflake,Clapperboard,LibraryBig,Tv,Bookmark,CheckCheck,Pause,ArrowUpRight,Sparkles} from 'lucide-react';
 import {supabase} from './supabase';
 import {Snowfall,HolidayLights,SantaSleigh,ChristmasScene} from './Holiday';
 import {Snowman} from './WinterDecor';
@@ -42,7 +43,7 @@ export default function ScreenFile({userId}:{userId:string}){
  return <div className={`screenfile ${effects?'':'sf-still'}`}>{effects&&<Snowfall/>}<header className="sf-header"><a className="christmas-wordmark" href="#screenfile"><Brand screen/></a><nav className="club-screen-nav" aria-label="Main navigation"><a href="#dashboard">Dashboard</a><a href="#games">Games</a><a className="active" href="#screenfile">ScreenFile</a><a href="#blogs">Journal</a></nav><div className="sf-header-actions"><a className="screen-switch" href="#games"><ArrowLeft size={15}/>SaveFile</a><button className="icon-button" aria-label="Toggle Christmas animations" aria-pressed={effects} onClick={()=>{setEffects(!effects);localStorage.setItem('screenfile-effects',effects?'off':'on')}}><Snowflake size={19}/></button><button className="icon-button" aria-label="Toggle light and dark mode" onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={19}/>:<Moon size={19}/>}</button></div><HolidayLights/></header>
  {target==='discover'&&<WatchNext items={items} loading={loading} error={loadError} retry={load} tmdb={tmdb} convert={fromTMDB} save={persist}/>}
  {target&&target!=='discover'&&(selected?<><Feature key={selected.id} entry={selected} status={labels[selected.status]} edit={()=>{setError('');setDraft({...selected})}} others={items.filter(x=>x.id!==target)} remove={remove}/>{error&&!draft&&<p role="alert">{error}</p>}</>:<main className="terminal">{loading?'Loading…':loadError||'Title unavailable.'} <a href="#screenfile">Back to ScreenFile</a></main>)}
- <div className="sf-workspace" hidden={!!target}><main className="sf-main"><div className="showMast"><h1>My cinema</h1><a href="#screenfile/discover"><Sparkles size={17}/>Discover</a><button onClick={add}><Plus size={18}/>Add a title</button></div><section className="theatre" aria-label="Cinema spotlight">
+ <div className="sf-workspace" hidden={!!target}><main className="sf-main"><div className="showMast"><h1>My cinema</h1><a href="#screenfile/passport"><Ticket size={18}/>Passport</a><a href="#screenfile/discover"><Sparkles size={17}/>Discover</a><button onClick={add}><Plus size={18}/>Add a title</button></div><Auditorium>
  <div className="marquee" key={featured?.id}>
  {featured?.backdrop&&<Picture url={featured.backdrop} className="still"/>}
  {featured?.poster&&<Art className="ticketPoster" url={featured.poster} title={featured.title}/>}
@@ -54,7 +55,7 @@ export default function ScreenFile({userId}:{userId:string}){
  <a href="#screenfile/discover">What should I watch next? ↗</a></div></div>
  </div>
  {items.length>1&&<div className="turnFilm"><button aria-label="Previous title" onClick={()=>step(-1)}>←</button><span aria-live="polite">{index+1} / {items.length}</span><button aria-label="Next title" onClick={()=>step(1)}>→</button></div>}
- </section>
+ </Auditorium>
  <section className="cinemaBrowse">
  <div className="filmTop"><h2>Collection</h2>
  <label><Search size={18}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your cinema" aria-label="Find in your screen collection"/></label></div>

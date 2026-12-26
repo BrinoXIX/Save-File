@@ -361,6 +361,7 @@ export function Passport({
               Download PNG
             </button>
             <a href="#dashboard">Edit profile &amp; banner ↗</a>
+            <a href="#screenfile/passport">ScreenFile Passport ↗</a>
           </div>
           {error && (
             <p role="status">

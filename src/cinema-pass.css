@@ -1,0 +1,175 @@
+#root .airport .cinemaPassportPage {
+  width: min(92%, 1420px);
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 65px) 0 10vh;
+  color: var(--club-text);
+}
+.cinemaPassportPage nav,
+.cinemaPassportPage a,
+.cinemaPassportPage small,
+.stubControls,
+.cinemaPassportPage button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 750;
+}
+.cinemaPassportPage nav {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.cinemaPassportPage nav a {
+  min-height: 44px;
+}
+.cinemaPassportPage nav a:hover {
+  text-decoration: underline;
+}
+.boxOffice {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) 1fr;
+  align-items: center;
+  gap: 6%;
+  margin-top: clamp(35px, 6vw, 110px);
+}
+.ticketHolder {
+  perspective: 1400px;
+  position: relative;
+  min-width: 0;
+  container-type: inline-size;
+  animation: issueCinemaPass 0.85s cubic-bezier(0.19, 1, 0.35, 1);
+}
+.ticketHolder > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+}
+.cinemaFlip {
+  transform-style: preserve-3d;
+  transition: transform 0.78s cubic-bezier(0.3, 0.8, 0.18, 1);
+  aspect-ratio: 1440/828;
+  transform: rotateY(6deg) rotateZ(-3deg);
+}
+.cinemaFlip[data-back="true"] {
+  transform: rotateY(180deg) rotateZ(1deg);
+}
+.cinemaFlip canvas,
+.ticketReverse {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  filter: drop-shadow(0 16px 17px #18000942);
+}
+.cinemaFlip canvas {
+  transform: translateZ(1px);
+}
+.ticketReverse {
+  transform: rotateY(180deg);
+  background: #ff8867;
+  color: #24151a;
+  border-radius: 2.5cqw;
+  padding: 5cqw;
+  display: grid;
+  align-content: space-around;
+  mask:
+    radial-gradient(circle at 17% 0, transparent 2.35cqw, black 2.5cqw) top/100%
+      51% no-repeat,
+    radial-gradient(circle at 17% 100%, transparent 2.35cqw, black 2.5cqw)
+      bottom/100% 51% no-repeat;
+}
+.ticketReverse strong {
+  font: 800 6cqw/1 system-ui;
+  letter-spacing: -0.055em;
+  padding-bottom: 3cqw;
+  border-bottom: 2px dashed currentColor;
+}
+.ticketReverse dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3cqw;
+  margin: 0;
+}
+.ticketReverse dt {
+  font: 700 3cqw/1.5 monospace;
+}
+.ticketReverse dd {
+  margin: 0;
+  font: 800 4.6cqw/1.3 system-ui;
+  letter-spacing: -0.05em;
+}
+.cinemaPassportPage small {
+  font: 800 13px monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+#root .airport .cinemaPassportPage h1 {
+  font: 800 clamp(44px, 5vw, 82px)/1 system-ui;
+  letter-spacing: -0.068em;
+  margin: 16px 0;
+  color: inherit;
+}
+.cinemaPassportPage p {
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 38ch;
+}
+.stubControls {
+  flex-wrap: wrap;
+  margin-top: 23px;
+}
+#root .cinemaPassportPage button {
+  border: 1px solid #91888780;
+  padding: 14px 17px;
+  border-radius: 14px;
+  color: inherit;
+  font-size: 15px;
+}
+#root .cinemaPassportPage button:last-child {
+  background: #ff916c;
+  border-color: transparent;
+  color: #26141b;
+}
+@keyframes issueCinemaPass {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translateZ(-240px) rotateX(32deg)
+      rotateY(-22deg) translateY(60px);
+  }
+}
+@media (max-width: 920px) {
+  .boxOffice {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    max-width: 650px;
+    margin-inline: auto;
+  }
+  .cinemaFlip {
+    transform: rotateZ(-2deg);
+  }
+  #root .airport .cinemaPassportPage h1 {
+    font-size: clamp(32px, 8vw, 52px);
+  }
+  .cinemaPassportPage p {
+    font-size: 15px;
+  }
+  #root .cinemaPassportPage button {
+    font-size: 14px;
+    justify-content: center;
+    padding: 13px 11px;
+  }
+  .cinemaPassportPage nav {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticketHolder {
+    animation: none;
+  }
+  .cinemaFlip {
+    transition: none;
+  }
+}

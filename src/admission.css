@@ -1,0 +1,577 @@
+#root .admission {
+  --ink: #fffaf1;
+  --sub: #c3c1bc;
+  --paper: #1c1d21;
+  --accent: #ffd056;
+  --rule: #414146;
+  --field: #101114;
+  --focus: #ffc73a;
+  --gap: 16px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(clamp(15px, 3vh, 36px) + env(safe-area-inset-top))
+    max(5vw, env(safe-area-inset-right))
+    calc(16px + env(safe-area-inset-bottom)) max(5vw, env(safe-area-inset-left));
+  background: #0d0e10;
+  color: #fffaf1;
+  color-scheme: dark;
+  overflow: clip;
+}
+#root .admission[data-product="cinema"] {
+  --ink: #281b19;
+  --sub: #67554e;
+  --paper: #fff4de;
+  --field: #fffdf7;
+  --rule: #c8bba3;
+  --accent: #ff7957;
+  --focus: #9c331c;
+}
+.accessScenery,
+.accessScenery > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.accessScenery {
+  z-index: -1;
+  overflow: hidden;
+  background: #0d0e10;
+}
+.accessScenery > div {
+  inset: -14px 13% -14px -14px;
+  background: var(--login-art, url("/lodge.webp")) center 42% / cover no-repeat;
+  transform: translate3d(var(--drift, 0), var(--rise, 0), 0);
+  transition: transform 0.75s ease-out;
+}
+[data-product="cinema"] .accessScenery > div {
+  background-image: var(--login-art, url("/cinema.webp"));
+}
+.accessScenery:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 28%, #0d0e1080 55%, #0d0e10 82%),
+    linear-gradient(#08080bbc, transparent 26%, transparent 47%, #08080bd6 95%);
+}
+.accessScenery > i {
+  inset: -140px 0 0;
+  background:
+    radial-gradient(circle, #fff9 1px, transparent 2px) 0 0/125px 140px,
+    radial-gradient(circle, #fff7 1.5px, transparent 2.5px) 15px 0/211px 210px;
+  animation: passSnow 15s linear infinite;
+}
+@keyframes passSnow {
+  to {
+    background-position:
+      0 140px,
+      15px 210px;
+  }
+}
+.accessTop,
+.accessStage,
+.accessCopyright {
+  width: min(100%, 1550px);
+  margin-inline: auto;
+}
+#root .accessTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#root .accessTop .brandPair {
+  display: block;
+  width: clamp(126px, 15vw, 205px);
+}
+#root .accessTop .brandPair img {
+  width: 100%;
+  height: clamp(30px, 3vw, 44px);
+  object-fit: contain;
+  object-position: left;
+}
+#root .accessTop .brandPair .boneLogo {
+  display: block !important;
+}
+#root .accessTop .brandPair .inkLogo {
+  display: none !important;
+}
+#root .accessTop a {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #fff4;
+  background: #161519bb;
+  border-radius: 50px;
+  padding: 0 17px;
+  height: 43px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #fff;
+}
+.accessTop a svg:first-child {
+  margin-right: 9px;
+  color: var(--accent);
+}
+.accessTop a svg:last-child {
+  margin-left: 7px;
+}
+.accessTop a span {
+  margin-right: 0.28em;
+}
+#root .accessTop a:hover {
+  background: #323035;
+}
+.accessStage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr min(48%, 500px);
+  align-items: center;
+  gap: 3vw;
+  padding: 22px 0;
+  perspective: 1400px;
+}
+.accessCaption {
+  align-self: end;
+  padding-bottom: 5vh;
+  animation: passRise 0.75s both;
+}
+.accessCaption span,
+.passStrip,
+.passStub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  font:
+    700 12px/1.2 ui-monospace,
+    monospace;
+  letter-spacing: 0.15em;
+}
+#root .accessCaption h2 {
+  color: inherit;
+  margin: 15px 0 0;
+  font:
+    800 clamp(48px, 6.2vw, 110px)/1.04 "Manrope",
+    sans-serif;
+  letter-spacing: -0.075em;
+}
+.accessCaption em {
+  color: var(--accent);
+  font-style: normal;
+}
+#root .accessCopyright {
+  color: #c4c3c6;
+  font-size: 12px;
+}
+.accessPass {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 25px;
+  box-shadow:
+    0 1px 0 1px #ffffff30 inset,
+    0 7px 0 #303035,
+    0 30px 75px #0008;
+  animation: passRise 0.68s cubic-bezier(0.16, 0.84, 0.25, 1) both;
+}
+@keyframes passRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, -140px) rotateY(-18deg) rotateX(9deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.passStrip,
+.passStub {
+  padding: 16px 7%;
+  color: var(--accent);
+  border-bottom: 1px solid var(--rule);
+}
+.passStrip b {
+  margin-left: auto;
+  font-size: 11px;
+}
+[data-product="cinema"] .accessPass {
+  color-scheme: light;
+  border-radius: 15px;
+  box-shadow:
+    0 4px 0 #c7aa82,
+    0 25px 64px #0008;
+  mask:
+    radial-gradient(circle at 0 calc(100% - 58px), transparent 10px, black 11px)
+      left/51% 100% no-repeat,
+    radial-gradient(
+        circle at 100% calc(100% - 58px),
+        transparent 10px,
+        black 11px
+      )
+      right/51% 100% no-repeat;
+  animation-name: passIssue;
+}
+@keyframes passIssue {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48px, -120px) rotateX(25deg) rotateZ(5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-product="cinema"] .passStrip {
+  background: var(--accent);
+  color: var(--ink);
+  border: 0;
+}
+.passStub {
+  height: 58px;
+  border: 0;
+  border-top: 2px dashed #9d8769;
+  justify-content: space-between;
+  color: var(--ink);
+  font-size: 10px;
+}
+.passStub i {
+  width: 45%;
+  height: 26px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 9px,
+    currentColor 9px 13px,
+    transparent 13px 15px,
+    currentColor 15px 16px,
+    transparent 16px 18px
+  );
+}
+.passBody {
+  padding: clamp(23px, 3.6vh, 40px) 7%;
+  overflow-wrap: anywhere;
+}
+#root .passBody h1 {
+  font:
+    800 clamp(32px, 3.4vw, 48px)/1.08 "Manrope",
+    sans-serif;
+  letter-spacing: -0.065em;
+  color: inherit;
+  margin: 0;
+}
+#root .passBody p {
+  font:
+    500 15px/1.42 "DM Sans",
+    sans-serif;
+  color: var(--sub);
+  margin: 0;
+}
+#root .passBody > p {
+  margin: 8px 0 23px;
+}
+#root .passBody form,
+.accessFields {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.accessFields {
+  animation: passFold 0.4s ease-out;
+  transform-origin: center top;
+}
+@keyframes passFold {
+  from {
+    opacity: 0.3;
+    transform: perspective(800px) rotateX(-12deg) translateY(8px);
+  }
+}
+#root .passBody button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 0;
+  gap: 8px;
+}
+#root .accessPass :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.accessTabs {
+  background: var(--field);
+  padding: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 13px;
+}
+#root .accessTabs button {
+  height: 39px;
+  border-radius: 10px;
+  color: var(--sub);
+}
+#root .accessTabs button[aria-pressed="true"],
+#root .passBody .accessSubmit {
+  background: var(--accent);
+  color: #211910;
+}
+#root .passBody label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+#root .passBody input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  height: 49px;
+  padding: 0 13px;
+  font-size: 16px;
+  font-weight: 450;
+  background: var(--field);
+  color: inherit;
+  border-radius: 11px;
+  border: 1px solid var(--rule);
+  box-shadow: none;
+}
+#root .passBody input::placeholder {
+  color: var(--sub);
+  opacity: 0.85;
+}
+.secretField {
+  min-width: 0;
+}
+.secretField > div {
+  position: relative;
+  margin-top: 6px;
+}
+#root .passBody .secretField input:not([type="checkbox"]) {
+  padding-right: 44px;
+}
+#root .passBody .secretField button {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  width: 42px;
+  height: 100%;
+  color: var(--sub);
+}
+#root .passBody .accessSubmit {
+  height: 49px;
+  border-radius: 12px;
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+#root .passBody .accessSubmit:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+#root .passBody .accessReset {
+  min-height: 30px;
+  color: var(--sub);
+  justify-self: center;
+}
+.accessReset:hover {
+  text-decoration: underline;
+}
+.accessPair,
+.accessSecrets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28%;
+  gap: 13px;
+}
+.accessSecrets {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#root .passBody .accessPolicy label {
+  display: flex;
+  align-items: center;
+  font-weight: 550;
+  gap: 9px;
+  margin-top: 9px;
+}
+.accessPolicy input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--focus);
+}
+.accessPolicy summary {
+  cursor: pointer;
+  font-weight: 650;
+  text-decoration: underline;
+}
+#root .accessPolicy p {
+  font-size: 14px;
+  margin-block: 9px;
+}
+#root .passBody p.passError {
+  color: #ff9e91;
+}
+#root [data-product="cinema"] .passBody p.passError {
+  color: #a42118;
+}
+#root .accessPass[data-joining="true"] {
+  --gap: 12px;
+}
+#root .accessPass[data-joining="true"] .passBody {
+  padding-block: 20px;
+}
+#root .accessPass[data-joining="true"] .passBody > p {
+  margin-bottom: 14px;
+}
+@media (max-height: 830px) and (min-width: 801px) {
+  #root .admission {
+    padding-block: 12px;
+  }
+  .accessStage {
+    padding: 12px 0 16px;
+  }
+  .passStrip {
+    padding-block: 10px;
+  }
+  #root .accessPass[data-joining="true"] {
+    --gap: 9px;
+  }
+  #root
+    .accessPass[data-joining="true"]
+    .passBody
+    input:not([type="checkbox"]) {
+    height: 40px;
+  }
+  #root .accessPass[data-joining="true"] .passBody h1 {
+    font-size: 32px;
+  }
+  #root .accessPass[data-joining="true"] .passBody > p {
+    margin: 4px 0 9px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 800px) {
+  #root .admission {
+    padding-inline: max(4vw, env(safe-area-inset-left))
+      max(4vw, env(safe-area-inset-right));
+    --gap: 13px;
+  }
+  .accessStage {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 480px;
+    align-content: center;
+    gap: 14px;
+    padding-top: clamp(52px, 10svh, 108px);
+  }
+  .accessScenery {
+    height: clamp(385px, 56svh, 580px);
+  }
+  .accessScenery > div {
+    right: -14px;
+    background-position: 50% 35%;
+  }
+  .accessScenery:after {
+    background: linear-gradient(
+      #000a,
+      transparent 24%,
+      #0d0e10af 50%,
+      #0d0e10 99%
+    );
+  }
+  .accessCaption {
+    padding: 0 5px;
+  }
+  .accessCaption span {
+    font-size: 10px;
+  }
+  #root .accessCaption h2 {
+    font-size: clamp(38px, 9vw, 55px);
+    margin-top: 5px;
+  }
+  #root .accessTop a {
+    padding: 0 12px;
+    height: 40px;
+    font-size: 13px;
+  }
+  .accessTop a span {
+    display: none;
+  }
+  .passStrip {
+    padding: 12px 6%;
+    font-size: 11px;
+  }
+  .passBody {
+    padding: 21px 6%;
+  }
+  #root .passBody > p {
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  #root .accessCopyright {
+    text-align: center;
+  }
+  .passStub {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+}
+@media (max-width: 480px) {
+  .accessSecrets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .admission * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .accessScenery > div {
+    transform: none;
+  }
+}
+#root .admission .accessScenery .bauble {
+  inset: 15% auto auto 28%;
+  z-index: 1;
+  width: clamp(55px, 5.6vw, 100px);
+}
+@media (max-width: 800px) {
+  #root .admission .accessScenery .bauble {
+    inset: 95px 10% auto auto;
+    width: 49px;
+    transform-origin: 50% -92px;
+  }
+  #root .admission .accessStage {
+    flex: 0 0 auto;
+  }
+  #root .admission .accessCopyright {
+    margin-top: auto;
+  }
+}
+@media (max-height: 830px) and (min-width: 801px) {
+  #root .accessPass[data-joining="true"] .accessFields {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+  }
+  #root .accessPass[data-joining="true"] .accessFields > :nth-child(n + 3) {
+    grid-column: 1/-1;
+  }
+  #root .accessPass[data-joining="true"] .accessPair {
+    grid-template-columns: 1fr 76px;
+    gap: 7px;
+  }
+  #root .accessPass[data-joining="true"] .accessFields label {
+    font-size: 13px;
+  }
+}
+@media (max-width: 980px) and (min-width: 801px) {
+  #root .accessStage {
+    grid-template-columns: 1fr 410px;
+  }
+}

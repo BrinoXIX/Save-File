@@ -84,9 +84,11 @@ export default function Dock({
     [search, find] = useState(false);
   const screen = route.startsWith("#screenfile");
   const current =
-    route === "#screenfile/discover"
-      ? "discover"
-      : route.slice(1).split(/[/?]/)[0];
+    route === "#screenfile/passport"
+      ? "passport"
+      : route === "#screenfile/discover"
+        ? "discover"
+        : route.slice(1).split(/[/?]/)[0];
   const root = useRef<HTMLElement>(null),
     toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -123,7 +125,11 @@ export default function Dock({
     <a
       key={key}
       aria-current={key === current ? "page" : undefined}
-      href={key === "discover" && screen ? "#screenfile/discover" : "#" + key}
+      href={
+        screen && (key === "discover" || key === "passport")
+          ? "#screenfile/" + key
+          : "#" + key
+      }
       onClick={() => menu(false)}
     >
       <Mark name={key} />
@@ -153,7 +159,11 @@ export default function Dock({
           <a href="#inbox" aria-label="Notifications">
             <Mail />
           </a>
-          <a className="avi" href="#passport" aria-label="My passport">
+          <a
+            className="avi"
+            href={screen ? "#screenfile/passport" : "#passport"}
+            aria-label="My passport"
+          >
             {avatar}
           </a>
           <button
