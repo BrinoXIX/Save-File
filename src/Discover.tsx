@@ -207,6 +207,7 @@ export default function Discover({ uid }: { uid: string }) {
   }
   return (
     <main className="drawPage">
+      <nav className="pickSwitch" aria-label="Discover"><a href="#discover" aria-current="page">Games</a><a href="#screenfile/discover">Movies &amp; series</a></nav>
       <section className="drawHead">
         <Dices className="drawMark" aria-hidden="true" />
         <small>SAVEFILE　 /　 DISCOVER</small>

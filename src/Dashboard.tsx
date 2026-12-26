@@ -19,6 +19,7 @@ import Library from './Library'
 import {lazy,Suspense} from 'react'
 
 import './discover.css'
+import './watchNext.css'
 const Discover=lazy(()=>import('./Discover'))
 const Operations=lazy(()=>import('./Operations'))
 const ScreenFile=lazy(()=>import('./ScreenFile'))
@@ -110,7 +111,7 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  return <div className="airport" data-frame={days<20?0:(Math.floor(days/20)-1)%6+1} data-room={route.split(/[/?]/)[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
  <header className="airnav"><a className="airbrand" href="#dashboard"><Brand screen={route.startsWith("#screenfile")}/></a>
  <button className="showNav" aria-label="Menu" aria-expanded={menu} aria-controls="destinations" onClick={()=>expand(!menu)}>{menu?<X/>:<Menu/>}</button>
- <nav id="destinations" data-open={menu} aria-label="Main">{([['Dashboard',LayoutGrid,'dashboard'],['Community',MessagesSquare,'community'],['Friends',Users,'friends'],gates[0],['Discover',Dices,'discover'],gates[1],gates[2],gates[3],['Admin',Shield,'admin']] as const).map(([n,I,r])=>r==='admin'&&!admin?null:<a key={r} onClick={()=>expand(false)} aria-current={route.split(/[/?]/)[0]==='#'+r?'page':undefined} href={'#'+r}><I size={17}/>{n}</a>)}</nav>
+ <nav id="destinations" data-open={menu} aria-label="Main">{([['Dashboard',LayoutGrid,'dashboard'],['Community',MessagesSquare,'community'],['Friends',Users,'friends'],gates[0],['Discover',Dices,'discover'],gates[1],gates[2],gates[3],['Admin',Shield,'admin']] as const).map(([n,I,r])=>r==='admin'&&!admin?null:<a key={r} onClick={()=>expand(false)} aria-current={(route==='#screenfile/discover'?r==='discover':route.split(/[/?]/)[0]==='#'+r)?'page':undefined} href={r==='discover'&&route.startsWith('#screenfile')?'#screenfile/discover':'#'+r}><I size={17}/>{n}</a>)}</nav>
  <button aria-label="Christmas snowfall" aria-pressed={snow} onClick={()=>{weather(!snow);localStorage.setItem('savefile-holiday-effects',snow?'off':'on')}}><Snowflake/></button>
  <button aria-label="Switch theme" onClick={()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('savefile-theme',t);toggle(t==='light')}}>{light?<Moon/>:<Sun/>}</button>
  <a href="#inbox" aria-label="Notifications"><Bell size={19}/></a><a className="avi" href="#dashboard" aria-label="My profile">{avatar}</a><button aria-label="Sign out" onClick={async()=>{await disconnect().catch(()=>{});await db.auth.signOut({scope:'local'})}}><LogOut/></button></header>
@@ -123,6 +124,7 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  <a className="passLink" href="#passport">{days} active days · {days*10+Math.floor(days/20)*200} XP　 ↗</a></HomeBanner>
  <div className="shelves">{gates.map(([n,I,r],i)=><a key={r} href={'#'+r}><I/><ArrowUpRight/><h2>{n}</h2><span>{counts[i]??'—'} {['games','movies & series','posts','updates'][i]}</span></a>)}</div>
  <a className="nextLink" href="#discover"><Dices size={30}/><span>What should I play next?</span><small>Discover a game on RAWG</small><ArrowUpRight/></a>
+ <a className="nextLink watchLink" href="#screenfile/discover"><Film size={30}/><span>What should I watch next?</span><small>Discover movies &amp; series</small><ArrowUpRight/></a>
  <Circle uid={user.id} compact/>
  <div className="refine"><a className="primary" href="#passport">SaveFile Passport ↗</a><a href="#community">Public profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div><Progress days={days}/><Spotlight/><Stats uid={user.id}/>{editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p)set(p);edit(false)}}/>}</main>}
 
