@@ -6,7 +6,7 @@ const db=supabase!
 export type Game={id:string;title:string;poster:string;status:string;genre:string;rating:number|null;review?:string;shelf?:string;platform?:string;notes?:string;favorite?:boolean}
 type Row=Record<string,any>
 export const searchGame=(name:string)=>'#games?find='+encodeURIComponent(name)
-export function useRows(table:string,order='created_at',fields='*'){
+export function useRows(table:string,order='created_at',fields='*',owner?:string){
  const [rows,set]=useState<Row[]>([]),[error,err]=useState(''),[loading,wait]=useState(true),[n,reload]=useState(0)
  useEffect(()=>{
  let alive=true
@@ -14,6 +14,7 @@ export function useRows(table:string,order='created_at',fields='*'){
  const all:Row[]=[]
  for(let i=0;;i+=100){
  let q=db.from(table).select(fields).order(order,{ascending:false})
+ if(owner)q=q.eq('user_id',owner)
  if(order!=='id'&&table!=='sf_links')q=q.order('id')
  const {data,error}=await q.range(i,i+99)
  if(!alive)return
@@ -25,7 +26,7 @@ export function useRows(table:string,order='created_at',fields='*'){
  }
  void fetchAll()
  return()=>{alive=false}
- },[table,n,fields,order])
+ },[table,n,fields,order,owner])
  return {rows,error,loading,refresh:()=>reload(x=>x+1)}
 }
 export function Loading({error}:{error:string}){return error?<p role="alert">{error}</p>:<div className="sketch" role="status">Opening archive…</div>}
@@ -68,5 +69,5 @@ export function Extras({game}:{game:Game}){
  const {error}=await db.from('sf_events').insert({game:game.id})
  note(error?error.message:'Play recorded in your history.');lock(false)
  }
- return <section className="myTake"><small>{game.favorite?'♥ Favourite　':' '}{game.shelf}　{game.platform}</small><h2>Private notes</h2><p>{game.notes||'Use Edit game to add your notes.'}</p><div className="refine"><button disabled={busy} onClick={log}>Log play</button><a href="#community">Publish to profile</a></div><p role="status">{info}</p></section>
+ return <section className="myTake"><small>{game.favorite?'♥ Favourite　':' '}{game.shelf}　{game.platform}</small><h2>Private notes</h2><p>{game.notes||'Use Edit game to add your notes.'}</p><div className="refine"><button disabled={busy} onClick={log}>Log play</button><a href="#profile">Publish to profile</a></div><p role="status">{info}</p></section>
 }

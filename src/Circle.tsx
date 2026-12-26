@@ -1,3 +1,4 @@
+import {Ballot} from './Tonight'
 import {useEffect,useState,useRef} from 'react'
 import {supabase} from './supabase'
 import {useRows} from './Archive'
@@ -34,23 +35,23 @@ export default function Circle({uid,compact=false}:{uid:string;compact?:boolean}
  const peer=people.rows.find(r=>r.id===selected),pair=link(selected)
  if(compact)return <section className="finder"><div><h2>Find friends</h2><a href="#friends">Requests & messages ↗</a></div>
  {error||people.error?<p role="alert">{error||people.error}</p>:null}
- {people.loading?<p>Loading profiles…</p>:!me?<a href="#community">Enable your public profile to find friends and send requests →</a>:<>
+ {people.loading?<p>Loading profiles…</p>:!me?<a href="#profile">Enable your public profile to find friends and send requests →</a>:<>
  <input type="search" value={query} onChange={e=>search(e.target.value)} aria-label="Search friends" placeholder="Search by name or @username"/>
  {query.trim()&&!list.length&&<p>No matching public profiles.</p>}
  {list.filter(p=>query.trim()||link(p.id)?.recipient===uid&&!link(p.id)?.accepted).slice(0,6).map(p=>{
  const f=link(p.id)
  return <div key={p.id}><a href={'#player/'+p.id}>{p.avatar&&<img alt="" src={p.avatar}/>}{p.name} · @{p.handle}</a>
  {f?<a href="#friends">{f.accepted?'Friends':f.recipient===uid?'Review request':'Request sent'} ↗</a>:<button disabled={busy} onClick={()=>act(db.from('sf_pairs').insert({recipient:p.id}))}>+ Add friend</button>}</div>})}</>}</section>
- return <main className="terminal"><small>COMMUNITY　/　PRIVATE</small><h1>Friends</h1>
+ return <main className="terminal"><small>FRIENDS　/　PRIVATE</small><h1>Friends</h1><div className="refine"><a href="#profile">Profile settings</a><a href="#tonight">Tonight · vote with friends ↗</a></div>
  {people.error||error?<p role="alert">{people.error||error}</p>:null}
- {!me&&!people.loading?<div className="refine"><a href="#community">Publish your Community profile to connect ↗</a></div>:<>
+ {!me&&!people.loading?<div className="refine"><a href="#profile">Publish your profile to connect ↗</a></div>:<>
  <label className="shareLine"><input type="checkbox" checked={sharing} disabled={busy} onChange={async()=>{if(await act(sharing?db.from('sf_shows').delete().eq('member',uid):db.from('sf_shows').insert({member:uid})))share(!sharing)}}/> Share my games, movies, series, ratings and status with accepted friends</label>
  <div className="circle"><aside><input type="search" placeholder="Find a player…" aria-label="Find player" value={query} onChange={e=>search(e.target.value)}/>
  {list.map(p=>{const f=link(p.id),last=recent.find(m=>m.pair===f?.id),incoming=f?.recipient===uid
  return <section key={p.id}><a href={'#player/'+p.id}>{p.avatar&&<img alt="" src={p.avatar}/>}@{p.handle} <Badge id={p.id}/></a>{f&&last&&<p className="peek">{selected!==p.id&&last.author!==uid&&last.created_at>(localStorage.getItem('seen-'+f.id)||'')&&<b>NEW · </b>}{last.author===uid?'You · ':''}{last.body}</p>}
  <div className="refine">{!f?<button disabled={busy} onClick={()=>act(db.from('sf_pairs').insert({recipient:p.id}))}>+ Add friend</button>:<>
  {f.accepted?<button aria-pressed={p.id===selected} onClick={()=>pick(p.id)}>Message & library</button>:incoming&&<button disabled={busy} onClick={()=>act(db.from('sf_pairs').update({accepted:true}).eq('id',f.id))}>Accept</button>}
- <button disabled={busy} onClick={()=>{if(!f.accepted||confirm('Remove this friend and permanently delete your shared chat?'))void act(db.from('sf_pairs').delete().eq('id',f.id))}}>{f.accepted?'Remove':incoming?'Decline':'Cancel request'}</button></>}</div></section>})}
+ <button disabled={busy} onClick={()=>{if(!f.accepted||confirm('Remove this friend and permanently delete your shared chat and Tonight votes?'))void act(db.from('sf_pairs').delete().eq('id',f.id))}}>{f.accepted?'Remove':incoming?'Decline':'Cancel request'}</button></>}</div></section>})}
  {!list.length&&<p>No other matching public profiles.</p>}</aside>
  {peer&&pair?.accepted?<Thread key={pair.id} peer={peer} uid={uid} id={pair.id}/>:<section className="emptyChat"><h2>Pick a friend</h2><p>Accept a request to start a private chat or browse a shared library.</p></section>}</div></>}
  </main>
@@ -58,6 +59,7 @@ export default function Circle({uid,compact=false}:{uid:string;compact?:boolean}
 function Thread({peer,uid,id}:{peer:Row;uid:string;id:string}){
  const [term,find]=useState(''),[tab,change]=useState('Chat'),[rows,set]=useState<Row[]>([]),[body,write]=useState(''),[error,warn]=useState(''),[busy,lock]=useState(false),[limit,more]=useState(50),[version,refresh]=useState(0),[library,show]=useState<Row[]>([]),box=useRef<HTMLDivElement>(null)
  useEffect(()=>{
+ if(tab==='Tonight')return
  let alive=true
  async function load(){
  const r=tab==='Chat'?await db.from('sf_chat').select('*').eq('pair',id).order('created_at',{ascending:false}).limit(limit):await db.rpc('circle_library',{friend:peer.id})
@@ -74,9 +76,9 @@ function Thread({peer,uid,id}:{peer:Row;uid:string;id:string}){
  },[tab,limit,version])
  useEffect(()=>{box.current?.parentElement?.scrollIntoView({block:'nearest'})},[])
  return <section className="conversation"><h2>{peer.name} <Badge id={peer.id}/></h2>
- <div className="refine">{['Chat','Library'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>{show([]);change(t)}}>{t}</button>)}</div>
+ <div className="refine">{['Chat','Library','Tonight'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>{show([]);change(t)}}>{t}</button>)}</div>
  {error&&<p role="alert">{error}</p>}
- {tab==='Chat'?<><input aria-label="Search loaded messages" type="search" placeholder="Search loaded messages" value={term} onChange={e=>find(e.target.value)}/><div className="threadBox" ref={box} role="log">{rows.length===limit&&limit<1000&&<button onClick={()=>more(limit+50)}>Earlier messages</button>}
+ {tab==='Tonight'?<Ballot pair={id} uid={uid} handle={peer.handle}/>:tab==='Chat'?<><input aria-label="Search loaded messages" type="search" placeholder="Search loaded messages" value={term} onChange={e=>find(e.target.value)}/><div className="threadBox" ref={box} role="log">{rows.length===limit&&limit<1000&&<button onClick={()=>more(limit+50)}>Earlier messages</button>}
  {rows.filter(m=>m.body.toLowerCase().includes(term.toLowerCase())).map(m=><div key={m.id} className={m.author===uid?'mine':''}><p>{m.body}</p><time>{new Date(m.created_at).toLocaleString()}</time>{m.author===uid&&<button onClick={async()=>{if(confirm('Delete for both of you?')){const r=await db.from('sf_chat').delete().eq('id',m.id);if(r.error)warn(r.error.message);else refresh(v=>v+1)}}}>Delete</button>}</div>)}</div>
  <form onSubmit={async e=>{e.preventDefault();if(!body.trim()||busy)return;lock(true);const r=await db.from('sf_chat').insert({pair:id,body:body.trim()});lock(false);if(r.error)warn(r.error.message);else{write('');find('');refresh(v=>v+1);if(box.current)box.current.scrollTop=box.current.scrollHeight}}}>
  <input disabled={busy} aria-label="Message" maxLength={2000} value={body} onChange={e=>write(e.target.value)} placeholder={'Message @'+peer.handle}/><button className="primary" disabled={busy||!body.trim()}>Send</button></form></>:<div className="friendShelf">{library.map((g,i)=><div key={i}><img alt="" loading="lazy" src={g.poster||'/savefile-mark.svg'}/><strong>{g.title}</strong><p>{g.kind} · {g.status} {g.rating&&'★ '+g.rating}</p></div>)}{!library.length&&<p>No titles shared yet.</p>}</div>}

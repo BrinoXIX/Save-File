@@ -5,7 +5,13 @@ import { founder } from "./Circle";
 import "./solstice.css";
 import "./passport.css";
 import { cropRect } from "./cropMath.mjs";
-import { LockKeyhole, Download, ArrowLeft } from "lucide-react";
+import {
+  LockKeyhole,
+  Download,
+  ArrowLeft,
+  Rotate3D,
+  Medal,
+} from "lucide-react";
 import PrivateRoom from "./PrivateRoom";
 async function image(src: string) {
   const img = new Image();
@@ -37,6 +43,7 @@ export function Passport({
   effect: number;
   equip: (n: number) => void;
 }) {
+  const [back, flip] = useState(false);
   const [room, enter] = useState(false),
     [refresh, retry] = useState(0),
     [summary, describe] = useState("");
@@ -116,10 +123,10 @@ export function Passport({
         c.fillText(s, x, y, width);
       }
 
-      const mint = "#93f6cb",
-        paper = "#f4f3e7",
-        ink = "#102522";
-      rect(0, 0, 1440, 960, 0, "#071c1d");
+      const gold = "#ffce46",
+        paper = "#fff8e6",
+        ink = "#201e21";
+      rect(0, 0, 1440, 960, 0, ink);
       const number = (v: unknown, d: number, max = 100) =>
         typeof v === "number" ? Math.max(0, Math.min(max, v)) : d;
       const crop = cropRect(
@@ -144,61 +151,86 @@ export function Passport({
       );
       c.globalAlpha = 1;
       const shade = c.createLinearGradient(0, 0, 0, 460);
-      shade.addColorStop(0, "#02161570");
-      shade.addColorStop(0.45, "#02161500");
-      shade.addColorStop(1, "#021615cf");
+      shade.addColorStop(0, "#140f13aa");
+      shade.addColorStop(0.52, "#140f1300");
+      shade.addColorStop(1, "#140f1390");
       c.fillStyle = shade;
       c.fillRect(0, 0, 1440, 460);
-      rect(0, 460, 1440, 500, 0, "#092421");
-      rect(0, 460, 1440, 9, 0, mint);
-      print("SAVEFILE", 58, 89, 48, paper, 520, 900);
-      print("PASSPORT    /    03", 1020, 83, 27, mint, 366, 700, true);
-      rect(60, 321, 270, 332, 32, paper);
-      c.save();
-      c.beginPath();
-      c.roundRect(70, 331, 250, 312, 24);
-      c.clip();
-      const av = cropRect(avatar.width, avatar.height, 250 / 312);
-      c.drawImage(avatar, av.x, av.y, av.width, av.height, 70, 331, 250, 312);
-      c.restore();
-      rect(370, 371, 260, 60, 30, "#ffbf76");
+      print("SaveFile", 58, 95, 60, paper, 540, 950);
       print(
-        uid === founder ? "♛  FOUNDER" : "✦  MEMBER",
-        402,
-        412,
-        29,
-        ink,
-        201,
+        "SF  /  " + uid.slice(0, 8).toUpperCase(),
+        860,
+        87,
+        31,
+        paper,
+        350,
         800,
         true,
       );
-      print(name, 370, 562, 80, paper, 960, 850);
-      print(handle ? "@" + handle : "PLAYER", 374, 625, 37, mint, 925, 600);
-      const totals = [games.count, films.count, days, xp];
-      ["GAMES", "SCREENFILE", "ACTIVE DAYS", "TOTAL XP"].forEach((label, i) => {
-        const x = 60 + 340 * i;
-        rect(x, 704, 298, 2, 0, "#5d867b");
-        print(label, x, 752, 24, mint, 290, 700, true);
-        print(String(totals[i] ?? "—"), x, 830, 65, paper, 290, 800);
-      });
-      rect(0, 875, 1440, 85, 0, mint);
+      rect(0, 460, 1440, 500, 0, paper);
+      rect(1230, 0, 210, 960, 0, gold);
+      for (let i = 0; i < 14; i++) rect(1390, 25 + i * 67, 28, 40, 6, ink);
+      c.save();
+      c.translate(1282, 206);
+      c.rotate(Math.PI / 2);
+      print("PASSPORT", 0, 0, 94, ink, 680, 950);
+      c.restore();
+      c.strokeStyle = ink;
+      c.lineWidth = 6;
+      for (const rx of [49, 20]) {
+        c.beginPath();
+        c.ellipse(1308, 105, rx, 49, 0, 0, Math.PI * 2);
+        c.stroke();
+      }
+      rect(1261, 102, 94, 6, 0, ink);
+      rect(53, 344, 296, 296, 148, paper);
+      c.save();
+      c.beginPath();
+      c.arc(201, 492, 136, 0, Math.PI * 2);
+      c.clip();
+      const av = cropRect(avatar.width, avatar.height, 1);
+      c.drawImage(avatar, av.x, av.y, av.width, av.height, 65, 356, 272, 272);
+      c.restore();
+      rect(375, 370, 260, 64, 32, gold);
       print(
-        "SF   /   " +
-          uid.slice(0, 8).toUpperCase() +
-          "      •      LEVEL " + (Math.floor(xp/250)+1),
-        60,
-        928,
-        25,
+        uid === founder ? "♛  FOUNDER" : "✦  MEMBER",
+        405,
+        414,
+        32,
         ink,
-        880,
-        700,
+        207,
+        850,
         true,
       );
-      for (let x = 1030, i = 0; x < 1370; i++) {
-        const w = [4, 8, 2, 6, 2, 11, 3][i % 7];
-        rect(x, 898, w, 39, 0, ink);
-        x += w + 5;
-      }
+      print(name, 375, 555, 81, ink, 790, 900);
+      print(
+        handle ? "@" + handle : "PLAYER",
+        380,
+        618,
+        36,
+        "#65594d",
+        780,
+        650,
+      );
+      const totals = [games.count, films.count, days, xp];
+      rect(56, 668, 1110, 3, 0, "#cabfab");
+      ["GAMES", "SCREENFILE", "ACTIVE DAYS", "TOTAL XP"].forEach((label, i) => {
+        const x = 60 + i * 284;
+        print(label, x, 727, 27, "#6a5649", 270, 750, true);
+        print(String(totals[i] ?? "—"), x, 812, 67, ink, 260, 850);
+      });
+      print(
+        "LEVEL " + (1 + Math.floor(xp / 250)),
+        58,
+        912,
+        36,
+        ink,
+        205,
+        850,
+        true,
+      );
+      rect(291, 887, 867, 21, 10, "#dccfbb");
+      if (xp % 250) rect(291, 887, (867 * (xp % 250)) / 250, 21, 10, "#d84a24");
       describe(
         name +
           " · " +
@@ -236,25 +268,85 @@ export function Passport({
         )}
       </div>
       <div className="folioGrid">
-        <div className="folioCard">
-          <canvas
-            width="1440"
-            height="960"
-            ref={card}
-            aria-label={summary || "SaveFile Passport"}
-          />
-          {!ready && (
-            <span>{error ? "Card unavailable" : "Preparing passport…"}</span>
-          )}
-        </div>
+        <button
+          className="flipStage"
+          type="button"
+          aria-pressed={back}
+          aria-label={
+            back
+              ? "Level " +
+                (1 + Math.floor(xp / 250)) +
+                ", " +
+                (250 - (xp % 250)) +
+                " XP to next level, " +
+                (20 - (days % 20)) +
+                " active days to next frame. Show front"
+              : (summary || "Passport") + " · Flip to see rewards"
+          }
+          onClick={() => flip(!back)}
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse") return;
+            const el = e.currentTarget,
+              b = el.getBoundingClientRect();
+            el.style.setProperty(
+              "--ry",
+              ((e.clientX - b.left) / b.width - 0.5) * 15 + "deg",
+            );
+            el.style.setProperty(
+              "--rx",
+              (0.5 - (e.clientY - b.top) / b.height) * 12 + "deg",
+            );
+          }}
+          onPointerLeave={(e) => {
+            e.currentTarget.style.removeProperty("--rx");
+            e.currentTarget.style.removeProperty("--ry");
+          }}
+        >
+          <span className="folioRotor">
+            <span className="folioCard" aria-hidden={back}>
+              <canvas
+                width="1440"
+                height="960"
+                ref={card}
+                aria-label={summary || "SaveFile Passport"}
+              />
+              {!ready && (
+                <span>
+                  {error ? "Card unavailable" : "Preparing passport…"}
+                </span>
+              )}
+            </span>
+            <span className="passReverse" aria-hidden={!back}>
+              <span>
+                <Medal /> REWARD RECORD
+              </span>
+              <strong>Level {1 + Math.floor(xp / 250)}</strong>
+              <span>
+                {250 - (xp % 250)} XP to level {2 + Math.floor(xp / 250)}
+              </span>
+              <span className="stampRow">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <b key={i} data-earned={days % 20 >= 4 * (i + 1)}>
+                    {20 * Math.floor(days / 20) + (i + 1) * 4}
+                  </b>
+                ))}
+              </span>
+              <span>{20 - (days % 20)} more active days for a new frame</span>
+            </span>
+          </span>
+        </button>
         <div className="folioInfo">
-          <small>SAVEFILE　 /　 DIGITAL ID</small>
-          <h1>Player passport</h1>
+          <small>SAVEFILE　 /　 MEMBER ID</small>
+          <h1>Your passport</h1>
           <p>
-            Your dashboard artwork, collection and activity on one shareable
-            card.
+            Flip the card to check your next reward. Download the front to share
+            your collection stats.
           </p>
           <div className="folioActions">
+            <button className="flipAction" onClick={() => flip(!back)}>
+              <Rotate3D size={20} />
+              {back ? "Show front" : "Flip card"}
+            </button>
             <button
               className="primary"
               disabled={!ready}
@@ -268,7 +360,7 @@ export function Passport({
               <Download size={17} />
               Download PNG
             </button>
-            <a href="#dashboard">Edit on dashboard ↗</a>
+            <a href="#dashboard">Edit profile &amp; banner ↗</a>
           </div>
           {error && (
             <p role="status">
