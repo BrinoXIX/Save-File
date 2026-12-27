@@ -17,6 +17,7 @@ import {
   Dices,
   Settings,
   Waypoints,
+  Play,
 } from "lucide-react";
 import Brand from "./Brand";
 import QuickFind from "./QuickFind";
@@ -71,11 +72,13 @@ export default function Dock({
     [swings, enable] = useState(
       () => localStorage.getItem("web-bot") !== "off",
     );
+  const [replay, play] = useState(0);
   const root = useRef<HTMLElement>(null),
     screen = route.startsWith("#screenfile");
   const toggle = () => {
     localStorage.setItem("web-bot", swings ? "off" : "on");
     enable(!swings);
+    play(0);
   };
   useEffect(() => {
     menu(false);
@@ -162,9 +165,21 @@ export default function Dock({
               {light ? <Moon /> : <Sun />}
               {light ? "Dark" : "Light"} mode
             </button>
-            <button onClick={toggle}>
+            <button onClick={toggle} aria-pressed={swings}>
               Swing bot · {swings ? "On" : "Off"}
             </button>
+            {swings && !route.startsWith("#passport/") && (
+              <button
+                className="swingPreview"
+                onClick={() => {
+                  menu(false);
+                  play((n) => n + 1);
+                }}
+              >
+                <Play size={16} />
+                Preview swing
+              </button>
+            )}
             <button onClick={logout}>
               <LogOut />
               Sign out
@@ -183,7 +198,7 @@ export default function Dock({
         theme={theme}
         search={(q) => find(q)}
       />
-      {swings && <WebBot />}
+      {swings && <WebBot replay={replay} />}
       {search !== null && (
         <QuickFind initial={search} uid={uid} close={() => find(null)} />
       )}

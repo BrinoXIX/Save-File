@@ -1,0 +1,389 @@
+#root .network .friendHub {
+  --space: clamp(20px, 2.35vw, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  color: var(--text);
+  padding-bottom: 44px !important;
+}
+#root .network .friendHub :is(h1, h2, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#root .network .friendHub h1 {
+  font: 800 clamp(34px, 4vw, 48px)/1.1 var(--heading);
+  letter-spacing: -0.055em;
+}
+#root .network .friendHub h2 {
+  font: 750 21px/1.25 var(--heading);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  letter-spacing: -0.035em;
+}
+#root
+  .friendHub
+  :is(.friendHeader, .friendLinks, .friendButtons, .friendChat > form) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#root .friendHub .friendHeader {
+  justify-content: space-between;
+  gap: 18px;
+  padding: 8px 0;
+}
+#root
+  .network
+  .friendHub
+  :is(
+    .friendLinks a,
+    .friendButtons button,
+    .backToMembers,
+    .friendChat > form button,
+    .enableProfile
+  ) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 15px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  text-decoration: none;
+  color: var(--text);
+  font: 650 14px/1.35 var(--font);
+  cursor: pointer;
+}
+#root
+  .network
+  .friendHub
+  :is(
+    .friendLinks a:last-child,
+    .peopleList button:first-child,
+    .enableProfile
+  ) {
+  color: var(--mark);
+  background: var(--tint);
+}
+#root
+  .network
+  .friendHub
+  :is(.friendButtons button[aria-pressed="true"], .friendChat > form button) {
+  color: #10162a;
+  background: var(--pop);
+}
+#root .network .friendHub :is(button, a):hover {
+  border-color: var(--mark);
+}
+#root .network .friendHub button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#root .network .friendHub :is(.librarySwitch, .friendColumns > *) {
+  background: var(--club-panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  min-width: 0;
+  padding: var(--space);
+  overflow-wrap: anywhere;
+}
+#root .network .friendHub .librarySwitch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  padding-block: 20px;
+}
+#root .friendHub .librarySwitch svg,
+#root .friendColumns h2 svg {
+  flex: none;
+  color: var(--mark);
+}
+#root .friendHub .librarySwitch span {
+  flex: 1;
+}
+#root .network .friendHub .librarySwitch strong {
+  font-size: 16px;
+}
+#root .network .friendHub :is(.librarySwitch, .peopleList) small {
+  display: block;
+  font: 500 14px/1.5 var(--font) !important;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 3px;
+}
+#root .network .friendHub .librarySwitch input {
+  appearance: none;
+  flex: none;
+  margin: 0;
+  cursor: pointer;
+  width: 48px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 4px;
+  background: var(--wash);
+}
+#root .network .friendHub .librarySwitch input:before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: var(--muted);
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+#root .network .friendHub .librarySwitch input:checked {
+  background: var(--pop);
+}
+#root .network .friendHub .librarySwitch input:checked:before {
+  background: #102239;
+  transform: translateX(20px);
+}
+#root .network .friendHub :is(input, button, a):focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 3px;
+}
+#root .friendHub .friendColumns {
+  display: grid;
+  grid-template-columns: minmax(324px, 0.85fr) minmax(0, 1.55fr);
+  gap: 24px;
+  min-height: 365px;
+}
+#root .network .friendHub .friendColumns > aside,
+#root .friendHub .friendChat {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+#root
+  .network
+  .friendHub
+  :is(.peopleSearch input, .friendChat > input, .friendChat > form input) {
+  min-width: 0;
+  margin: 0;
+  width: 100%;
+  padding: 13px 15px;
+  min-height: 48px;
+  box-sizing: border-box;
+  color: var(--text);
+  font: 500 16px/1.35 var(--font);
+  border: 1px solid var(--line);
+  background: var(--field);
+  border-radius: 14px;
+}
+#root .friendHub .peopleSearch {
+  display: block;
+  position: relative;
+}
+#root .friendHub .peopleSearch svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+#root .network .friendHub .peopleSearch input {
+  padding-left: 40px;
+}
+#root .friendHub input::placeholder {
+  color: var(--muted);
+}
+#root .friendHub .peopleList {
+  overflow: auto;
+  max-height: 56dvh;
+  scrollbar-width: thin;
+  padding: 3px;
+  margin: -3px;
+}
+#root .friendHub .peopleList section {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+#root .friendHub .peopleList a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  text-decoration: none;
+  flex-wrap: wrap;
+}
+#root .friendHub .peopleList a > span:not(.personFallback) {
+  flex: 1;
+  min-width: 90px;
+}
+#root .friendHub :is(.personFallback, .peopleList img) {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: var(--wash);
+  color: var(--foil);
+}
+#root .network .friendHub .peopleList button {
+  font-size: 13px;
+  padding: 8px 11px;
+}
+#root .network .friendHub .peopleList p,
+#root .network .friendHub .friendWelcome p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+#root .friendHub .peopleList .peek {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+#root .network .friendHub .friendWelcome {
+  text-align: center;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background:
+    radial-gradient(ellipse at top, var(--glint), transparent 70%),
+    var(--club-panel);
+}
+#root .friendWelcome > div {
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: var(--glint);
+  color: var(--foil);
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+}
+#root .friendWelcome p {
+  max-width: 39ch;
+}
+#root .network .friendHub .friendWelcome small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 13px var(--font) !important;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mark);
+  margin-top: 6px;
+}
+#root .network .friendHub .backToMembers {
+  display: none;
+}
+#root .friendHub .friendChat > form {
+  flex-wrap: nowrap;
+}
+#root .friendHub .friendLog,
+#root .friendHub .sharedTiles {
+  height: 38dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#root .friendHub .friendLog > div {
+  width: fit-content;
+  max-width: 86%;
+  background: var(--field);
+  padding: 12px 17px;
+  border-radius: 18px 18px 18px 4px;
+  margin: 0 0 15px;
+}
+#root .friendHub .friendLog .mine {
+  margin-left: auto;
+  background: var(--tint);
+  border-radius: 18px 18px 4px;
+}
+#root .network .friendHub .friendLog p {
+  white-space: pre-wrap;
+  color: var(--text);
+  margin: 0 0 7px;
+}
+#root .friendHub .friendLog :is(button, time) {
+  font: 500 12px var(--font);
+  color: var(--muted);
+  margin-right: 8px;
+}
+#root .friendHub .friendLog button {
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  padding: 4px;
+  cursor: pointer;
+}
+#root .friendHub .sharedTiles {
+  display: grid;
+  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(115px, 100%), 1fr));
+  gap: 18px;
+  font-size: 14px;
+}
+#root .friendHub .sharedTiles img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 9px;
+}
+@media (max-width: 800px) {
+  #root .network .friendHub {
+    gap: 18px;
+    --space: 20px;
+  }
+  #root .friendHub .friendColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    min-height: 0;
+  }
+  #root .network .friendHub .friendColumns[data-active="true"] > aside {
+    display: none;
+  }
+  #root .network .friendHub .backToMembers {
+    display: inline-flex;
+    align-self: start;
+  }
+  #root .network .friendHub .friendWelcome {
+    padding: 34px 22px;
+  }
+  #root .friendHub .peopleList {
+    max-height: none;
+  }
+  #root .network .friendHub .friendLinks a {
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+  #root .friendHub .friendChat {
+    scroll-margin-block: 95px 115px;
+  }
+}
+@media (max-width: 480px) {
+  #root .network .friendHub {
+    --space: 16px;
+  }
+  #root .network .friendHub .librarySwitch {
+    gap: 12px;
+    align-items: start;
+  }
+  #root .network .friendHub .librarySwitch svg {
+    display: none;
+  }
+  #root .network .friendHub .friendButtons button {
+    padding-inline: 10px;
+  }
+  #root .friendHub .friendLinks {
+    gap: 8px;
+  }
+}

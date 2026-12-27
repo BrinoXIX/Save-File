@@ -384,9 +384,16 @@ html[data-theme]
     url("/webcity.webp") center / cover;
   margin: 0;
   padding: 38px clamp(24px, 4vw, 58px);
-  border: 1px solid var(--line);
+  border: 0;
   color: white;
   box-shadow: 0 14px 40px #0305111a;
+}
+/* Only one image may paint at the rounded edge, even during a crop. */
+#root .network .profileHub .winterHome:has(> .artBack) {
+  background: #071c1d;
+}
+#root .network .profileHub .winterHome:hover {
+  transform: none;
 }
 #root .network .profileHub .winterHome:before,
 #root .network .profileHub .winterHome:after {
