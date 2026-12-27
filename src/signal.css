@@ -135,7 +135,7 @@ html
   border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
-#root .network :is(.bridge, .lowDock, .pilot, .hq, .pageV) :is(button, a),
+#root .network :is(.bridge, .lowDock, .hq, .pageV) :is(button, a),
 #root .studioV button {
   display: inline-flex;
   align-items: center;
@@ -157,7 +157,7 @@ html
     background 0.23s,
     box-shadow 0.23s;
 }
-#root .network :is(.bridge, .lowDock, .pilot, .hq, .pageV) button:disabled {
+#root .network :is(.bridge, .lowDock, .hq, .pageV) button:disabled {
   cursor: default;
   opacity: 0.55;
 }
@@ -428,8 +428,7 @@ html
   color: var(--muted);
   margin: 10px 0 16px;
 }
-#root .network .pageV :is(input, select, textarea),
-#root .network .pilot input {
+#root .network .pageV :is(input, select, textarea) {
   min-width: 0;
   max-width: 100%;
   border: 1px solid var(--line);
@@ -445,7 +444,6 @@ html
   resize: vertical;
 }
 #root .network .pageV button,
-#root .network .pilot button,
 #root .network .idPage .padTools a,
 #root .studioV button {
   min-height: 40px;
@@ -456,14 +454,12 @@ html
   color: var(--text);
 }
 #root .network .pageV button:hover,
-#root .network .pilot button:hover,
 #root .studioV button:hover {
   transform: translateY(-2px);
   box-shadow: inset 0 0 0 1px var(--mark);
 }
 #root .network .pageV button.goRed,
 #root .network .pageV button[aria-pressed="true"],
-#root .network .pilot button[aria-pressed="true"],
 #root .studioV button[aria-pressed="true"] {
   background: #cb143a;
   color: white;
@@ -866,97 +862,6 @@ html
   height: 16px;
   margin: 0 8px 0 0;
 }
-#root .network .pilot {
-  position: fixed;
-  z-index: 297;
-  bottom: 24px;
-  right: 24px;
-}
-#root .pilot .faceV {
-  width: 40px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: url("/operators.webp") var(--pos) 31%/302% auto;
-  display: block;
-  flex: none;
-}
-#root .network .pilot .pilotCall {
-  border-radius: 40px;
-  padding: 5px 15px 5px 5px;
-  gap: 9px;
-  background: var(--frost);
-  color: var(--text);
-  border: 1px solid var(--mark);
-  box-shadow:
-    0 4px 0 #123880,
-    0 12px 28px #04123240;
-}
-#root .pilot section {
-  background: var(--frost);
-  border-radius: 25px;
-  width: min(390px, 94vw);
-  height: min(570px, calc(100dvh - var(--top) - 55px));
-  box-shadow: 0 24px 70px #01041955;
-  border: 1px solid var(--line);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow: auto;
-}
-#root .pilot :is(header, form, .squad) {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-}
-#root .pilot header > div,
-#root .pilot input {
-  flex: 1;
-}
-#root .pilot header small {
-  display: block;
-  color: var(--muted);
-}
-#root .pilot .squad button {
-  font-size: 12px;
-  flex: 1;
-  padding: 6px 5px;
-  gap: 4px;
-}
-#root .pilot .squad .faceV {
-  width: 23px;
-}
-#root .pilot .linesV {
-  overflow-y: auto;
-  flex: 1;
-  min-height: 95px;
-  overscroll-behavior: contain;
-}
-#root .pilot .linesV p {
-  width: fit-content;
-  max-width: 92%;
-  background: var(--wash);
-  color: var(--text);
-  margin: 9px 0;
-  padding: 11px 15px;
-  font-size: 15px;
-  border-radius: 18px 18px 18px 3px;
-}
-#root .pilot .linesV p[data-you="true"] {
-  margin-left: auto;
-  background: #154cc1;
-  color: white;
-  border-radius: 18px 18px 3px;
-}
-#root .pilot .linesV button {
-  display: block;
-  color: var(--mark);
-  padding: 0;
-}
-#root .pilot button svg {
-  width: 17px;
-  height: 17px;
-}
 /* Web pendulum. Keep the bubble upright while the figure follows through. */
 #root .zipV {
   --figure: clamp(108px, min(15vw, 25dvh), 210px);
@@ -1304,16 +1209,6 @@ html
     font-size: 11px;
     letter-spacing: -0.025em;
   }
-  #root .network .pilot {
-    bottom: calc(92px + env(safe-area-inset-bottom));
-    right: 3vw;
-  }
-  #root .pilot section {
-    height: min(
-      530px,
-      calc(100dvh - var(--top) - 110px - env(safe-area-inset-bottom))
-    );
-  }
   #root .hq .homeStats {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
@@ -1394,14 +1289,6 @@ html
   }
   #root .network .hq .homeStats section {
     padding: 14px 11px;
-  }
-  #root .network .pilot .pilotCall {
-    font-size: 0;
-    gap: 0;
-    padding: 4px;
-  }
-  #root .network .pilot .pilotCall .faceV {
-    width: 38px;
   }
   #root .roomOpen .roomRail .roomFilters button {
     font-size: 13px;

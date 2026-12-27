@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import Brand from "./Brand";
 import QuickFind from "./QuickFind";
-import { Guide, WebBot } from "./Crew";
+import { WebBot } from "./Crew";
 const icons = {
   dashboard: Orbit,
   games: Gamepad2,
@@ -190,14 +190,6 @@ export default function Dock({
       <nav className="lowDock" aria-label="Mobile navigation">
         {items.slice(0, 5).map(link)}
       </nav>
-      <Guide
-        uid={uid}
-        admin={admin}
-        route={route}
-        light={light}
-        theme={theme}
-        search={(q) => find(q)}
-      />
       {swings && <WebBot replay={replay} />}
       {search !== null && (
         <QuickFind initial={search} uid={uid} close={() => find(null)} />
