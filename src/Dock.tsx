@@ -136,6 +136,7 @@ export default function Dock({
         <nav aria-label="Primary">{items.slice(0, 5).map(link)}</nav>
         <button aria-label="Search libraries" onClick={() => find("")}>
           <Search />
+          <span className="searchHint">Search</span>
         </button>
         <a href="#inbox" aria-label="Notifications">
           <Bell />

@@ -1,7 +1,7 @@
 import { useTitle, EditShared, Connections } from "./TitleDesk";
 import { founder } from "./Circle";
 import "./detail.css";
-import { Picture } from "./BannerArt";
+import { tilt, resetTilt } from "./depth";
 import { Extras, Game } from "./Archive";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -9,6 +9,15 @@ import {
   ChevronRight,
   X,
   Star,
+  Gamepad2,
+  Clapperboard,
+  CalendarDays,
+  Layers,
+  Monitor,
+  UsersRound,
+  ChevronDown,
+  Images,
+  Check,
   ImagePlus,
   Pencil,
   Expand,
@@ -114,8 +123,7 @@ export default function Feature({
     [note, message] = useState(""),
     [busy, lock] = useState(false),
     [pending, wait] = useState(true),
-    [failed, fail] = useState(""),
-    [landscape, ready] = useState("");
+    [failed, fail] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const shots = [...mine, ...catalog],
     index = shots.findIndex((s) => s.image === active?.image);
@@ -133,7 +141,7 @@ export default function Feature({
     mine[0]?.image ||
     v.poster?.replace("library_600x900_2x.jpg", "library_hero.jpg");
   const source = cover === failed ? v.poster : cover;
-  const compact = !source || landscape !== source;
+
   const poster = art.poster || v.poster;
   const reel = Array.from(
     new Set(
@@ -149,7 +157,7 @@ export default function Feature({
     choose(img);
   }
   const type = film ? (e.kind === "tv" ? "Series" : "Movie") : "Game";
-  const year = e.release?.slice(0, 4);
+
   useEffect(() => {
     const signal = new AbortController();
     if (!film && !sample)
@@ -278,50 +286,135 @@ export default function Feature({
           timeZone: "UTC",
         })
       : v.release;
+  const Emblem = film ? Clapperboard : Gamepad2;
+  const [expandedCover, inspect] = useState(false);
+  const coverDialog = useRef<HTMLDialogElement>(null);
+  const facts = [
+    { label: "Genres", value: v.genre, icon: Layers },
+    film
+      ? { label: "Cast", value: v.credits, icon: UsersRound }
+      : { label: "Platforms", value: v.platform, icon: Monitor },
+    ...(e.kind === "tv"
+      ? [
+          {
+            label: "Progress",
+            value: "Season " + e.season + " · Episode " + e.episode,
+            icon: Clapperboard,
+          },
+        ]
+      : []),
+  ].filter((item) => item.value);
   return (
     <main className="titlePage folio" data-medium={film ? "film" : "game"}>
-      <div className="fanart">
-        {source && (
-          <img
-            src={source}
-            fetchPriority="high"
-            onError={() => fail(source)}
-            alt=""
-          />
-        )}
-      </div>
       <div className="folioWrap">
         <div className="trailV6">
           <a href={"#" + group}>
-            <ChevronLeft size={16} />
+            <ChevronLeft size={17} />
             {film ? "ScreenFile" : "Games"}
           </a>
-          {reel.length > 1 && (
-            <div>
-              <button aria-label="Previous backdrop" onClick={() => slide(-1)}>
-                <ChevronLeft size={18} />
-              </button>
-              <button aria-label="Next backdrop" onClick={() => slide(1)}>
-                <ChevronRight size={18} />
-              </button>
-            </div>
-          )}
+          <span aria-hidden="true">/</span>
+          <span>{v.title}</span>
+          <button
+            onClick={() =>
+              document
+                .getElementById("frames")
+                ?.scrollIntoView({ block: "start" })
+            }
+          >
+            <Images size={16} />
+            Gallery{shots.length ? " · " + shots.length : ""}
+          </button>
         </div>
         <div className="folioCols">
-          <aside>
-            <div className="pinV6">
-              {poster ? (
+          <div className="fanart">
+            {source && (
+              <img
+                key={source}
+                src={source}
+                fetchPriority="high"
+                onError={() => fail(source)}
+                alt=""
+              />
+            )}
+            {reel.length > 1 && (
+              <div className="stillTools">
+                <button
+                  aria-label="Previous backdrop"
+                  onClick={() => slide(-1)}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <span aria-live="polite">
+                  {String(Math.max(0, position) + 1).padStart(2, "0")} /{" "}
+                  {String(reel.length).padStart(2, "0")}
+                </span>
+                <button aria-label="Next backdrop" onClick={() => slide(1)}>
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="sleeve">
+            {poster ? (
+              <button
+                className="caseArt"
+                aria-label={"Expand cover for " + v.title}
+                onPointerMove={tilt}
+                onPointerLeave={resetTilt}
+                onClick={() => {
+                  inspect(true);
+                  coverDialog.current?.showModal();
+                }}
+              >
                 <img
                   className="coverV6"
                   src={poster}
                   alt={v.title + " cover"}
                 />
-              ) : (
-                <strong>{v.title}</strong>
+                <span>
+                  <Expand size={15} />
+                </span>
+              </button>
+            ) : (
+              <div className="caseArt emptyCover">
+                <Emblem size={46} />
+              </div>
+            )}
+          </div>
+          <header className="titleBand">
+            <div className="titleKicker">
+              <Emblem size={17} />
+              {type}
+              <i />
+              {film ? "ScreenFile" : "SaveFile"}
+            </div>
+            <h1>{v.title}</h1>
+            <div className="bylineV6">
+              {v.creator && <strong>{v.creator}</strong>}
+              {release && (
+                <span>
+                  <CalendarDays size={15} />
+                  {release}
+                </span>
               )}
+            </div>
+          </header>
+          <aside>
+            <div className="pinV6">
               <div className="trackV6">
-                <b>{status}</b>
-                {e.rating != null && <span>★ {e.rating} / 10</span>}
+                <div className="trackLine">
+                  <b>
+                    {e.status === "completed" ? <Check size={15} /> : <i />}
+                    {status}
+                  </b>
+                  {e.rating != null && (
+                    <span>
+                      <Star size={15} fill="currentColor" />
+                      {e.rating}
+                      <small>/10</small>
+                    </span>
+                  )}
+                </div>
                 <button className="hotV6" onClick={edit}>
                   <Pencil size={15} />
                   {sample
@@ -349,14 +442,7 @@ export default function Feature({
             </div>
           </aside>
           <div className="folioText">
-            <h1>{v.title}</h1>
-            <div className="bylineV6">
-              <span>
-                {v.creator ? "by " : ""}
-                <strong>{v.creator || type}</strong>
-              </span>
-              {release && <span>Released　{release}</span>}
-            </div>
+            <h2>{film ? "Synopsis" : "About the game"}</h2>
             {t.error && <button onClick={t.retry}>{t.error} Retry</button>}
             <p className="synV6">
               {full || about.length <= 425
@@ -369,35 +455,26 @@ export default function Feature({
                 aria-expanded={full}
                 onClick={() => expand(!full)}
               >
-                {full ? "Show less" : "Show more"}
+                {full ? "Show less" : "Show more"} <ChevronDown size={15} />
               </button>
             )}
-            <dl className="metaV6">
-              {[
-                ["Genres", v.genre],
-                film ? ["Cast", v.credits] : ["Platforms", v.platform],
-                ["Format", type],
-                ...(e.kind === "tv"
-                  ? [
-                      [
-                        "Progress",
-                        "Season " + e.season + " · Episode " + e.episode,
-                      ],
-                    ]
-                  : []),
-              ]
-                .filter((x) => x[1])
-                .map(([k, val]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
+            {!!facts.length && (
+              <dl className="metaV6">
+                {facts.map(({ label, value, icon: Icon }) => (
+                  <div key={label}>
+                    <dt>
+                      <Icon size={15} />
+                      {label}
+                    </dt>
                     <dd>
-                      {val.split(/[,·]/).map((x, i) => (
+                      {value.split(/[,·]/).map((x, i) => (
                         <span key={i}>{x.trim()}</span>
                       ))}
                     </dd>
                   </div>
                 ))}
-            </dl>
+              </dl>
+            )}
             <Connections key={t.source} t={t} others={others} uid={uid} />
             <section id="frames">
               <div className="frameTop">
@@ -466,6 +543,29 @@ export default function Feature({
           ? "Images and metadata by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
           : "Game images by RAWG"}
       </footer>
+      <dialog
+        className="viewer coverDialog"
+        aria-label="Cover preview"
+        ref={coverDialog}
+        onClose={() => inspect(false)}
+        onClick={(ev) => {
+          if (ev.target === ev.currentTarget) coverDialog.current?.close();
+        }}
+      >
+        {expandedCover && (
+          <>
+            <img src={poster} alt={v.title + " cover"} />
+            <div>
+              <button
+                aria-label="Close cover"
+                onClick={() => coverDialog.current?.close()}
+              >
+                <X />
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
       <dialog
         className="viewer"
         ref={dialog}

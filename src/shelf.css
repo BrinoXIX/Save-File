@@ -1,68 +1,124 @@
-/* Collection and title pages */
+/* SaveFile library skin. ScreenFile inherits the same spacing and controls. */
 html[data-theme] body #root .airport.network.network[data-room] {
-  --top: calc(64px + env(safe-area-inset-top));
-  --club-bg: #17181c;
-  --club-panel: #22242e;
-  --club-text: #fafbff;
-  --club-muted: #afb6c5;
-  --club-line: #ffffff20;
-  --field: #242835;
-  --wash: #343947;
-  --mark: #ff649e;
-  --source: #ff94b9;
-  --foil: #ff6099;
-  --tint: #ee5d9124;
-  --frost: #17181cee;
-  --story: linear-gradient(120deg, #ed4182, #ab58d6);
+  --top: calc(84px + env(safe-area-inset-top));
+  --frame: min(1200px, 92%);
+  --font: "DM Sans", system-ui, sans-serif;
+  --heading: Manrope, system-ui, sans-serif;
+  --club-bg: #10111b;
+  --club-panel: #1a1c2a;
+  --club-text: #f6f6fb;
+  --club-muted: #b2b5ca;
+  --club-line: #b9bfff26;
+  --field: #222538;
+  --wash: #30354c;
+  --frost: #181a29eb;
+  --pop: #72f1bd;
+  --mark: var(--pop);
+  --source: var(--pop);
+  --foil: #af9bff;
   --accent: var(--mark);
+  --tint: color-mix(in srgb, var(--mark) 12%, transparent);
+  --story: linear-gradient(120deg, var(--pop), var(--foil));
   --text: var(--club-text);
   --muted: var(--club-muted);
   --line: var(--club-line);
-  background: var(--club-bg);
+  --glint: color-mix(in srgb, var(--foil) 10%, transparent);
+  background:
+    radial-gradient(ellipse 75% 480px at 12% 0, var(--glint), transparent),
+    var(--club-bg);
   color: var(--text);
-  --frame: min(1110px, 92%);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font);
+}
+html[data-theme] body #root .airport.network.network[data-room="screenfile"] {
+  --club-bg: #180f19;
+  --club-panel: #241925;
+  --club-muted: #cbb9ca;
+  --club-line: #ffd8be24;
+  --field: #332232;
+  --wash: #473242;
+  --frost: #261926eb;
+  --pop: #ffb777;
+  --foil: #f689ab;
 }
 html[data-theme="light"] body #root .airport.network.network[data-room] {
-  --club-bg: #f7f7fb;
+  --club-bg: #f5f6fb;
   --club-panel: #fff;
-  --club-text: #171925;
-  --club-muted: #525669;
-  --club-line: #18172a24;
-  --field: #e8eaf1;
-  --wash: #dce0ec;
-  --mark: #b50950;
-  --source: #a41658;
-  --frost: #f7f7fbf5;
+  --club-text: #1c1d32;
+  --club-muted: #555b71;
+  --club-line: #24213921;
+  --field: #eef0f7;
+  --wash: #e2e5f3;
+  --frost: #ffffffed;
+  --mark: #006548;
+  --foil: #7255c9;
+}
+html[data-theme="light"]
+  body
+  #root
+  .airport.network.network[data-room="screenfile"] {
+  --club-bg: #fcf7f4;
+  --club-text: #321c29;
+  --club-muted: #725b65;
+  --field: #f6eae7;
+  --wash: #efdeda;
+  --mark: #943a18;
+  --foil: #a02d68;
 }
 #root .network.network .bridge {
-  top: 0;
-  width: 100%;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
+  top: calc(env(safe-area-inset-top) + 13px);
+  width: min(1250px, 95%);
+  border: 1px solid var(--line);
+  padding: 8px 14px 8px 21px;
   background: var(--frost);
-  box-shadow: none;
-  padding: calc(9px + env(safe-area-inset-top)) max(3%, (100% - 1120px)/2) 9px;
+  border-radius: 22px;
+  box-shadow:
+    0 6px 32px #08071314,
+    inset 0 1px #fff1;
+  backdrop-filter: blur(24px) saturate(1.3);
+  gap: 7px;
+}
+#root .network.network .bridge nav {
+  gap: 5px;
+}
+#root .network.network .bridge nav a {
+  font-size: 14px;
+  padding-inline: 13px;
+  border-radius: 13px;
 }
 #root .network.network .bridge .switchboard {
-  right: max(3%, (100% - 1120px)/2);
-  top: 100%;
+  right: 0;
+  top: calc(100% + 10px);
+}
+#root .network.network .bridge > button[aria-label="Search libraries"] {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  padding: 8px 14px;
+  gap: 10px;
+  font-size: 13px;
 }
 #root
   .network.network
   :is(.bridge, .lowDock)
   :is(a[aria-current="page"], button[aria-expanded="true"]) {
-  background: var(--tint);
-  color: var(--text);
-  box-shadow: inset 0 -3px var(--mark);
+  background: var(--pop);
+  color: #111628;
+  box-shadow: inset 0 -2px #0002;
   transform: none;
-  border-radius: 5px;
+  border-radius: 13px;
+}
+#root .network.network .bridge .badgePic {
+  border: 2px solid var(--pop);
+  box-shadow: none;
 }
 #root .network.network .lowDock {
-  border-radius: 12px;
+  border-radius: 21px;
   background: var(--frost);
-  box-shadow: 0 4px 20px #0003;
+  box-shadow: 0 8px 30px #07061629;
+  border-color: var(--line);
+}
+#root .network.network .lowDock a {
+  padding: 8px 0;
 }
 #root .network.network :is(.holiday-app, .screenfile.newScreens) {
   background: transparent;
@@ -76,34 +132,105 @@ html[data-theme="light"] body #root .airport.network.network[data-room] {
 #root .network.network :is(.cinema-main, .sf-workspace)[hidden] {
   display: none !important;
 }
-#root .network.network :is(.cinema-main, .sf-main) {
-  width: min(1180px, 94%);
+html[data-theme]
+  body
+  #root
+  .network.network
+  :is(.cinema-main, .newScreens .sf-main) {
+  max-width: 1200px !important;
   margin-inline: auto;
   padding-inline: 0;
 }
+#root .network.network :is(.showMast, .gameMast) h1 {
+  font: 800 clamp(32px, 3.3vw, 52px)/1.1 var(--heading);
+  letter-spacing: -0.055em;
+}
+#root .network.network :is(.showMast, .gameMast) h1:before {
+  content: "SAVEFILE   /   COLLECTION";
+  font:
+    700 11px/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.13em;
+  color: var(--mark);
+  display: block;
+  margin-bottom: 7px;
+}
+#root .network.network .showMast h1:before {
+  content: "SCREENFILE   /   COLLECTION";
+}
+#root .network.network .showMast h1,
+#root .network.network .screenCopy h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.04em;
+}
+#root .network.network :is(.screenCover, .gameBill) {
+  border-radius: 28px;
+  box-shadow:
+    0 12px 35px #07061620,
+    0 0 0 1px var(--line);
+}
+#root .network.network .screenSlide:after {
+  background:
+    linear-gradient(95deg, #150913ea, #220b1ca3 52%, #140b1117),
+    linear-gradient(0deg, #12061196, transparent 70%);
+}
+#root .network.network .screenCopy small,
+#root .network.network .gameStory small {
+  color: var(--pop) !important;
+}
+#root
+  .network.network
+  :is(
+    .showMast button,
+    .screenCopy button,
+    .gameStory > div button:first-child,
+    .gameMast .randomPlay,
+    .collection-chips .active,
+    .filmFilters button[aria-pressed="true"]
+  ) {
+  background: var(--pop) !important;
+  color: #191523 !important;
+  border-color: transparent !important;
+  box-shadow: none;
+  border-radius: 13px;
+}
+#root .network.network :is(.showMast, .gameMast) a {
+  background: var(--field);
+  color: var(--text);
+  border-radius: 13px;
+}
+#root .network.network .gamePrint {
+  box-shadow:
+    0 10px 35px #0007,
+    -5px 0 #ffffff45;
+}
+#root .network.network .screenPrint {
+  box-shadow:
+    0 10px 30px #0007,
+    0 0 0 3px #fff5;
+}
 #root .network :is(.folio, .profileHub, .sheetV6, .deskV6) {
   color: var(--text);
-  font:
-    400 16px/1.5 system-ui,
-    sans-serif;
+  font: 400 16px/1.55 var(--font);
   letter-spacing: normal;
   text-align: left;
   overflow-wrap: anywhere;
 }
 #root .network :is(.folio, .profileHub, .sheetV6, .deskV6) :is(h1, h2, h3, p) {
   margin: 0;
-  line-height: 1.2;
   color: inherit;
-  font-weight: 700;
-  letter-spacing: -0.025em;
   text-transform: none;
+  line-height: 1.2;
+  font-family: var(--heading);
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 #root .network :is(.folio, .profileHub, .sheetV6, .deskV6) h2 {
-  font-size: 21px;
+  font-size: clamp(20px, 1.65vw, 25px);
 }
 #root .network :is(.folio, .profileHub, .sheetV6, .deskV6) p {
   font: inherit;
-  line-height: 1.55;
+  line-height: 1.65;
   letter-spacing: 0;
   color: var(--muted);
   margin: 12px 0;
@@ -112,7 +239,7 @@ html[data-theme="light"] body #root .airport.network.network[data-room] {
 #root
   .network
   :is(.folio, .profileHub, .sheetV6, .deskV6)
-  :is(
+  :where(
     button:not(.viewer button),
     select,
     input,
@@ -120,33 +247,42 @@ html[data-theme="light"] body #root .airport.network.network[data-room] {
     .hotV6,
     .hubActions a
   ) {
-  appearance: auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   justify-content: center;
-  color: var(--text);
+  gap: 7px;
   background: var(--field);
+  color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 8px 13px;
-  font: 600 14px/1.35 system-ui;
-  letter-spacing: normal;
-  text-transform: none;
-  box-shadow: none;
+  border-radius: 12px;
+  padding: 9px 14px;
+  margin: 0;
   min-width: 0;
-  min-height: 36px;
+  min-height: 40px;
   max-width: 100%;
   height: auto;
-  cursor: pointer;
   width: auto;
-  margin: 0;
+  cursor: pointer;
+  font: 700 14px/1.35 var(--font);
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  box-shadow: none;
   transition:
-    background 0.18s,
-    color 0.18s;
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
 }
 #root
-  .network.network
+  .network
+  :is(.folio, .profileHub, .sheetV6, .deskV6)
+  :is(button:disabled, input:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+#root
+  .network
   :is(.folio, .profileHub, .sheetV6, .deskV6)
   :is(input:not([type="checkbox"]), textarea) {
   width: 100%;
@@ -155,477 +291,1033 @@ html[data-theme="light"] body #root .airport.network.network[data-room] {
   display: block;
 }
 #root
-  .network.network
+  .network
   :is(.folio, .profileHub, .sheetV6, .deskV6)
-  :is(button, .hubActions a):hover {
+  :where(button, .hubActions a):hover {
   background: var(--wash);
   color: var(--text);
 }
-#root
-  .network.network
-  :is(.folio, .profileHub, .sheetV6, .deskV6)
-  :is(.hotV6, button[aria-pressed="true"].hotV6),
+#root .network.network :is(.folio, .profileHub, .sheetV6, .deskV6) .hotV6,
 #root .network .deskV6 > button[aria-pressed="true"] {
-  background: #d7266b;
-  color: #fff;
+  background: var(--pop);
+  color: #151521;
   border-color: transparent;
 }
-#root
-  .network.network
-  :is(.folio, .profileHub, .sheetV6, .deskV6)
-  .hotV6:hover {
-  background: #bb1959;
-  color: white;
+#root .network.network :is(.folio, .sheetV6, .deskV6) .hotV6:hover {
+  background: color-mix(in srgb, var(--pop) 84%, white);
+}
+#root .network :is(a, button, select, input, textarea):focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 3px;
 }
 #root .network :is(.profileHub, .baseSettings, .folioWrap, .folio > footer) {
   width: var(--frame);
   margin: 0 auto;
 }
+#root .network :is(.hubLabel, .tabLine, .sheetHead, .ends, .trackLine) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#root .network :is(.hubActions, .reviewBar, .deskSave) {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+}
+#root .network .hubLabel {
+  margin: 30px 0 16px;
+}
+#root .network .hubLabel a {
+  font-size: 14px;
+  color: var(--mark);
+}
+#root .network .hubNav,
+#root .network .tabLine nav {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 6px;
+  white-space: nowrap;
+  align-items: center;
+  padding: 4px;
+}
+#root .network.network :is(.hubNav, .tabLine) :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font: 700 14px/1.25 var(--font);
+  padding: 9px 16px;
+  min-height: 40px;
+  border-radius: 24px;
+  transition: 0.2s;
+}
+#root .network.network :is(.hubNav, .tabLine) :is(button, a):hover {
+  background: var(--wash);
+  color: var(--text);
+}
+#root .network.network :is(.hubNav, .tabLine) button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--mark);
+  border-color: color-mix(in srgb, var(--mark) 24%, transparent);
+}
 #root .network .profileHub {
-  padding: 24px 0 42px;
+  padding: 24px 0 36px;
 }
 #root .network .profileHub .winterHome {
   position: relative;
-  min-height: 0;
-  height: auto;
-  padding: 0;
+  min-height: 245px;
   isolation: isolate;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   overflow: hidden;
-  border-radius: 8px;
-  display: block;
-  width: 100%;
+  gap: 20px;
+  background:
+    linear-gradient(95deg, #0b1226f0, #14142d80 56%, #120e303d),
+    url("/webcity.webp") center / cover;
   margin: 0;
+  padding: 38px clamp(24px, 4vw, 58px);
+  border: 1px solid var(--line);
+  color: white;
+  box-shadow: 0 14px 40px #0305111a;
 }
 #root .network .profileHub .winterHome:before,
 #root .network .profileHub .winterHome:after {
   display: none;
 }
-#root .network .profileHub .winterHome:has(.artBack) .identityStrip {
-  padding: 28px;
-  color: white;
-  background: linear-gradient(90deg, #080a13df, transparent);
-}
 #root .network .profileHub .winterHome .artEdit {
-  position: absolute;
-  top: 12px;
-  right: 10px;
-  z-index: 3;
+  top: 15px;
+  right: 18px;
+  background: #0e1225af;
+  border: 1px solid #ffffff40;
+  color: white;
+  min-height: 34px;
+  font-size: 12px;
+  padding: 7px 12px;
 }
 #root .network .identityStrip {
-  position: relative;
   display: flex;
+  gap: 26px;
   align-items: center;
-  gap: 19px;
-  padding: 12px 0;
-  z-index: 1;
-}
-#root .network .identityStrip > div {
   min-width: 0;
-  padding-right: 52px;
 }
 #root .network .identityStrip > :is(img, strong) {
-  width: 108px;
-  height: 108px;
-  object-fit: cover;
+  width: 114px;
+  height: 114px;
   flex: none;
-  border-radius: 7px;
+  border-radius: 50%;
+  outline: 2px solid var(--pop);
+  outline-offset: 5px;
+  object-fit: cover;
+  background: #22203b;
   display: grid;
   place-items: center;
-  font-size: 48px;
-  background: var(--wash);
+  font: 800 46px var(--heading);
+}
+#root .network .playerName {
+  min-width: 0;
 }
 #root .network .identityStrip h1 {
-  font-size: 30px;
+  font: 800 clamp(30px, 3.3vw, 52px)/1.1 var(--heading);
+  letter-spacing: -0.045em;
+  margin-bottom: 6px;
 }
-#root .network .identityStrip span {
-  font-size: 14px;
-  opacity: 0.85;
+#root .network .playerName > div:first-child > span {
+  font-weight: 500;
+  color: #f1efff;
+  margin-right: 9px;
 }
-#root .network .hubActions,
-#root .network .reviewBar,
-#root .network .deskSave {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-  margin: 10px 0 0;
-}
-#root .network .profileHub .hubActions :is(button, a) {
-  min-height: 32px;
-  padding: 5px 10px;
-  font-size: 13px;
-}
-#root .network .hubNav,
-#root .network .tabLine nav {
-  display: flex;
-  overflow: auto;
-  scrollbar-width: none;
-  gap: 4px;
-  white-space: nowrap;
-}
-#root .network .hubNav {
-  margin: 20px 0;
-  background: var(--club-panel);
-  border-radius: 5px;
-}
-#root .network.network :is(.hubNav, .tabLine) :is(button, a) {
+#root .network .identityStrip .founder {
+  color: #ffdc97;
+  background: #36272aab;
+  border-radius: 8px;
   display: inline-flex;
-  align-items: center;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  color: var(--muted);
-  font-size: 16px;
-  padding: 10px 18px;
+  font: 700 11px var(--font);
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+}
+#root .network .hubActions :is(a, button) {
+  font: 700 13px var(--font);
+  color: #fff;
+  background: #11132abf;
+  border-color: #fff4;
+  backdrop-filter: blur(10px);
+  padding: 8px 13px;
+}
+#root .network .hubActions button {
+  background: #f6f8ff;
+  color: #161726;
+}
+#root .network .hubActions :is(a, button):hover {
+  background: var(--pop);
+  color: #101321;
+}
+#root .network .completionDial {
+  width: 145px;
+  flex: none;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
   position: relative;
-  font-weight: 650;
+  margin-top: 22px;
+  isolation: isolate;
 }
-#root .network.network :is(.hubNav, .tabLine) button[aria-pressed="true"] {
-  color: var(--text);
-}
-#root .network :is(.hubNav, .tabLine) button[aria-pressed="true"]:after {
+#root .network .completionDial:before {
   content: "";
   position: absolute;
-  inset: auto 14px 0;
-  background: var(--mark);
-  height: 3px;
-  border-radius: 2px;
+  inset: 3px;
+  background: #0c1023ab;
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+  z-index: -1;
+}
+#root .network .completionDial svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--pop);
+  position: absolute;
+  inset: 0;
+}
+#root .network .completionDial svg circle:last-child {
+  transition: stroke-dasharray 0.7s ease;
+}
+#root .network .completionDial div {
+  display: grid;
+  text-align: center;
+}
+#root .network .completionDial strong {
+  font: 800 30px/1.1 var(--heading);
+  letter-spacing: -0.04em;
+}
+#root .network .completionDial span {
+  font: 700 10px var(--font);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-top: 4px;
+  color: #dddfee;
+}
+#root .network .hubNav {
+  margin: 16px 0 25px;
+  padding: 5px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+#root .network .hubNav a:first-of-type {
+  margin-left: auto;
 }
 #root .network .hubSplit {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: 23% minmax(0, 1fr);
+  gap: 3%;
+  align-items: start;
+}
+#root .network .hubSplit aside {
+  background: var(--club-panel);
+  padding: 24px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  min-width: 0;
 }
 #root .network .hubSplit aside h3,
 #root .network .shortcut {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--muted);
-  font-size: 16px;
-  font-weight: 500;
-  border-bottom: 1px solid var(--line);
-  padding: 9px 0;
+  gap: 8px;
+  font: 700 16px var(--font);
+  letter-spacing: -0.02em;
 }
-#root .network .shortcut:hover,
-#root .network .hubLabel a {
+#root .network .hubSplit aside h3 span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--foil);
+  font-size: 14px;
+}
+#root .network .hubSplit aside p {
+  padding-bottom: 17px;
+  margin: 7px 0 19px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+#root .network .hubSplit aside a {
+  color: var(--muted);
+}
+#root .network .hubSplit aside a:hover {
   color: var(--mark);
 }
+#root .network .shortcut {
+  padding: 11px 0;
+  justify-content: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+}
+#root .network .shortcut svg:last-child {
+  margin-left: auto;
+}
 #root .network .ratingBars {
-  height: 85px;
+  height: 82px;
   display: flex;
-  gap: 4px;
+  gap: 5px;
   align-items: end;
   margin-top: 10px;
 }
 #root .network .ratingBars span {
   flex: 1;
-  background: var(--mark);
-  border-radius: 3px 3px 0 0;
-}
-#root .network .ends,
-#root .network .hubLabel,
-#root .network .tabLine,
-#root .network .bylineV6,
-#root .network .trailV6,
-#root .network .sheetHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  background: linear-gradient(var(--foil), var(--glint));
+  border-radius: 5px 5px 0 0;
 }
 #root .network .ends {
   font-size: 12px;
   color: var(--muted);
-  margin: 8px 0 24px;
+  margin: 7px 0 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
 #root .network .bigStats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  text-align: center;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-  padding: 0 0 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+#root .network .bigStats > div {
+  --tone: var(--foil);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  padding: 22px;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tone) 8%, transparent),
+      transparent
+    ),
+    var(--club-panel);
+}
+#root .network .bigStats > div:nth-child(2) {
+  --tone: var(--mark);
+}
+#root .network .bigStats > div:nth-child(3) {
+  --tone: #ffb16f;
+}
+html[data-theme="light"] #root .network .bigStats > div:nth-child(3) {
+  --tone: #a74511;
+}
+#root .network .bigStats svg {
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+  border-radius: 14px;
+  box-sizing: content-box;
+  padding: 12px;
+  flex-shrink: 0;
+}
+#root .network .bigStats i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--tone);
+  transition: width 0.6s;
 }
 #root .network .bigStats strong {
   display: block;
   color: var(--text);
-  font-size: clamp(34px, 5vw, 70px);
-  line-height: 1.25;
-  font-weight: 600;
+  font: 800 clamp(30px, 2.6vw, 42px)/1.1 var(--heading);
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.045em;
 }
-#root .network .hubLabel {
-  margin: 24px 0 12px;
+#root .network .bigStats span {
+  font-size: 14px;
+  color: var(--muted);
+}
+#root .network .activityShelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
 }
 #root .network .historyRow {
+  min-width: 0;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto 68px;
-  gap: 14px;
+  grid-template-columns: 53px minmax(0, 1fr) auto;
+  grid-template-rows: 1fr 1fr;
   align-items: center;
-  min-height: 84px;
-  border-bottom: 1px solid var(--line);
+  column-gap: 14px;
+  padding: 12px 16px 12px 12px;
+  background: var(--club-panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
   color: var(--text);
-  padding: 9px 0;
-}
-#root .network .historyRow:hover {
-  background: var(--tint);
+  transition: 0.2s;
 }
 #root .network .historyRow img {
-  width: 46px;
-  height: 62px;
+  width: 53px;
+  height: 72px;
+  border-radius: 8px;
   object-fit: cover;
-  border-radius: 4px;
+  grid-area: 1/1/3/2;
+  background: var(--field);
 }
-#root .network .historyRow span,
-#root .network .starsV6 {
-  color: var(--mark);
-  font-weight: bold;
+#root .network .historyRow div {
+  grid-area: 1/2/3/3;
+  min-width: 0;
 }
-#root .network .historyRow small,
-#root .network .historyRow time {
+#root .network .historyRow b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: bold 15px/1.28 var(--font);
+}
+#root .network .historyRow small {
   display: block;
-  color: var(--muted);
-  font-size: 13px;
   text-transform: capitalize;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+#root .network .historyRow span {
+  grid-area: 1/3;
+  color: var(--foil);
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  font-weight: 700;
+  font-size: 14px;
+  gap: 4px;
+}
+#root .network .historyRow time {
+  grid-area: 2/3;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+#root .network .historyRow > svg {
+  display: none;
+}
+#root .network .historyRow:hover {
+  transform: translateY(-2px);
+  border-color: var(--mark);
+}
+#root .network .activityShelf + button {
+  margin-top: 14px;
+}
+#root .network .profileHub[data-section="Activity"] .activityShelf {
+  grid-template-columns: 1fr;
+}
+#root .network .profileHub[data-section="Activity"] .hubLabel {
+  margin-top: 0;
+}
+#root .network .myReview {
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--club-panel);
+  margin-top: 12px;
 }
 #root .network .baseSettings {
-  padding: 0 0 40px;
+  padding-bottom: 25px;
 }
-#root .network.network main.folio {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0 0 45px;
-  background: var(--club-bg);
-  --banner: clamp(350px, 36vw, 570px);
-  overflow: visible;
+#root .network .baseSettings summary {
+  cursor: pointer;
+  color: var(--muted);
 }
-#root .network .fanart,
-#root .network .fanart:after {
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--banner);
-  z-index: -1;
-  pointer-events: none;
-}
-#root .network .fanart img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 35%;
-  display: block;
-}
-#root .network .fanart:after {
-  content: "";
-  z-index: 0;
-  background:
-    linear-gradient(
-      180deg,
-      #06081866,
-      transparent 25%,
-      color-mix(in srgb, var(--club-bg) 55%, transparent) 58%,
-      var(--club-bg) 98%
-    ),
-    linear-gradient(90deg, var(--club-bg), transparent 25% 75%, var(--club-bg));
-  opacity: 1;
+/* The cover bridges the panoramic still and the title row. */
+html[data-theme] body #root .network.network main.titlePage.folio {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 0 36px !important;
+  perspective: none;
+  min-width: 0;
+  --gutter: clamp(20px, 3.1vw, 48px);
+  --case: clamp(190px, 19vw, 240px);
 }
 #root .network .trailV6 {
-  height: calc(var(--banner) * 0.53);
-  padding: 20px 0;
-  align-items: flex-start;
-}
-#root .network .trailV6 :is(button, a) {
-  background: #0e101acc;
-  color: white;
-  display: inline-flex;
-  gap: 4px;
+  display: flex;
   align-items: center;
-  padding: 7px 10px;
-  font-size: 14px;
-  border-radius: 5px;
-  margin-right: 4px;
+  gap: 11px;
+  margin: 20px 0 16px;
+  color: var(--muted);
+  font: 600 14px var(--font);
+}
+#root .network .trailV6 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+}
+#root .network .trailV6 a:hover {
+  color: var(--mark);
+}
+#root .network .trailV6 span:last-of-type {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#root .network .trailV6 button {
+  margin-left: auto;
+  flex: none;
+  font-size: 13px;
+  min-height: 36px;
+  border-radius: 30px;
 }
 #root .network .folioCols {
   display: grid;
-  grid-template-columns: 20% minmax(0, 1fr);
-  gap: 5%;
+  grid-template-columns: calc(var(--case) + var(--gutter)) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  grid-template-rows: clamp(260px, 26vw, 365px) auto auto;
+  align-items: start;
 }
-#root .network .pinV6 {
-  position: sticky;
-  top: calc(var(--top) + 12px);
-  text-align: center;
+#root .network .fanart {
+  grid-area: 1/1/2/3;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: linear-gradient(120deg, #18192f, #494669);
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 16px 28px #04030e18;
+}
+#root .network .fanart img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+#root .network .fanart:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff21;
+  background: linear-gradient(0deg, #06041559, transparent 40%);
+  pointer-events: none;
+}
+#root .network .stillTools {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: white;
+  background: #0d0e1baa;
+  backdrop-filter: blur(14px);
+  border: 1px solid #ffffff3b;
+  border-radius: 30px;
+  z-index: 1;
+  font:
+    600 12px ui-monospace,
+    monospace;
+}
+#root .network .stillTools button {
+  width: 36px;
+  min-height: 36px;
+  padding: 4px;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+}
+#root .network .stillTools button:hover {
+  background: #fff3;
+}
+#root .network .sleeve {
+  grid-area: 1/1/3/2;
+  align-self: end;
+  margin-left: var(--gutter);
+  position: relative;
+  perspective: 1000px;
+  min-width: 0;
+}
+#root .network .sleeve .caseArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 3/4;
+  padding: 5px 5px 5px 11px;
+  background: linear-gradient(
+    110deg,
+    #8e84ff,
+    #5451b4 32%,
+    #302471 85%,
+    #7875dd
+  );
+  border: 1px solid #cdc8ff85;
+  border-radius: 12px;
+  box-shadow:
+    -4px 2px #363774,
+    0 16px 36px #05071955;
+  transform: rotateY(var(--turn, 0deg)) rotateX(var(--lean, 0deg));
+  transform-origin: center;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+#root .network .caseArt:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9px;
+  background: linear-gradient(90deg, #ffffff47, transparent 60%, #0003);
+}
+#root .network .caseArt:after,
+#root .network .linkCover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      100deg,
+      transparent 28%,
+      #fff3 48%,
+      transparent 69%
+    )
+    var(--shine, 100%) 0/230% 100%;
+  pointer-events: none;
+}
+#root .network .caseArt span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 14px;
+  right: 12px;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  background: #080912bd;
+  color: #fff;
+  z-index: 1;
+}
+#root .network .emptyCover {
+  cursor: auto;
+  color: white;
 }
 #root .network .coverV6 {
-  width: 86%;
-  margin: auto;
-  display: block;
-  aspect-ratio: 3/4;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
   object-fit: cover;
-  border: 4px solid var(--club-panel);
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  clip-path: inset(5px 5px 5px 11px round 6px);
+}
+#root .network [data-medium="film"] .sleeve .caseArt {
+  aspect-ratio: 2/3;
+  background: linear-gradient(120deg, #fff0cf, #e49c70);
+  border: 0;
   box-shadow:
-    0 0 0 1px #ffffff25,
-    0 6px 22px #07051255;
-  border-radius: 5px;
+    -2px 2px #b67453,
+    0 18px 40px #16041559;
+  border-radius: 8px;
+}
+#root .network [data-medium="film"] .caseArt:before {
+  display: none;
 }
 #root .network [data-medium="film"] .coverV6 {
-  aspect-ratio: 2/3;
+  clip-path: inset(5px round 4px);
+}
+#root .network [data-medium="film"] .fanart:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 18px;
+  background:
+    repeating-linear-gradient(to right, #fff7d577 0 14px, transparent 14px 28px)
+      50% 50%/100% 7px no-repeat,
+    #140c16d9;
+}
+#root .network .titleBand {
+  grid-area: 2/2;
+  padding: 26px 0 5px;
+  min-width: 0;
+  align-self: center;
+}
+#root .network .titleBand .titleKicker {
+  font: 700 12px var(--font);
+  letter-spacing: 0.13em;
+  color: var(--mark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#root .network .titleBand .titleKicker i,
+#root .network .trackLine i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#root .network .titleBand h1 {
+  font: 800 clamp(35px, 4.3vw, 67px)/1.07 var(--heading);
+  letter-spacing: -0.055em;
+  margin: 8px 0 13px;
+  text-wrap: balance;
+  color: var(--text);
+}
+#root .network [data-medium="film"] .titleBand h1 {
+  font:
+    normal clamp(38px, 4.6vw, 72px)/1.03 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.045em;
+}
+#root .network .bylineV6 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 17px;
+  color: var(--muted);
+  font: 500 16px/1.4 var(--font);
+}
+#root .network .bylineV6 strong {
+  font-weight: 600;
+}
+#root .network .bylineV6 span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+#root .network .folioCols > aside {
+  grid-area: 3/1;
+  margin-left: var(--gutter);
+  margin-top: 24px;
+  position: sticky;
+  top: calc(var(--top) + 20px);
+  min-width: 0;
 }
 #root .network .trackV6 {
   display: grid;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 9px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
   background: var(--club-panel);
-  padding: 13px;
-  border-radius: 6px;
+  padding: 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
   font-size: 14px;
 }
-#root .network .trackV6 span {
-  color: var(--mark);
+#root .network .trackLine {
+  padding: 2px 0 7px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
-#root .network .trackV6 .refine {
-  display: grid;
+#root .network .trackLine :is(b, span) {
+  display: flex;
+  align-items: center;
   gap: 4px;
 }
-#root .network .folioText {
-  padding-top: calc(var(--banner) * 0.23);
-  min-width: 0;
+#root .network .trackLine b {
+  color: var(--mark);
+  font-size: 13px;
 }
-#root .network .folioText h1 {
-  font-size: clamp(32px, 3vw, 46px);
-  line-height: 1.1;
-  letter-spacing: -0.036em;
+#root .network .trackLine span {
+  font-weight: 700;
+  color: var(--text);
 }
-#root .network .bylineV6 {
-  flex-wrap: wrap;
+#root .network .trackLine span svg {
+  color: var(--foil);
+}
+#root .network .trackLine small {
+  font-size: 11px;
   color: var(--muted);
-  font-size: 19px;
-  margin: 9px 0;
+  font-weight: 500;
 }
-#root .network .bylineV6 span + span {
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--field);
-  font-size: 14px;
-  font-weight: 600;
+#root .network .trackV6 a {
+  color: var(--muted);
+  display: inline-block;
+  padding: 5px 0;
+  font-size: 13px;
+}
+#root .network .trackV6 a:hover {
+  color: var(--mark);
+}
+#root .network .trackV6 .gameActions {
+  margin: 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+#root .network .trackV6 .gameActions small {
+  font-size: 12px;
+  display: block;
+  line-height: 1.4;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+#root .network .trackV6 .gameActions .refine {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+}
+#root .network .folioText {
+  grid-area: 3/2;
+  min-width: 0;
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
 }
 #root .network .folio .synV6 {
-  font-size: 17px;
-  color: color-mix(in srgb, var(--text) 80%, var(--muted));
+  font: 400 16px/1.68 var(--font);
   white-space: pre-line;
+  color: color-mix(in srgb, var(--text) 50%, var(--muted));
+  max-width: 80ch;
 }
 #root .network .folio button.readV6 {
-  border: 0;
-  border-top: 1px solid var(--line);
+  padding: 0;
+  min-height: 28px;
   background: none;
-  width: 100%;
-  justify-content: flex-end;
-  color: var(--muted);
-  text-transform: uppercase;
-  padding: 4px 0;
+  border: 0;
+  color: var(--mark);
+}
+#root .network .folio button.readV6[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 #root .network .metaV6 {
-  margin: 15px 0 38px;
-}
-#root .network .metaV6 > div {
   display: grid;
-  grid-template-columns: min(26%, 145px) 1fr;
-  gap: 10px;
-  align-items: baseline;
-  margin: 10px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 22px;
+  margin: 21px 0 0;
+  padding: 19px 22px;
+  background: var(--club-panel);
+  border-radius: 18px;
 }
 #root .network .metaV6 dt {
-  text-transform: uppercase;
+  display: flex;
+  gap: 6px;
+  align-items: center;
   color: var(--muted);
   font-size: 13px;
+  font-weight: 700;
+}
+#root .network .metaV6 dt svg {
+  color: var(--foil);
 }
 #root .network .metaV6 dd {
-  margin: 0;
+  display: flex;
+  align-items: center;
   flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 7px 0 0;
   font-size: 15px;
+  color: var(--text);
 }
-#root .network .metaV6 dd span {
-  border-bottom: 1px solid var(--line);
+#root .network .metaV6 dd span + span:before {
+  content: "·";
+  display: inline-block;
+  margin-inline: 8px;
+  color: var(--muted);
+}
+#root .network .linksV6,
+#root .network .reviewsV6,
+#root .network .folio #frames {
+  margin-top: 34px;
+  scroll-margin-top: calc(var(--top) + 12px);
 }
 #root .network .tabLine {
-  border-bottom: 1px solid var(--line);
+  margin: 13px 0;
 }
-#root .network .tabLine button {
-  padding: 10px 13px;
+#root .network .tabLine nav {
+  min-width: 0;
+  padding: 3px 0;
+}
+#root .network.network .tabLine nav button {
+  background: var(--field);
+  font-size: 13px;
+  padding: 9px 13px;
   white-space: nowrap;
 }
+#root .network.network .tabLine nav button[aria-pressed="true"] {
+  background: var(--pop);
+  color: #161325;
+}
 #root .network .tabLine > button {
-  font-size: 13px;
   flex: none;
-  padding-inline: 3px;
+  background: transparent;
+  color: var(--mark);
+  padding: 0;
+  border: 0;
+  font-size: 13px;
 }
 #root .network .postersV6 {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 9px;
-  margin: 16px 0 25px;
+  gap: 14px;
 }
 #root .network .postersV6 button {
-  aspect-ratio: 3/4;
-  overflow: hidden;
+  display: block;
+  text-align: left;
   padding: 0;
-  color: var(--text);
-  font-size: 13px;
-  transition: transform 0.2s;
+  align-self: start;
+  background: none;
+  border: none;
+  perspective: 600px;
+  min-width: 0;
+  border-radius: 10px;
 }
 #root .network .postersV6 button:hover {
-  transform: translateY(-4px);
-  border-color: var(--mark);
+  color: var(--mark);
 }
-#root .network .postersV6 img {
+#root .network .linkCover {
+  display: grid;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  place-items: center;
+  background: linear-gradient(140deg, var(--wash), var(--club-panel));
+  border-radius: 10px;
+  box-shadow:
+    0 5px 16px #07051422,
+    inset 0 0 0 1px var(--line);
+  transform: rotateY(var(--turn, 0deg)) rotateX(var(--lean, 0deg));
+  transition: transform 0.2s;
+}
+#root .network [data-medium="film"] .linkCover {
+  aspect-ratio: 2/3;
+}
+#root .network .linkCover b {
+  padding: 10px;
+  text-align: center;
+  text-wrap: balance;
+  max-height: 100%;
+  overflow: hidden;
+  font-size: 13px;
+}
+#root .network .linkCover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-#root .network .reviewsV6 {
-  margin: 18px 0 28px;
+#root .network .linkCaption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 700 13px/1.38 var(--font);
+  margin-top: 10px;
+}
+#root .network .reviewsV6 .hubLabel h2 small {
+  font-size: 14px;
+  color: var(--muted);
+  margin-left: 6px;
+}
+#root .network .reviewsV6 .hubLabel button {
+  color: var(--mark);
+  background: var(--tint);
+  border-color: transparent;
 }
 #root .network .reviewsV6 article {
   display: grid;
-  grid-template-columns: 43px minmax(0, 1fr);
-  gap: 15px;
-  border-bottom: 1px solid var(--line);
-  padding: 20px 0;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 14px;
+  margin: 14px 0;
+  padding: 20px;
+  align-items: start;
+  background: var(--club-panel);
+  border-radius: 18px;
   color: var(--muted);
+  font-size: 14px;
 }
 #root .network .reviewsV6 article > :is(img, b) {
-  width: 43px;
-  height: 43px;
-  object-fit: cover;
-  background: var(--wash);
-  border-radius: 5px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
+  background: var(--wash);
+  border-radius: 50%;
+  object-fit: cover;
 }
-#root .network .reviewsV6 time {
+#root .network .reviewsV6 article strong {
+  color: var(--text);
+}
+#root .network .reviewsV6 article time {
   float: right;
   font-size: 13px;
 }
 #root .network .reviewsV6 article p {
+  font-size: 16px;
   color: var(--text);
+  margin: 6px 0 0;
 }
 #root .network .starsV6 {
-  font-size: 20px;
+  color: var(--mark);
+  font-size: 18px;
   letter-spacing: 2px;
 }
 #root .network .reviewsV6 textarea {
   margin: 12px 0;
 }
+#root .network .folio .frameRail {
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
+}
+#root .network .folio .frameRail button {
+  position: relative;
+  aspect-ratio: 16/10;
+  overflow: hidden;
+  display: block;
+  padding: 0;
+  border-radius: 14px;
+}
+#root .network .folio .frameRail button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#root .network .folio .frameRail button span {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  color: #fff;
+  background: #100f1cbb;
+  border-radius: 8px;
+  font-size: 11px;
+  padding: 5px 8px;
+  display: flex;
+  gap: 6px;
+}
+#root .network .folio .frameTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#root .network .folio .frameTop label {
+  background: var(--pop);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 10px 15px;
+}
+#root .network .folio .frameTop input {
+  display: none;
+}
 #root .network .folio > footer {
-  text-align: center;
   color: var(--muted);
-  margin-top: 35px;
+  margin-block: 40px 0;
+  text-align: center;
   font-size: 13px;
 }
 #root .network .sheetV6 {
@@ -759,177 +1451,6 @@ html[data-theme="light"] body #root .airport.network.network[data-room] {
     0 26px 40px #07041640,
     0 3px 0 #e45271;
 }
-@media (max-width: 900px) {
-  #root .network .hubSplit {
-    gap: 25px;
-    grid-template-columns: 160px minmax(0, 1fr);
-  }
-  #root .network .folioCols {
-    grid-template-columns: 25% minmax(0, 1fr);
-    gap: 4%;
-  }
-  #root .network .trackV6 {
-    padding: 7px;
-  }
-  #root .network .tabLine button {
-    font-size: 14px;
-    padding: 10px 8px;
-  }
-  #root .network .postersV6 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 700px) {
-  #root .network .profileHub {
-    padding-top: 6px;
-  }
-  #root .network .profileHub .winterHome:has(.artBack) .identityStrip {
-    padding: 14px 4px;
-  }
-  #root .network .identityStrip {
-    align-items: flex-start;
-    gap: 12px;
-    padding-bottom: 60px;
-  }
-  #root .network .identityStrip > :is(img, strong) {
-    width: 70px;
-    height: 70px;
-  }
-  #root .network .identityStrip h1 {
-    font-size: 23px;
-  }
-  #root .network .identityStrip .hubActions {
-    position: absolute;
-    bottom: 6px;
-    left: 0;
-    right: 0;
-    gap: 4px;
-  }
-  #root .network .profileHub .hubActions :is(button, a) {
-    font-size: 12px;
-    padding: 6px 7px;
-  }
-  #root .network .profileHub .winterHome:has(.artBack) .identityStrip {
-    padding-bottom: 58px;
-  }
-  #root .network .hubSplit {
-    display: flex;
-    flex-direction: column-reverse;
-  }
-  #root .network .hubNav {
-    margin: 12px 0;
-  }
-  #root .network .hubNav :is(a, button) {
-    padding: 10px;
-    font-size: 14px;
-  }
-  #root .network .bigStats {
-    font-size: 12px;
-  }
-  #root .network .historyRow {
-    gap: 8px;
-    grid-template-columns: 43px minmax(0, 1fr) auto;
-    font-size: 14px;
-  }
-  #root .network .historyRow time {
-    display: none;
-  }
-  #root .network.network main.folio {
-    --banner: 265px;
-  }
-  #root .network .folioCols {
-    display: block;
-  }
-  #root .network .pinV6 {
-    display: flex;
-    gap: 14px;
-    align-items: flex-end;
-    text-align: left;
-    position: relative;
-    top: 0;
-  }
-  #root .network .coverV6 {
-    width: 34%;
-    margin: 0;
-    align-self: flex-start;
-  }
-  #root .network .trackV6 {
-    flex: 1;
-    min-width: 0;
-    background: var(--frost);
-    font-size: 13px;
-    margin-top: 0;
-    text-align: center;
-    gap: 5px;
-  }
-  #root .network .trackV6 :is(button, a) {
-    padding: 5px;
-    font-size: 13px;
-  }
-  #root .network .folioText {
-    padding-top: 20px;
-  }
-  #root .network .bylineV6,
-  #root .network .folio .synV6 {
-    font-size: 15px;
-  }
-  #root .network .metaV6 > div {
-    grid-template-columns: 90px 1fr;
-  }
-  #root .network .metaV6 dd {
-    gap: 4px 8px;
-    font-size: 14px;
-  }
-  #root .network .tabLine {
-    flex-wrap: wrap;
-    gap: 0;
-  }
-  #root .network .tabLine nav {
-    width: 100%;
-  }
-  #root .network .tabLine button {
-    font-size: 13px;
-    padding: 9px 6px;
-  }
-  #root .network .fieldGrid {
-    grid-template-columns: 1fr;
-  }
-  #root .network .sheetV6 {
-    padding-inline: 12px;
-  }
-  #root
-    .network.network
-    :is(.sheetV6, .reviewsV6, .deskV6)
-    :is(input:not([type="checkbox"]), textarea, select) {
-    font-size: 16px;
-  }
-  #root .network .reviewsV6 time {
-    float: none;
-    display: block;
-  }
-  #root .network .linkedInfo {
-    flex-direction: column;
-  }
-  #root .network .idPage .idBack {
-    gap: 4px;
-    font-size: 14px;
-  }
-}
-/* Legacy collection CSS sets insets with !important on all title pages. */
-html[data-theme] body #root .network.network main.titlePage.folio {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 0 40px !important;
-  perspective: none;
-}
-html[data-theme]
-  body
-  #root
-  .network.network
-  :is(.cinema-main, .newScreens .sf-main) {
-  max-width: 1110px !important;
-}
 #root .network.network .folio .sheetV6,
 #root .network.network .ops .sheetV6 {
   color: var(--text);
@@ -945,48 +1466,566 @@ html[data-theme]
 #root .network .sheetV6 .deskSave p {
   flex-basis: 100%;
 }
-#root .network .trackV6 .gameActions {
-  min-width: 0;
-  display: grid;
-  gap: 5px;
-}
-#root .network .trackV6 .gameActions .refine {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin: 0;
-}
-#root .network .folio .metaV6 dd {
-  display: flex;
-  gap: 5px 12px;
-}
-#root .network .folio .tabLine nav {
-  min-width: 0;
-}
-#root .network .folio .reviewBar select {
-  max-width: 100%;
-  min-width: 0;
-}
-#root .network .identityStrip .hubActions {
-  flex-wrap: wrap;
-}
-@media (max-width: 700px) {
-  #root .network .profileHub .identityStrip .hubActions {
-    gap: 4px;
+@media (min-width: 921px) and (max-width: 1100px) {
+  #root .network.network .bridge nav a {
+    padding-inline: 9px;
+    font-size: 13px;
   }
-  #root .network .profileHub .identityStrip .hubActions :is(a, button) {
-    font-size: 12px;
-    padding: 6px;
-  }
-  #root .network.network .bridge .brandPair img {
-    max-width: 108px;
-  }
-  #root .network .folio .trackV6 .gameActions small {
+  #root .network.network .bridge nav a svg {
     display: none;
   }
-  #root .network .folio .tabLine nav {
+}
+@media (max-width: 1130px) {
+  #root .network .searchHint {
+    display: none;
+  }
+  #root .network.network .bridge > button[aria-label="Search libraries"] {
+    padding: 7px;
+  }
+  #root .network .hubSplit {
+    grid-template-columns: 218px minmax(0, 1fr);
+    gap: 24px;
+  }
+  #root .network .hubSplit aside {
+    padding: 18px;
+  }
+  #root .network .bigStats > div {
+    gap: 10px;
+    padding: 18px 14px;
+  }
+  #root .network .bigStats svg {
+    padding: 8px;
+  }
+  #root .network .postersV6 {
+    gap: 10px;
+  }
+}
+@media (max-width: 920px) {
+  #root .network.network .bridge {
+    padding: 7px 10px 7px 13px;
+  }
+  #root .network .hubNav {
+    gap: 2px;
+  }
+  #root .network.network .hubNav :is(a, button) {
+    padding: 9px 12px;
+  }
+  #root .network .hubSplit {
+    grid-template-columns: 193px minmax(0, 1fr);
+    gap: 19px;
+  }
+  #root .network .bigStats {
+    gap: 9px;
+  }
+  #root .network .bigStats > div {
+    display: block;
+    padding: 14px 16px;
+  }
+  #root .network .bigStats svg {
+    position: absolute;
+    top: 13px;
+    right: 12px;
+    background: none;
+    padding: 0;
+    width: 18px;
+  }
+  #root .network .bigStats span {
+    font-size: 13px;
+  }
+  #root .network .historyRow {
+    column-gap: 11px;
+  }
+  #root .network .postersV6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  #root .network .activityShelf {
+    grid-template-columns: 1fr;
+  }
+  #root .network .completionDial {
+    width: 120px;
+  }
+  #root .network .completionDial strong {
+    font-size: 24px;
+  }
+  #root .network .identityStrip > :is(img, strong) {
+    width: 90px;
+    height: 90px;
+  }
+  #root .network .hubActions {
+    gap: 6px;
+  }
+  #root .network .hubActions :is(a, button) {
+    padding: 7px 10px;
+  }
+  #root .network .trackV6 {
+    padding: 12px;
+  }
+  #root .network .trackLine {
+    justify-content: center;
+    gap: 6px 13px;
+  }
+  #root .network .tabLine {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  #root .network .tabLine nav {
     flex-wrap: wrap;
   }
-  #root .network .folio .tabLine nav button {
-    white-space: normal;
+  #root .network .tabLine > button {
+    min-height: 30px;
+    margin-left: auto;
   }
+  #root .network .metaV6 {
+    gap: 14px;
+  }
+}
+@media (max-width: 740px) {
+  html[data-theme] body #root .airport.network.network[data-room] {
+    --frame: calc(100% - 32px);
+    --top: calc(71px + env(safe-area-inset-top));
+  }
+  #root .network.network .bridge {
+    width: calc(100% - 24px);
+    top: calc(8px + env(safe-area-inset-top));
+    gap: 2px;
+    border-radius: 17px;
+    padding: 5px 8px;
+  }
+  #root .network.network .bridge .brandPair img {
+    max-width: clamp(86px, 28vw, 114px);
+  }
+  #root .network.network .bridge .switchboard {
+    width: min(365px, calc(100vw - 24px));
+  }
+  #root .network.network .bridge > button[aria-label="Search libraries"] {
+    background: none;
+    border: none;
+  }
+  #root .network.network .bridge > a:first-child {
+    padding: 5px;
+  }
+  #root .network.network .bridge .badgePic {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+  }
+  #root .network.network .lowDock {
+    width: min(96%, 515px);
+  }
+  #root .network.network .lowDock a {
+    font-size: clamp(10px, 2.85vw, 12px);
+    padding: 7px 0;
+  }
+  #root .network .profileHub {
+    padding-top: 10px;
+  }
+  #root .network .profileHub .winterHome {
+    padding: 49px 18px 16px;
+    min-height: 0;
+    flex-wrap: wrap;
+    gap: 14px;
+    border-radius: 21px;
+  }
+  #root .network .profileHub .winterHome .artEdit {
+    top: 10px;
+    right: 10px;
+    min-height: 32px;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  #root .network .identityStrip {
+    display: grid;
+    grid-template-columns: 65px minmax(0, 1fr);
+    width: 100%;
+    align-items: center;
+    gap: 17px 14px;
+  }
+  #root .network .identityStrip > :is(img, strong) {
+    width: 60px;
+    height: 60px;
+    margin-left: 5px;
+    outline-offset: 3px;
+    font-size: 30px;
+  }
+  #root .network .playerName {
+    display: contents;
+  }
+  #root .network .playerName h1 {
+    font-size: clamp(21px, 5vw, 30px);
+    margin-bottom: 4px;
+  }
+  #root .network .playerName > div:first-child {
+    padding-right: 78px;
+  }
+  #root .network .playerName span {
+    font-size: 12px;
+    margin-right: 5px;
+  }
+  #root .network .playerName .founder {
+    font-size: 9px;
+    padding: 3px 5px;
+  }
+  #root .network .hubActions {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+  }
+  #root .network .hubActions :is(a, button) {
+    font-size: 12px;
+    gap: 4px;
+    padding: 7px 2px;
+    min-height: 37px;
+    border-radius: 10px;
+  }
+  #root .network .completionDial {
+    position: absolute;
+    right: 16px;
+    top: 49px;
+    width: 74px;
+    margin: 0;
+  }
+  #root .network .completionDial strong {
+    font-size: 17px;
+  }
+  #root .network .completionDial span {
+    font-size: 7px;
+    letter-spacing: 0.04em;
+  }
+  #root .network .hubNav {
+    margin: 7px 0 14px;
+    padding-bottom: 10px;
+  }
+  #root .network.network .hubNav :is(a, button) {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  #root .network .hubSplit {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 24px;
+  }
+  #root .network .bigStats {
+    gap: 7px;
+  }
+  #root .network .bigStats > div {
+    padding: 14px 10px;
+    border-radius: 14px;
+  }
+  #root .network .bigStats strong {
+    font-size: clamp(22px, 6vw, 29px);
+  }
+  #root .network .bigStats svg {
+    position: static;
+    width: 16px;
+    display: block;
+    margin-bottom: 8px;
+  }
+  #root .network .bigStats span {
+    font-size: 12px;
+    display: block;
+    margin-top: 4px;
+    line-height: 1.25;
+  }
+  #root .network .hubLabel {
+    margin: 22px 0 13px;
+  }
+  #root .network .identityStrip .playerName > div:first-child {
+    min-height: 74px;
+    display: block;
+  }
+  #root .network .historyRow {
+    padding: 10px 13px;
+    gap: 9px 12px;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  #root .network .historyRow img {
+    width: 44px;
+    height: 60px;
+  }
+  #root .network .historyRow small {
+    font-size: 12px;
+  }
+  #root .network .historyRow b {
+    font-size: 14px;
+  }
+  #root .network .hubSplit aside {
+    padding: 19px;
+  }
+  #root .network .ratingBars {
+    max-width: 340px;
+  }
+  html[data-theme] body #root .network.network main.titlePage.folio {
+    --gutter: 14px;
+    --case: clamp(88px, 25vw, 148px);
+  }
+  #root .network .trailV6 {
+    margin: 9px 0 12px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  #root .network .trailV6 button {
+    padding: 6px 11px;
+    min-height: 36px;
+  }
+  #root .network .folioCols {
+    grid-template-rows: clamp(165px, 46vw, 260px) auto auto auto;
+    grid-template-columns: var(--case) minmax(0, 1fr);
+  }
+  #root .network .fanart {
+    border-radius: 17px;
+  }
+  #root .network .stillTools {
+    bottom: 10px;
+    right: 9px;
+    font-size: 11px;
+    gap: 3px;
+    padding: 0;
+  }
+  #root .network .sleeve {
+    grid-area: 2/1;
+    margin: -35px 0 0 5px;
+    align-self: start;
+  }
+  #root .network .sleeve .caseArt {
+    border-radius: 7px;
+    padding: 2px;
+  }
+  #root .network .caseArt .coverV6,
+  #root .network [data-medium="film"] .caseArt .coverV6 {
+    clip-path: inset(3px round 5px);
+  }
+  #root .network .caseArt span {
+    width: 26px;
+    height: 26px;
+    bottom: 8px;
+    right: 8px;
+  }
+  #root .network .titleBand {
+    align-self: start;
+    padding: 14px 0 0;
+  }
+  #root .network .titleBand .titleKicker {
+    font-size: 10px;
+    gap: 5px;
+    letter-spacing: 0.07em;
+  }
+  #root .network .titleBand h1 {
+    font-size: clamp(24px, 6.4vw, 36px);
+    margin: 6px 0 9px;
+  }
+  #root .network [data-medium="film"] .titleBand h1 {
+    font-size: clamp(27px, 7vw, 42px);
+  }
+  #root .network .bylineV6 {
+    gap: 4px 10px;
+    font-size: 13px;
+  }
+  #root .network .bylineV6 span {
+    font-size: 12px;
+  }
+  #root .network .folioCols > aside {
+    grid-area: 3/1/4/3;
+    margin: 18px 0 0;
+    position: static;
+  }
+  #root .network .trackV6 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    border-radius: 15px;
+    padding: 12px;
+  }
+  #root .network .trackLine {
+    flex: 1 0 auto;
+    justify-content: flex-start;
+    padding: 0;
+  }
+  #root .network .trackV6 :is(button, a) {
+    flex: auto;
+    font-size: 13px;
+    min-height: 38px;
+    padding: 8px 10px;
+  }
+  #root .network .trackV6 > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #root .network .trackV6 .gameActions {
+    width: 100%;
+    padding-top: 7px;
+  }
+  #root .network .trackV6 .gameActions .refine {
+    display: flex;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  #root .network .trackV6 .gameActions small {
+    display: none;
+  }
+  #root .network .folioText {
+    grid-area: 4/1/5/3;
+    border: 0;
+    padding: 0;
+    margin-top: 24px;
+  }
+  #root .network .folio .synV6 {
+    font-size: 15px;
+    margin: 9px 0;
+  }
+  #root .network .metaV6 {
+    padding: 15px 16px;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  #root .network .metaV6 dd {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  #root .network.network .tabLine nav button {
+    font-size: 12px;
+    min-height: 38px;
+    padding: 8px 12px;
+    gap: 5px;
+  }
+  #root .network .linksV6,
+  #root .network .reviewsV6,
+  #root .network .folio #frames {
+    margin-top: 24px;
+  }
+  #root .network .postersV6 {
+    gap: 12px;
+  }
+  #root .network .fieldGrid {
+    grid-template-columns: 1fr;
+  }
+  #root .network .sheetV6 {
+    padding-inline: 12px;
+  }
+  #root
+    .network.network
+    :is(.sheetV6, .reviewsV6, .deskV6)
+    :is(input:not([type="checkbox"]), textarea, select) {
+    font-size: 16px;
+  }
+  #root .network .reviewsV6 article time {
+    float: none;
+    display: block;
+  }
+  #root .network .reviewsV6 article {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px;
+  }
+  #root .network .reviewsV6 article > :is(img, b) {
+    width: 34px;
+    height: 34px;
+  }
+  #root .network .linkedInfo {
+    flex-direction: column;
+  }
+  #root .network .idPage .idBack {
+    gap: 4px;
+    font-size: 14px;
+  }
+  #root .network.network :is(.gameMast, .showMast) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #root .network.network :is(.gameMast, .showMast) h1 {
+    width: 100%;
+    flex-basis: 100%;
+    font-size: 33px;
+  }
+  #root .network.network :is(.gameMast, .showMast) :is(button, a) {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+}
+@media (max-width: 410px) {
+  #root .network .hubActions svg {
+    display: none;
+  }
+  #root .network .profileHub .winterHome {
+    padding-inline: 12px;
+  }
+  #root .network .completionDial {
+    right: 10px;
+    width: 62px;
+  }
+  #root .network .identityStrip .playerName > div:first-child {
+    min-height: 63px;
+    padding-right: 62px;
+  }
+  #root .network .identityStrip {
+    grid-template-columns: 51px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  #root .network .identityStrip > :is(img, strong) {
+    width: 45px;
+    height: 45px;
+  }
+  #root .network .playerName .founder {
+    display: inline-block;
+  }
+  #root .network .bigStats > div {
+    padding-inline: 8px;
+  }
+  #root .network.network .bridge > button[aria-label="Search libraries"] {
+    min-width: 34px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .network .fanart img {
+    animation: stillArrival 0.55s ease-out;
+  }
+  #root .network .sleeve {
+    animation: sleeveArrival 0.5s ease-out;
+  }
+}
+@keyframes stillArrival {
+  from {
+    opacity: 0.6;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sleeveArrival {
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotateY(10deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root
+    .network
+    :is(
+      .completionDial svg circle,
+      .bigStats i,
+      .historyRow,
+      .caseArt,
+      .linkCover
+    ) {
+    transition: none;
+    transform: none;
+  }
+}
+#root .network.network .showMast h1 {
+  font-family: Georgia, "Times New Roman", serif !important;
+}
+#root .network .postersV6 button {
+  width: 100%;
 }

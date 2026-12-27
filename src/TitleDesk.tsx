@@ -2,7 +2,17 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import { supabase } from "./supabase";
 import { founder } from "./Circle";
 import { useRows } from "./Archive";
-import { X, Plus, ChevronRight } from "lucide-react";
+import { tilt, resetTilt } from "./depth";
+import {
+  X,
+  Plus,
+  ChevronRight,
+  Layers,
+  LibraryBig,
+  Boxes,
+  Combine,
+  Pencil,
+} from "lucide-react";
 const db = supabase!;
 type Data = Record<string, any>;
 type Fields = {
@@ -743,8 +753,9 @@ export function Connections({
   return (
     <>
       <section className="linksV6">
+        <h2>{t.film ? "Beyond the credits" : "Explore the game"}</h2>
         <div className="tabLine">
-          <nav>
+          <nav aria-label="Linked titles">
             {choices.map(([k, v]) => (
               <button
                 key={k}
@@ -754,6 +765,15 @@ export function Connections({
                 }}
                 aria-pressed={part === k}
               >
+                {k === "related" ? (
+                  <Combine size={16} />
+                ) : k === "dlc" ? (
+                  <Boxes size={16} />
+                ) : k === "series" ? (
+                  <LibraryBig size={16} />
+                ) : (
+                  <Layers size={16} />
+                )}
                 {v}
               </button>
             ))}
@@ -768,15 +788,20 @@ export function Connections({
           {links.slice(0, all ? 1000 : 6).map((x, i) => (
             <button
               key={i}
+              onPointerMove={tilt}
+              onPointerLeave={resetTilt}
               aria-label={x.title}
               title={x.title}
               onClick={() => view(x)}
             >
-              {x.poster ? (
-                <img alt={x.title} loading="lazy" src={x.poster} />
-              ) : (
-                <b>{x.title}</b>
-              )}
+              <span className="linkCover">
+                {x.poster ? (
+                  <img alt={x.title} loading="lazy" src={x.poster} />
+                ) : (
+                  <b>{x.title}</b>
+                )}
+              </span>
+              <span className="linkCaption">{x.title}</span>
             </button>
           ))}
         </div>
@@ -906,12 +931,15 @@ function Reviews({
   return (
     <section className="reviewsV6">
       <div className="hubLabel">
-        <h2>Reviews</h2>
+        <h2>
+          Reviews <small>{rows.length}</small>
+        </h2>
         <button
           onClick={() =>
             edit(mine || { body: "", rating: 5, edition: title.slice(0, 300) })
           }
         >
+          <Pencil size={14} />
           {mine ? "Edit review" : "Write a review"}
         </button>
       </div>
