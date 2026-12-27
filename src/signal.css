@@ -1,0 +1,1294 @@
+/* Private edition */
+html[data-theme] body #root .airport.network[data-room] {
+  --rail: 0px;
+  --edge: clamp(16px, 4vw, 86px);
+  --top: calc(106px + env(safe-area-inset-top));
+  --club-bg: #080f20;
+  --club-panel: #111d35;
+  --club-text: #f5f8ff;
+  --club-muted: #aabbd9;
+  --club-line: #95b5ed30;
+  --field: #0b1429;
+  --wash: #1e3257;
+  --mark: #86bdff;
+  --source: #a2ccff;
+  --foil: #ff5768;
+  --tint: #609fff1c;
+  --frost: #111e38f5;
+  --story: linear-gradient(120deg, #eb224b, #3176fc);
+  --accent: #ff5569;
+  padding: var(--top) 0 45px !important;
+  background:
+    radial-gradient(ellipse 70% 510px at 16% 0, #2862f226, transparent),
+    radial-gradient(ellipse 50% 420px at 100% 0, #e3133f1c, transparent),
+    var(--club-bg);
+  color: var(--club-text);
+}
+html[data-theme="light"] body #root .airport.network[data-room] {
+  --club-bg: #edf2fb;
+  --club-panel: #fff;
+  --club-text: #0c1a33;
+  --club-muted: #485c79;
+  --club-line: #14366027;
+  --field: #f6f9ff;
+  --wash: #dce8fd;
+  --mark: #164cb8;
+  --tint: #275ad813;
+  --frost: #f6f9fffa;
+  --foil: #bc1239;
+}
+html[data-theme] body #root .airport.network[data-room="screenfile"] {
+  --mark: #ff9c91;
+  --source: #ffac9f;
+  --club-bg: #160e1b;
+  --club-panel: #281928;
+  --field: #1c101d;
+  --wash: #432336;
+  --tint: #ff697d1c;
+  --frost: #211326f7;
+}
+html[data-theme="light"] body #root .airport.network[data-room="screenfile"] {
+  --mark: #aa1531;
+  --club-bg: #fff3ef;
+  --club-panel: #fff;
+  --field: #fff8f5;
+  --wash: #ffe1da;
+  --frost: #fff9f7fa;
+}
+html #root main.admission[data-product] {
+  --accent: #ff7889;
+  --focus: #91caff;
+  --paper: #101b30;
+  --field: #080f20;
+  background:
+    linear-gradient(90deg, #061333ac, #080e23b0),
+    url("/webcity.webp") center/cover fixed;
+}
+html #root .admission[data-product] .posters i {
+  background-image: url("/operators.webp");
+  background-size: 303% auto;
+  background-position-y: 32%;
+  background-color: #131a32;
+}
+html #root .admission[data-product] .posters i:nth-child(2) {
+  background-image: var(--login-art, url("/operators.webp"));
+  background-position-x: center;
+}
+html #root .admission[data-product] .posters i:last-child {
+  background-position-x: 100%;
+}
+html
+  #root
+  .admission[data-product][style*="--login-art"]
+  .posters
+  i:nth-child(2) {
+  background-size: cover;
+}
+html #root .admission[data-product] .accessPass {
+  background: #0a1428f7;
+  border: 1px solid #adc8ff50;
+  border-radius: 26px;
+  box-shadow:
+    0 8px 0 #060c1d,
+    0 24px 60px #0006;
+}
+html
+  #root
+  .admission[data-product]
+  :is(.accessSubmit, .accessTabs button[aria-pressed="true"]) {
+  background: linear-gradient(#ff3658, #c60c34);
+  color: white;
+  box-shadow: 0 3px 0 #750821;
+}
+#root .lockScreen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  color: white;
+  background:
+    linear-gradient(#060c23b0, #080e23ef),
+    url("/webcity.webp") center/cover;
+}
+#root .lockScreen section {
+  padding: clamp(24px, 5vw, 64px);
+  background: #0b142ee6;
+  border: 1px solid #fff3;
+  border-radius: 26px;
+  max-width: 540px;
+}
+#root .lockScreen h1 {
+  font-size: clamp(32px, 5vw, 54px);
+  margin: 15px 0;
+  color: white;
+}
+#root .lockScreen button {
+  background: white;
+  color: #081633;
+  border-radius: 20px;
+  margin: 12px 8px 0 0;
+  padding: 10px 18px;
+}
+#root .accessList .refine {
+  padding: 14px 0;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#root .network :is(.bridge, .lowDock, .pilot, .hq, .pageV) :is(button, a),
+#root .studioV button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.25;
+  font-family: inherit;
+  font-weight: 700;
+  transition:
+    transform 0.23s,
+    background 0.23s,
+    box-shadow 0.23s;
+}
+#root .network :is(.bridge, .lowDock, .pilot, .hq, .pageV) button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+#root .network :is(.bridge, .lowDock) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  position: fixed;
+  z-index: 310;
+  top: calc(env(safe-area-inset-top) + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(95%, 1460px);
+  padding: 10px 16px;
+  border: 1px solid var(--club-line);
+  border-top-color: #aacaef80;
+  background: linear-gradient(175deg, #8cbcff17, transparent 55%), var(--frost);
+  box-shadow:
+    0 3px 0 #223960,
+    0 6px 0 #070f22,
+    0 18px 34px #0003,
+    inset 0 0 1px #fff9;
+  backdrop-filter: blur(20px);
+  border-radius: 28px 14px;
+  color: var(--text);
+  font-size: 14px;
+}
+#root .network .bridge nav {
+  display: flex;
+  margin: auto;
+  gap: 4px;
+  perspective: 900px;
+}
+#root .network .bridge .brandPair img {
+  max-width: 135px;
+  max-height: 35px;
+}
+#root .network .bridge :is(button, a),
+#root .network .lowDock a {
+  min-width: 40px;
+  min-height: 42px;
+  border-radius: 15px;
+  padding: 7px;
+  color: var(--muted);
+}
+#root .network .bridge nav a {
+  padding: 8px clamp(8px, 0.95vw, 17px);
+}
+#root .network .bridge :is(a, button):hover,
+#root .network .launchRow a:hover {
+  background: var(--wash);
+  transform: translateY(-3px) rotateX(7deg);
+  color: var(--text);
+}
+#root .network :is(.bridge, .lowDock) a[aria-current="page"],
+#root .network .bridge button[aria-expanded="true"] {
+  background: linear-gradient(#ff405c, #d41137);
+  box-shadow:
+    inset 0 1px 1px #ffb2b9,
+    0 4px 0 #830b28,
+    0 6px 11px #0003;
+  color: white;
+  transform: translateY(-2px);
+}
+#root .network .bridge .badgePic {
+  padding: 0;
+  width: 40px;
+  min-height: 40px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--mark);
+  color: var(--text);
+  background: var(--wash);
+}
+#root .bridge .badgePic img,
+#root .hq .avi img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+#root .bridge svg {
+  width: 20px;
+  flex: none;
+}
+#root .bridge .switchboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  gap: 6px;
+  width: min(365px, 95vw);
+  max-height: calc(100dvh - var(--top) - 82px);
+  overflow: auto;
+  padding: 14px;
+  border-radius: 22px;
+  box-shadow: 0 25px 70px #03071770;
+  background: var(--club-panel);
+  border: 1px solid var(--line);
+}
+#root .network .bridge .switchboard :is(a, button) {
+  justify-content: flex-start;
+  color: var(--text);
+  font-size: 14px;
+  padding: 10px;
+  gap: 10px;
+}
+#root .network .lowDock {
+  display: none;
+}
+#root .network main.hq {
+  width: min(1440px, calc(100% - 2 * var(--edge)));
+  margin: 12px auto 50px;
+  padding: 0;
+  display: block;
+}
+#root .network .hq .winterHome {
+  position: relative;
+  display: flex;
+  align-items: end;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: clamp(325px, 30vw, 495px);
+  padding: clamp(24px, 4vw, 66px);
+  border-radius: 32px 12px;
+  background:
+    linear-gradient(90deg, #040e2eda, transparent 85%),
+    url("/webcity.webp") center/cover;
+}
+#root .hq .winterHome section {
+  position: relative;
+  z-index: 2;
+  max-width: min(760px, 98%);
+  width: fit-content;
+}
+#root .hq .winterHome section small,
+#root .pageV small,
+#root .lockScreen small {
+  font: 750 12px/1.5 monospace;
+  letter-spacing: 0.13em;
+  color: var(--mark, #a4d3ff);
+}
+#root .hq .winterHome section small {
+  color: #d3e5ff;
+}
+#root .network .hq .winterHome section h1 {
+  margin: 13px 0 26px;
+  color: white;
+  font:
+    900 italic clamp(43px, 6vw, 100px)/1 "Manrope",
+    system-ui;
+  letter-spacing: -0.066em;
+  text-shadow: 0 4px #102b70;
+  overflow-wrap: anywhere;
+}
+#root .network .hq .winterHome .passLink {
+  position: absolute;
+  z-index: 3;
+  inset: auto 22px 22px auto;
+}
+#root .network .hq .winterHome .artEdit {
+  position: absolute;
+  inset: 20px 20px auto auto;
+}
+#root .network .hq .winterHome .passenger .avi {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #162751;
+}
+#root .network .hq .winterHome .passenger > div {
+  flex: 0 1 auto;
+  margin-right: 14px;
+}
+#root .hq .launchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0;
+}
+#root .network .hq .launchRow a {
+  padding: 12px 21px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--club-panel);
+  font-size: 14px;
+}
+#root .network .hq .launchRow svg {
+  color: var(--foil);
+}
+#root .hq .homeStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+  perspective: 1500px;
+}
+#root .hq .homeStats section {
+  border-radius: 21px;
+  padding: clamp(16px, 2vw, 32px);
+  background:
+    linear-gradient(135deg, var(--tint), transparent 70%), var(--club-panel);
+  box-shadow: 0 5px 0 var(--line);
+  transition: transform 0.3s;
+}
+#root .hq .homeStats section:hover {
+  transform: translateY(-4px) rotateY(-4deg);
+}
+#root .network .hq .homeStats section > a:first-child {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 1fr auto;
+  justify-content: start;
+}
+#root .hq .homeStats section > a:first-child svg:first-child {
+  height: 30px;
+  width: 30px;
+  margin-bottom: 18px;
+}
+#root .hq .homeStats strong {
+  font-size: clamp(19px, 2.1vw, 32px);
+  letter-spacing: -0.055em;
+}
+#root .network .hq .homeStats .deskDraw {
+  font-size: 13px;
+  color: var(--mark);
+  margin-top: 16px;
+  justify-content: start;
+}
+#root .network .hq .deskPanel {
+  margin: 12px 0;
+  background: var(--club-panel);
+  border-radius: 16px;
+  padding: 14px 20px;
+}
+#root .network .hq .deskPanel summary,
+#root .pageV summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 750;
+}
+#root .network main.pageV {
+  display: block;
+  margin: 25px auto 62px;
+  padding: 0;
+  width: min(1340px, calc(100% - var(--edge) * 2));
+  color: var(--text);
+}
+#root .network .pageV h1 {
+  font: italic 900 clamp(42px, 5vw, 84px)/1.05 system-ui;
+  letter-spacing: -0.067em;
+  margin: 10px 0 30px;
+  color: var(--text);
+}
+#root .network .pageV h2 {
+  font: 800 24px/1.25 system-ui;
+  letter-spacing: -0.04em;
+  margin: 0 auto 0 0;
+  color: var(--text);
+}
+#root .network .pageV p {
+  color: var(--muted);
+  margin: 10px 0 16px;
+}
+#root .network .pageV :is(input, select, textarea),
+#root .network .pilot input {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  background: var(--field);
+  padding: 12px;
+  color: var(--text);
+  border-radius: 12px;
+  font-size: 16px;
+}
+#root .network .pageV textarea {
+  width: 100%;
+  min-height: 97px;
+  resize: vertical;
+}
+#root .network .pageV button,
+#root .network .pilot button,
+#root .network .idPage .padTools a,
+#root .studioV button {
+  min-height: 40px;
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 14px;
+  background: var(--wash);
+  color: var(--text);
+}
+#root .network .pageV button:hover,
+#root .network .pilot button:hover,
+#root .studioV button:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--mark);
+}
+#root .network .pageV button.goRed,
+#root .network .pageV button[aria-pressed="true"],
+#root .network .pilot button[aria-pressed="true"],
+#root .studioV button[aria-pressed="true"] {
+  background: #cb143a;
+  color: white;
+  box-shadow: 0 3px #7a0b29;
+}
+#root .network :is(.padTools, .lookup) {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+#root .network .lookup input {
+  flex: 1 1 195px;
+}
+#root .network .recordsV {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(202px, 100%), 1fr));
+  gap: clamp(16px, 2vw, 32px);
+  margin: 36px 0 50px;
+}
+#root .record {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  perspective: 800px;
+}
+#root .network .record > :is(a, .noArt) {
+  width: 93%;
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 12px 24px #0003,
+    0 2px 0 #0007;
+  border-radius: 8px;
+  background: linear-gradient(45deg, #11265c, #c91a48);
+  color: white;
+  transition: transform 0.4s;
+}
+#root .record > a img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  position: absolute;
+  inset: 0;
+}
+#root .record > a span {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  padding: 5px 8px;
+  background: #040610de;
+  color: white;
+  border-radius: 5px;
+  font-size: 11px;
+}
+#root .record::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 92%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #ddd 2%, #c41537 2.5% 22%, transparent 23%),
+    repeating-radial-gradient(circle, #1b1c25 0 1px, #080a0f 2px 4px);
+  transition: transform 0.5s;
+}
+#root .network .record:is(:hover, :focus-within) > :is(a, .noArt) {
+  transform: rotateY(24deg) rotateZ(-4deg) translateX(-7%);
+}
+#root .record:is(:hover, :focus-within)::before {
+  transform: translateX(16%) rotate(120deg);
+}
+#root .network .record h3 {
+  font: 800 18px/1.23 system-ui;
+  letter-spacing: -0.03em;
+  margin: 18px 0 4px;
+}
+#root .network .record p {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+#root .network .record input {
+  width: 100%;
+  font-size: 14px;
+}
+#root .record .padTools {
+  margin-top: 9px;
+}
+#root .network main.wall {
+  max-width: 760px;
+}
+#root .pad {
+  background: var(--club-panel);
+  padding: clamp(16px, 2vw, 32px);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+#root .pad > header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#root .pad > header img {
+  height: 38px;
+  width: 38px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+#root .pad time {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+#root .network .pageV .pad > p {
+  white-space: pre-wrap;
+  color: var(--text);
+  font-size: 17px;
+}
+#root .pad details {
+  margin: 8px 0 15px;
+}
+#root .pad .attachment {
+  max-height: 78dvh;
+  width: 100%;
+  object-fit: contain;
+  border-radius: 14px;
+  display: block;
+  margin: 12px 0;
+}
+#root .network main.idPage {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 5vw;
+  align-items: center;
+  min-height: 60vh;
+}
+#root .idPage > section > a {
+  display: block;
+  color: var(--mark);
+  margin: 10px 0;
+}
+#root .flipCase {
+  perspective: 1200px;
+  min-width: 0;
+}
+#root .flipCase > div {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s;
+  transform: rotateY(6deg) rotateZ(-3deg);
+}
+#root .flipCase:hover > div {
+  transform: rotateY(-3deg);
+}
+#root .flipCase > div[data-back="true"] {
+  transform: rotateY(180deg);
+}
+#root .flipCase canvas,
+#root .idBack {
+  display: block;
+  width: 100%;
+  border-radius: 5% / 8%;
+  backface-visibility: hidden;
+  box-shadow:
+    0 24px 40px #01061e35,
+    0 3px 0 #517bcb;
+}
+#root .idPage[data-film="true"] canvas {
+  box-shadow:
+    0 24px 40px #20021244,
+    0 3px 0 #e56144;
+}
+#root .idBack {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(-35deg, var(--tint) 0 1px, transparent 1px 9px),
+    var(--club-panel);
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 12px;
+  font: 700 clamp(12px, 1.5vw, 22px) monospace;
+}
+#root .network .titlePage .titleSpread.filmTicket {
+  border: 0;
+  border-radius: 18px;
+  background: #ffedc9;
+  color: #241726;
+  box-shadow:
+    0 5px 0 #c58458,
+    0 25px 55px #08071850;
+  mask:
+    radial-gradient(circle 12px at 0 50%, transparent 95%, black) left/51% 100%
+      no-repeat,
+    radial-gradient(circle 12px at 100% 50%, transparent 95%, black) right/51%
+      100% no-repeat;
+}
+#root .network .filmTicket .titleInfo {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  color: #231326;
+  --mark: #a81031;
+  --muted: #6b3e36;
+  --club-line: #854d3740;
+  --club-muted: #734747;
+  --club-text: #231326;
+  --text: #231326;
+  border-left: 2px dashed #a8745e;
+  background: linear-gradient(120deg, #fff7d9, #ffe4bd);
+}
+#root .network .filmTicket .titleInfo :is(h1, b, strong, .titleRecord) {
+  color: #231326;
+}
+#root .filmTicket .titleInfo h1 {
+  font: 900 clamp(34px, 3.5vw, 68px)/1.02 system-ui;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+}
+#root .filmTicket .stubSerial {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 900 13px monospace;
+  letter-spacing: 0.09em;
+  color: #aa1834;
+  border-bottom: 2px solid;
+  margin-bottom: 22px;
+}
+#root .filmTicket .scanLine {
+  background: repeating-linear-gradient(
+    90deg,
+    #241424 0 3px,
+    transparent 3px 6px,
+    #241424 6px 7px,
+    transparent 7px 10px,
+    #241424 10px 16px,
+    transparent 16px 18px,
+    #241424 18px 20px,
+    transparent 20px 26px
+  );
+  height: 37px;
+  width: 80%;
+  margin-top: 25px;
+}
+#root .popBox {
+  display: block;
+  position: relative;
+  width: 60px;
+  height: 65px;
+  transform: perspective(240px) rotateZ(10deg) rotateY(-14deg);
+  filter: drop-shadow(3px 4px 2px #67331833);
+  transition: transform 0.5s;
+}
+#root .filmTicket:hover .popBox {
+  transform: perspective(240px) rotateZ(-8deg) rotateY(22deg) translateY(-6px);
+}
+#root .popBox i {
+  position: absolute;
+  inset: 18px 0 2px;
+  z-index: 3;
+  background:
+    linear-gradient(90deg, #72042266, transparent 38%, #72242d55),
+    repeating-linear-gradient(90deg, #ce1039 0 9px, white 9px 17px);
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+  border-top: 4px solid white;
+}
+#root .popBox b {
+  position: absolute;
+  border-radius: 45% 60% 45% 60%;
+  width: 15px;
+  height: 16px;
+  background: radial-gradient(
+    ellipse at 30% 20%,
+    white 8%,
+    #ffec99 42%,
+    #dc8935
+  );
+  box-shadow: 2px 1px #bd672e;
+  animation: butter 3.2s ease infinite;
+}
+@keyframes butter {
+  0%,
+  30%,
+  100% {
+    transform: translateY(0);
+  }
+  12% {
+    transform: translateY(-20px) rotate(80deg);
+  }
+}
+#root .network .nightLink {
+  display: inline-block;
+  color: var(--mark);
+  font-weight: 750;
+  margin-top: 20px;
+}
+#root dialog.blog-dialog:has(.studioV) {
+  width: min(1180px, 96vw);
+  max-width: 96vw;
+}
+#root dialog.blog-dialog:has(.studioV) .modal {
+  max-width: none;
+  width: 100%;
+}
+#root .blog-dialog .studioV {
+  display: block;
+  min-width: 0;
+  color: var(--text);
+}
+#root .blog-dialog .studioV[data-focus="true"] {
+  position: fixed;
+  inset: 2dvh 2vw;
+  z-index: 100;
+  padding: 24px;
+  overflow: auto;
+  background: var(--club-panel);
+  box-shadow: 0 0 0 200vmax var(--bg);
+}
+#root .studioV .workspaceV {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+#root .studioV .workspaceV[data-split="true"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#root .studioV .padTools {
+  gap: 5px;
+  margin: 8px auto;
+}
+#root .studioV button {
+  font-size: 13px;
+  padding: 7px 11px;
+  min-height: 36px;
+}
+#root .studioV .workspaceV > :is(textarea, .blog-body) {
+  height: 46dvh;
+  overflow: auto;
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.65;
+  background: var(--field);
+  padding: 18px;
+  border-radius: 14px;
+  resize: vertical;
+  color: var(--text);
+}
+#root .studioV[data-focus="true"] .workspaceV > * {
+  height: 65dvh;
+}
+#root .blog-body {
+  overflow-wrap: anywhere;
+}
+#root .blog-body img {
+  max-width: 100%;
+  display: block;
+  border-radius: 12px;
+  margin-block: 20px;
+}
+#root .blog-body :is(pre, .tableV) {
+  overflow: auto;
+  max-width: 100%;
+  background: var(--wash);
+  padding: 12px;
+  border-radius: 10px;
+}
+#root .blog-body :is(li, td, th) {
+  padding: 7px;
+}
+#root .blog-body :is(td, th) {
+  border-bottom: 1px solid var(--line);
+}
+#root .blog-body table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+#root .blog-body a {
+  color: var(--mark);
+  text-decoration: underline;
+}
+#root .blog-body input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0 8px 0 0;
+}
+#root .network .pilot {
+  position: fixed;
+  z-index: 297;
+  bottom: 24px;
+  right: 24px;
+}
+#root .pilot .faceV {
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url("/operators.webp") var(--pos) 31%/302% auto;
+  display: block;
+  flex: none;
+}
+#root .network .pilot .pilotCall {
+  border-radius: 40px;
+  padding: 5px 15px 5px 5px;
+  gap: 9px;
+  background: var(--frost);
+  color: var(--text);
+  border: 1px solid var(--mark);
+  box-shadow:
+    0 4px 0 #123880,
+    0 12px 28px #04123240;
+}
+#root .pilot section {
+  background: var(--frost);
+  border-radius: 25px;
+  width: min(390px, 94vw);
+  height: min(570px, calc(100dvh - var(--top) - 55px));
+  box-shadow: 0 24px 70px #01041955;
+  border: 1px solid var(--line);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+}
+#root .pilot :is(header, form, .squad) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+#root .pilot header > div,
+#root .pilot input {
+  flex: 1;
+}
+#root .pilot header small {
+  display: block;
+  color: var(--muted);
+}
+#root .pilot .squad button {
+  font-size: 12px;
+  flex: 1;
+  padding: 6px 5px;
+  gap: 4px;
+}
+#root .pilot .squad .faceV {
+  width: 23px;
+}
+#root .pilot .linesV {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 95px;
+  overscroll-behavior: contain;
+}
+#root .pilot .linesV p {
+  width: fit-content;
+  max-width: 92%;
+  background: var(--wash);
+  color: var(--text);
+  margin: 9px 0;
+  padding: 11px 15px;
+  font-size: 15px;
+  border-radius: 18px 18px 18px 3px;
+}
+#root .pilot .linesV p[data-you="true"] {
+  margin-left: auto;
+  background: #154cc1;
+  color: white;
+  border-radius: 18px 18px 3px;
+}
+#root .pilot .linesV button {
+  display: block;
+  color: var(--mark);
+  padding: 0;
+}
+#root .pilot button svg {
+  width: 17px;
+  height: 17px;
+}
+#root .zipV {
+  pointer-events: none;
+  position: fixed;
+  left: 50%;
+  top: -14vh;
+  z-index: 286;
+  width: 0;
+  height: 56vh;
+  border-left: 2px solid #fbfcff;
+  transform-origin: top;
+  animation: zipSwing 7.5s ease-in-out forwards;
+}
+#root .zipV svg {
+  position: absolute;
+  bottom: -60px;
+  left: -63px;
+  width: 70px;
+  transform: rotate(-14deg);
+}
+#root .zipV span {
+  position: absolute;
+  bottom: 12px;
+  left: 9px;
+  width: 144px;
+  padding: 11px;
+  background: #fff8da;
+  border-radius: 16px 16px 16px 0;
+  box-shadow: 2px 3px #080c18;
+  border: 2px solid #080c18;
+  color: #101726;
+  font: 900 italic 14px/1.16 system-ui;
+}
+@keyframes zipSwing {
+  0%,
+  100% {
+    transform: rotate(110deg);
+  }
+  22% {
+    transform: rotate(-18deg);
+  }
+  43% {
+    transform: rotate(5deg);
+  }
+  60% {
+    transform: rotate(-2deg);
+  }
+  78% {
+    transform: rotate(17deg);
+  }
+}
+#root .roomUI.roomOpen .roomLayout {
+  display: block;
+}
+#root .roomUI.roomOpen .roomRail {
+  position: static;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+#root .roomOpen .roomRail .roomUpload {
+  width: auto;
+  border-radius: 40px;
+  padding-inline: 24px;
+}
+#root .roomOpen .roomRail .roomFilters {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  border: none;
+  padding: 0;
+  gap: 4px;
+}
+#root .roomOpen .roomRail .roomFilters button {
+  border-radius: 40px;
+}
+#root .roomOpen .roomHint {
+  display: none;
+}
+#root .roomUI.roomOpen .roomCard {
+  border: none;
+  position: relative;
+  border-radius: 21px;
+}
+#root .roomUI.roomOpen .roomCaption {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #061123be);
+  color: #fff;
+  padding: 24px 10px 9px;
+  pointer-events: none;
+  font-size: 12px;
+}
+#root .roomUI.roomOpen .roomCaption span {
+  color: #fff;
+}
+#root .roomUI.roomOpen .roomCaption button {
+  pointer-events: auto;
+  background: #101526b8;
+  color: white;
+}
+#root
+  dialog.roomUI.roomOpen[data-viewing="true"]
+  :is(.roomHeader, .roomSpecs, .roomNotice) {
+  display: none !important;
+}
+#root dialog.roomUI.roomOpen[data-viewing="true"] .roomBound.roomCinema {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  --available: 100dvh;
+}
+#root dialog.roomUI.roomOpen .roomCinema .roomStage {
+  background: radial-gradient(ellipse at 50% 45%, var(--lift), var(--base));
+  border-radius: 0;
+  height: 100dvh;
+  padding: 0;
+}
+#root dialog.roomUI.roomOpen .roomCinema .roomViewer {
+  max-height: 100dvh;
+  outline: none;
+}
+#root
+  dialog.roomUI.roomOpen
+  .roomCinema
+  .roomViewer[data-fit="true"]
+  :is(img, video) {
+  width: auto;
+  height: auto;
+  max-width: 100vw;
+  max-height: 100dvh;
+}
+#root dialog.roomOpen .roomCinema .roomPlayerBar {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 calc(68px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+#root .roomOpen .roomPlayerBar > * {
+  pointer-events: auto;
+  background: var(--sheet);
+  padding: 5px;
+  border-radius: 30px;
+}
+#root .roomOpen .roomCinema .exitMedia {
+  position: fixed;
+  z-index: 12;
+  right: 20px;
+  top: calc(18px + env(safe-area-inset-top));
+  border-radius: 50%;
+  width: 42px;
+  font-size: 25px;
+}
+#root
+  dialog.roomOpen[data-tools="false"]
+  .roomCinema
+  :is(.roomPlayerBar, .exitMedia):not(:focus-within) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#root dialog.roomOpen .roomCinema .roomStatus {
+  position: absolute;
+  top: 12%;
+  z-index: 12;
+  left: 10%;
+}
+@media (max-width: 1100px) {
+  #root .network .bridge nav a {
+    font-size: 13px;
+    padding: 8px;
+  }
+  #root .network .bridge nav svg {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  html[data-theme] body #root .airport.network[data-room] {
+    --top: calc(86px + env(safe-area-inset-top));
+    padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important;
+  }
+  #root .network .bridge {
+    padding: 7px 10px;
+    top: calc(8px + env(safe-area-inset-top));
+    gap: 3px;
+  }
+  #root .network .bridge > a:first-child {
+    margin-right: auto;
+  }
+  #root .network .bridge nav {
+    display: none;
+  }
+  #root .network .lowDock {
+    display: flex;
+    top: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 6px;
+    gap: 2px;
+    max-width: 540px;
+  }
+  #root .network .lowDock a {
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 0;
+    font-size: 11px;
+    letter-spacing: -0.025em;
+  }
+  #root .network .pilot {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    right: 3vw;
+  }
+  #root .pilot section {
+    height: min(
+      530px,
+      calc(100dvh - var(--top) - 110px - env(safe-area-inset-bottom))
+    );
+  }
+  #root .hq .homeStats {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  #root .network main.idPage {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    max-width: 590px;
+  }
+  #root .network .hq .winterHome .passLink {
+    inset: 20px auto auto 16px;
+  }
+  #root .network .hq .winterHome {
+    background-position: 65% center;
+    padding: 22px;
+  }
+  #root .network .hq .launchRow a {
+    font-size: 13px;
+    padding: 11px 14px;
+  }
+  #root .network .hq .launchRow {
+    gap: 7px;
+  }
+}
+@media (max-width: 760px) {
+  #root .network .titlePage .titleSpread.filmTicket {
+    grid-template-columns: 1fr;
+    mask: none;
+  }
+  #root .network .filmTicket .titleInfo {
+    border-left: none;
+    border-top: 2px dashed #975c56;
+    padding: 22px;
+  }
+  #root .studioV .workspaceV[data-split="true"] {
+    grid-template-columns: 1fr;
+  }
+  #root .studioV .workspaceV[data-split="true"] > * {
+    height: 32dvh;
+  }
+  #root .network .recordsV {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #root .network .record button {
+    padding: 7px;
+    font-size: 13px;
+  }
+  #root .network .lookup > input {
+    flex-basis: 100%;
+  }
+  #root .network .bridge .brandPair img {
+    max-width: clamp(92px, 30vw, 135px);
+  }
+  #root .network .bridge .badgePic {
+    min-width: 32px;
+    width: 32px;
+    min-height: 32px;
+  }
+  #root .network .bridge :is(button, a) {
+    min-width: 34px;
+    padding: 6px;
+  }
+  #root .network .bridge .switchboard :is(button, a) {
+    padding: 8px 4px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  #root .network .hq .winterHome .passenger .avi {
+    width: 40px;
+    height: 40px;
+  }
+  #root .network .hq .winterHome .passenger button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  #root .network .hq .winterHome .passenger > div {
+    margin: 0;
+  }
+  #root .network .hq .homeStats section {
+    padding: 14px 11px;
+  }
+  #root .network .pilot .pilotCall {
+    font-size: 0;
+    gap: 0;
+    padding: 4px;
+  }
+  #root .network .pilot .pilotCall .faceV {
+    width: 38px;
+  }
+  #root .roomOpen .roomRail .roomFilters button {
+    font-size: 13px;
+    min-height: 39px;
+    gap: 5px;
+    padding: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .network *,
+  #root .admission * {
+    animation: none !important;
+    transition: none !important;
+  }
+  #root .zipV {
+    display: none;
+  }
+}

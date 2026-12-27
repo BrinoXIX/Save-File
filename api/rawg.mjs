@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: "Sign in to search games." });
   try {
     const client = createClient(projectUrl, publicKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
+      global:{headers:{Authorization:"Bearer "+token}},auth: { persistSession: false, autoRefreshToken: false },
     });
     const {
       data: { user },
@@ -26,6 +26,7 @@ export default async function handler(req, res) {
       return res
         .status(401)
         .json({ error: "Your session expired. Sign in again." });
+    if((await client.rpc("sf_access")).data!==true)return res.status(403).json({error:"Invitation required."})
     const key = process.env.RAWG_API_KEY;
     if (!key)
       return res

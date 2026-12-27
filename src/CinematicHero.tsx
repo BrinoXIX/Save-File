@@ -141,7 +141,7 @@ export default function CinematicHero<T extends Game>({
               >
                 <Backdrop
                   art={a}
-                  url={poster || "/lodge.webp"}
+                  url={poster || "/webcity.webp"}
                   fallback={game?.poster}
                 />
                 {edit}

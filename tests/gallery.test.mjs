@@ -8,6 +8,7 @@ test('Authenticated gallery requests use the correct game and TV endpoints',asyn
  const original=global.fetch,urls=[]
  global.fetch=async input=>{
   const url=new URL(String(input))
+  if(url.pathname.endsWith("/rpc/sf_access"))return Response.json(true)
   if(url.pathname.includes('/auth/v1/user'))return Response.json({id:'user',app_metadata:{},user_metadata:{}})
   urls.push(url)
   return Response.json({results:[],images:{backdrops:[]}})

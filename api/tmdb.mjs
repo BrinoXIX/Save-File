@@ -5,9 +5,10 @@ export default async function handler(req,res){
  const token=(req.headers.authorization||'').replace(/^Bearer /,'');
  if(!token)return res.status(401).json({error:'Sign in to search ScreenFile.'});
  try{
- const client=createClient(process.env.VITE_SUPABASE_URL,process.env.VITE_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ const client=createClient(process.env.VITE_SUPABASE_URL,process.env.VITE_SUPABASE_PUBLISHABLE_KEY,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});
  const {data:{user},error}=await client.auth.getUser(token);
  if(error||!user)return res.status(401).json({error:'Your session expired. Please sign in again.'});
+    if((await client.rpc("sf_access")).data!==true)return res.status(403).json({error:"Invitation required."})
  const p=new URL(req.url,'https://savefile.local').searchParams,id=p.get('id'),type=p.get('type'),q=(p.get('search')||'').trim();
  const discover=!id&&p.get('discover')==='1',genre=p.get('genre');
  if(discover&&(!['movie','tv'].includes(type)||(genre&&!/^\d{1,5}$/.test(genre))))return res.status(400).json({error:'Choose a valid format and genre.'});

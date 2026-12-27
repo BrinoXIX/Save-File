@@ -170,7 +170,7 @@ function RoomSeal() {
     </div>
   );
 }
-export default function PrivateRoom({ leave }: { leave: () => void }) {
+export default function PrivateRoom({ leave,reels=false }: { reels?:boolean;leave: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null),
     live = useRef(false),
     key = useRef<CryptoKey | null>(null),
@@ -188,7 +188,11 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     [progress, setProgress] = useState<number | null>(null),
     [media, view] = useState<{ src: string; item: Item } | null>(null);
   const [dimensions, measure] = useState("");
-  const [fit, setFit] = useState(false);
+  const [fit,setFit]=useState(true)
+  const [tools,controls]=useState(false)
+  const swipe=useRef(0), wheel=useRef(0)
+  useEffect(()=>{if(!tools)return;const timer=setTimeout(()=>controls(false),3800);return()=>clearTimeout(timer)},[tools,media])
+
   const viewer = useRef<HTMLDivElement>(null);
   const [order, sort] = useState("latest"),
     [compact, density] = useState(false),
@@ -201,7 +205,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
   const rowSpans = useRef(new Map<string, string>());
   const wasViewing = useRef(false);
   function release() {
-    setFit(false);
+    setFit(true);controls(false);
     measure("");
     stop.current();
     stop.current = () => {};
@@ -230,7 +234,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
       if (document.hidden) lock();
     };
     const back = () => {
-      if (location.hash !== "#passport/room") lock();
+      if (location.hash !== (reels?"#passport/reels":"#passport/room")) lock();
     };
     bump();
     window.addEventListener("pointerdown", bump);
@@ -342,7 +346,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     }
     if (!live.current) return;
     key.current = result.key;
-    location.hash = "passport/room";
+    
     enter(true);
     await load(0);
   }
@@ -357,7 +361,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
         ? new File([f], f.name, { type: "image/gif" })
         : f,
     );
-    files.forEach(validateFile);
+    files.forEach(validateFile);if(reels&&files.some(f=>!f.type.startsWith("video/")))throw Error("Only videos can be added to My reels.")
     try {
       for (const [i, file] of files.entries()) {
         if (!active() || !key.current) return;
@@ -392,7 +396,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
               reset.current();
               setProgress(Math.floor((100 * n) / file.size));
             }
-          },
+          },reels,
         );
       }
     } finally {
@@ -447,7 +451,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     }
   }
 
-  const visible = items.filter((f) => filter === "All" || kind(f) === filter);
+  const group=items.filter(f=>!!f.meta.reel===reels);const visible=group.filter(f=>filter==="All"||kind(f)===filter);
   if (order === "oldest") visible.reverse();
   if (order === "largest") visible.sort((a, b) => b.meta.size - a.meta.size);
   const position = media ? visible.indexOf(media.item) : -1;
@@ -551,7 +555,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
         </div>
         <div className="gateBody">
           <h2 id="roomTitle">
-            {envelope === "" ? "Set up your room" : "Private room"}
+            {envelope === "" ? "Set up your room" : reels?"My reels":"Private room"}
           </h2>
           {envelope === null ? (
             !error && <p role="status">Checking access…</p>
@@ -627,7 +631,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
   return (
     <dialog
       ref={dialog}
-      className="roomUI roomOpen"
+      className="roomUI roomOpen" data-viewing={viewing} data-tools={tools||!!busy||!!error} data-reels={reels}
       aria-label="Private room"
       onCancel={(e) => {
         e.preventDefault();
@@ -644,6 +648,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
           e.target instanceof HTMLVideoElement
         )
           return;
+        if (reels&&["ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();move(e.key==="ArrowDown"?1:-1);return}
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           if (
             e.target === viewer.current &&
@@ -676,7 +681,8 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
         </div>
       </div>
       {media && current ? (
-        <div className="roomBound roomCinema">
+        <div className="roomBound roomCinema" onPointerMove={e=>{if(e.pointerType==='mouse')controls(true)}} onTouchStart={e=>swipe.current=e.touches[0].clientY} onTouchEnd={e=>{const delta=swipe.current-e.changedTouches[0].clientY;if(reels&&fit&&Math.abs(delta)>65)move(Math.sign(delta))}} onWheel={e=>{if(reels&&fit&&Math.abs(e.deltaY)>25&&Date.now()-wheel.current>850){wheel.current=Date.now();move(Math.sign(e.deltaY))}}}>
+          <button className="exitMedia" aria-label="Close viewer" disabled={!!busy} onClick={backToGrid}>×</button>
           <div className="roomPlayerBar">
             <button onClick={backToGrid} disabled={!!busy}>
               <ArrowLeft />
@@ -729,7 +735,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
             </div>
           </div>
           {status}
-          <div className="roomStage">
+          <div className="roomStage" onClick={()=>controls(!tools)}>
             <div
               id="private-media"
               className="roomViewer"
@@ -750,8 +756,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                   onLoadedMetadata={({ currentTarget: v }) =>
                     measure(v.videoWidth + " × " + v.videoHeight)
                   }
-                  controls
-                  playsInline
+                  autoPlay muted loop controls={tools} playsInline
                   disablePictureInPicture
                   onError={() =>
                     warn(
@@ -790,12 +795,12 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
           <aside className="roomRail">
             <label className="roomPrimary roomUpload" aria-disabled={!!busy}>
               <Upload />
-              Upload media
+              {reels?"Upload a reel":"Upload media"}
               <input
                 type="file"
                 multiple
                 disabled={!!busy}
-                accept={[...types, ".gif"].join(",")}
+                accept={reels?types.filter(t=>t.startsWith("video/")).join(","):[...types, ".gif"].join(",")}
                 onChange={(e) => {
                   const files = Array.from(e.target.files || []);
                   e.target.value = "";
@@ -809,7 +814,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
               role="group"
               aria-label="Filter gallery"
             >
-              {sections.map(([title, Icon]) => (
+              {(reels?[]:sections).map(([title, Icon]) => (
                 <button
                   key={title}
                   aria-pressed={filter === title}
@@ -819,7 +824,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                   {title}
                   <span>
                     {
-                      items.filter((x) => title === "All" || kind(x) === title)
+                      group.filter((x) => title === "All" || kind(x) === title)
                         .length
                     }
                   </span>
@@ -837,7 +842,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
           </aside>
           <section className="roomShelf" aria-label="Media gallery">
             <div className="roomToolbar">
-              <h1>{filter === "All" ? "Gallery" : filter}</h1>
+              <h1>{reels?"My reels":filter === "All" ? "Gallery" : filter}</h1>
               <div className="roomActions">
                 <label className="roomOrder">
                   <ArrowDownWideNarrow />
@@ -970,16 +975,15 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
               <div className="roomEmpty">
                 <Images />
                 <h2>
-                  {items.length
+                  {group.length
                     ? "No " + filter.toLowerCase() + " on this page"
                     : "Your gallery is empty"}
                 </h2>
-                {items.length ? (
+                {group.length ? (
                   <button onClick={() => select("All")}>Show all media</button>
                 ) : (
                   <p>
-                    Choose Upload media to add photos, screenshots, videos or
-                    GIFs.
+                    {reels?"Upload a video to start your private reels.":"Upload photos, videos or GIFs."}
                   </p>
                 )}
               </div>

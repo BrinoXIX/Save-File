@@ -1,5 +1,4 @@
 import "./detail.css";
-import { TitleTools, type Progress } from "./PlanTools"
 import { Picture } from "./BannerArt";
 import { Extras, Game } from "./Archive";
 import { useEffect, useState, useRef } from "react";
@@ -87,14 +86,12 @@ async function resize(file: File) {
 }
 export default function Feature({
   entry: e,
-  onProgress,
   status,
   edit,
   others,
   remove,
 }: {
   entry: Entry;
-  onProgress?: (patch:Progress)=>void;
   status: string;
   edit: () => void;
   others: Entry[];
@@ -273,7 +270,7 @@ export default function Feature({
         </button>
       </div>
       <section
-        className="titleSpread"
+        className={film?"titleSpread filmTicket":"titleSpread"}
       >
         <div className="titleVisual" data-portrait={compact}>
           {source && source !== failed ? (
@@ -306,6 +303,7 @@ export default function Feature({
           )}
         </div>
         <div className="titleInfo">
+          {film&&<div className="stubSerial">SCREENFILE　/　ADMIT ONE<span aria-hidden="true" className="popBox"><i/>{Array.from({length:19},(_,i)=><b key={i} style={{left:((i*17)%45)+'px',top:((i*11)%19)+'px',animationDelay:((i*13)%17)*.11+'s'}}/>)}</span></div>}
           <div className="titleKicker">
             <b>{type}</b>
             {year && <span>{year}</span>}
@@ -342,14 +340,7 @@ export default function Feature({
               )}
               <dt>Released</dt>
               <dd>{e.release || "Unknown"}</dd>
-              {e.kind === "tv" && (
-                <>
-                  <dt>Progress</dt>
-                  <dd>
-                    Season {e.season} · Episode {e.episode}
-                  </dd>
-                </>
-              )}
+              
             </dl>
           </div>
           <button
@@ -365,10 +356,11 @@ export default function Feature({
             <Expand size={16} />
             Screenshots {shots.length > 0 ? " · " + shots.length : ""}
           </button>
+          {film&&<div className="scanLine" aria-hidden="true"/>}
           {!film && !sample && <Extras game={e as Game} />}
         </div>
       </section>
-      <TitleTools entry={e} update={onProgress}/>
+      {!sample&&<a className="nightLink" href={"#tonight?"+new URLSearchParams({kind:e.kind||"game",title:e.title})}>Suggest for Tonight ↗</a>}
       <div className="storyColumns">
         <section className="storyBody">
           <h2>{film ? "Synopsis" : "About the game"}</h2>

@@ -2,9 +2,18 @@
 // Only known in-app destinations are returned. No requests or account data leave the browser.
 const routes = [
   [
+    "music",
+    "Music",
+    "music songs artist album listen record shelf tracks song collection",
+  ],
+  ["posts", "Posts", "posts bookmarks saved posts share photo post comments"],
+  ["passport/reels", "My reels", "reels videos shorts clips"],
+  ["passport/room", "Private room", "private room gallery vault"],
+
+  [
     "dashboard",
-    "Home feed",
-    "home dashboard my feed homepage saved posts bookmarks following timeline start page",
+    "Dashboard",
+    "home dashboard base homepage workspace start page",
   ],
   [
     "games",
@@ -17,21 +26,6 @@ const routes = [
     "screen file screenfile movies films series tv shows my watchlist add a film add movie my movies movie collection",
   ],
   [
-    "watch",
-    "Where to Watch",
-    "where can i watch where to watch where can i stream this streaming available netflix prime video rent buy movies platform ott",
-  ],
-  [
-    "episodes",
-    "Episode Tracker",
-    "episode tracker track show seasons progress mark episodes watched next episode resume series",
-  ],
-  [
-    "smart",
-    "Smart Pick",
-    "smart pick suggest something recommendation recommend me pick a game for me what should i do bored mood",
-  ],
-  [
     "discover",
     "Discover games",
     "discover discovery find new games random game what should i play next surprise game",
@@ -40,16 +34,6 @@ const routes = [
     "screenfile/discover",
     "Discover movies",
     "recommend a movie what should i watch random film discover series suggest movie discover movies",
-  ],
-  [
-    "radar",
-    "Release Radar",
-    "release radar upcoming releases launch new release release calendar release date release dates coming soon",
-  ],
-  [
-    "prices",
-    "Price Tracker",
-    "steam discounts pricing price tracker sales alert deals price drop cheap games cost",
   ],
   [
     "tonight",
@@ -66,11 +50,7 @@ const routes = [
     "Notifications",
     "notifications inbox notifications alerts news notifications",
   ],
-  [
-    "passport",
-    "Passport",
-    "passport badge rewards xp level streak change avatar achievements my stats",
-  ],
+  ["passport", "Passport", "passport badge change avatar my stats"],
   [
     "screenfile/passport",
     "ScreenFile passport",
@@ -78,12 +58,12 @@ const routes = [
   ],
   [
     "profile",
-    "Public profile",
-    "profile settings publish game share my game change bio public profile edit bio",
+    "My profile",
+    "profile settings publish game share my game change bio profile edit bio",
   ],
   [
     "blogs",
-    "Journal",
+    "Blogs",
     "journal blogs blog stories read articles posts write article discussion",
   ],
   [
@@ -141,7 +121,10 @@ export function intents(text, admin = false) {
   let size = 0;
   query.forEach((v, t) => (size += weight(t, v) ** 2));
   return corpus
-    .filter((d) => admin || d.key !== "admin")
+    .filter(
+      (d) =>
+        admin || !["admin", "passport/reels", "passport/room"].includes(d.key),
+    )
     .map((d) => {
       let dot = 0,
         total = 0;
@@ -154,6 +137,10 @@ export function intents(text, admin = false) {
         "",
       );
       const aliases = {
+        admin: ["admin dashboard", "invitations"],
+        posts: ["saved posts", "post"],
+        music: ["song", "songs"],
+        profile: ["profile"],
         games: ["game", "game collection", "game library"],
         screenfile: [
           "movie",
@@ -172,7 +159,7 @@ export function intents(text, admin = false) {
         ],
         friends: ["messages", "message", "chat"],
         blogs: ["journal", "blog"],
-        passport: ["xp", "avatar"],
+        passport: ["avatar"],
       };
       const exact = [d.key, clean(d.title), ...(aliases[d.key] || [])].includes(
         stripped,

@@ -4,23 +4,24 @@ import {useRows} from './Archive'
 const db=supabase!
 type Comment={id:string;parent:string|null;body:string;byline:string;avatar:string;author:string;created_at:string}
 const date=(s:string)=>new Date(s).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
-export function Discussion({post,uid,admin}:{post:string;uid:string;admin:boolean}){
+export function Discussion({post,uid,admin,wall=false}:{post:string;uid:string;admin:boolean;wall?:boolean}){
+ const table=wall?'sf_threads':'sf_comments'
  const [rows,set]=useState<Comment[]>([]),[reply,target]=useState<Comment>(),[body,write]=useState(''),[error,warn]=useState(''),[busy,lock]=useState(false),[limit,more]=useState(30),[count,total]=useState(0)
  const field=useRef<HTMLTextAreaElement>(null),[version,refresh]=useState(0)
  useEffect(()=>{
  let live=true
- db.from('sf_comments').select('*',{count:'exact'}).eq('post',post).order('created_at').order('id').limit(limit).then(({data,error,count})=>{
+ db.from(table).select('*',{count:'exact'}).eq('post',post).order('created_at').order('id').limit(limit).then(({data,error,count})=>{
  if(!live)return
  if(error)return warn(error.message)
  set(data||[]);total(count||0)
  })
  return()=>{live=false}
- },[post,limit,version])
+ },[post,limit,version,table])
  async function send(id?:string){
  if(busy||(!id&&!body.trim()))return
  if(id&&!confirm('Delete this comment and its replies?'))return
  lock(true);warn('')
- const result=id?await db.from('sf_comments').delete().eq('id',id):await db.from('sf_comments').insert({post,body:body.trim(),parent:reply?.parent||reply?.id||null})
+ const result=id?await db.from(table).delete().eq('id',id):await db.from(table).insert({post,body:body.trim(),parent:reply?.parent||reply?.id||null})
  lock(false)
  if(result.error)return warn(result.error.message)
  if(!id){write('');more(Math.max(limit,count+1))}

@@ -10,6 +10,7 @@ test("Authenticated discovery filters RAWG, hides key and returns store links", 
   let last;
   t.mock.method(globalThis, "fetch", async (input) => {
     const url = new URL(input.url || input);
+    if(url.pathname.endsWith("/rpc/sf_access"))return Response.json(true);
     if (url.hostname === "fixture.supabase.co")
       return Response.json({ id: "test" });
     last = url;

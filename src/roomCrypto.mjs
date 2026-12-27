@@ -101,6 +101,7 @@ export async function uploadParts(
   write,
   cleanup,
   progress,
+  reel=false,
 ) {
   validateFile(file);
   const id = crypto.randomUUID(),
@@ -114,7 +115,7 @@ export async function uploadParts(
       await write(path, sealed);
       progress(Math.min(file.size, start + PART));
     }
-    const meta = JSON.stringify({ type: file.type, size: file.size, preview });
+    const meta = JSON.stringify({ type: file.type, size: file.size, preview, reel });
     const iv = random(12);
     const ciphertext = await crypto.subtle.encrypt(
       params(iv, "index/" + id),

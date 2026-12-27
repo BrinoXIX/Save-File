@@ -15,12 +15,13 @@ export function uploadParts(
   write: (path: string, blob: Blob) => Promise<void>,
   cleanup: (paths: string[]) => Promise<void>,
   progress: (bytes: number) => void,
+  reel?: boolean,
 ): Promise<string>;
 export type Meta = {
   type: string;
   size: number;
   preview: string;
-  legacy: boolean;
+  legacy: boolean; reel?: boolean;
   file?: Blob;
 };
 export function readIndex(

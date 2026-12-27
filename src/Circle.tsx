@@ -35,9 +35,9 @@ export default function Circle({uid,compact=false}:{uid:string;compact?:boolean}
  const peer=people.rows.find(r=>r.id===selected),pair=link(selected)
  if(compact)return <section className="finder"><div><h2>Find friends</h2><a href="#friends">Requests & messages ↗</a></div>
  {error||people.error?<p role="alert">{error||people.error}</p>:null}
- {people.loading?<p>Loading profiles…</p>:!me?<a href="#profile">Enable your public profile to find friends and send requests →</a>:<>
+ {people.loading?<p>Loading profiles…</p>:!me?<a href="#profile">Enable your member profile to find friends and send requests →</a>:<>
  <input type="search" value={query} onChange={e=>search(e.target.value)} aria-label="Search friends" placeholder="Search by name or @username"/>
- {query.trim()&&!list.length&&<p>No matching public profiles.</p>}
+ {query.trim()&&!list.length&&<p>No matching member profiles.</p>}
  {list.filter(p=>query.trim()||link(p.id)?.recipient===uid&&!link(p.id)?.accepted).slice(0,6).map(p=>{
  const f=link(p.id)
  return <div key={p.id}><a href={'#player/'+p.id}>{p.avatar&&<img alt="" src={p.avatar}/>}{p.name} · @{p.handle}</a>
@@ -52,7 +52,7 @@ export default function Circle({uid,compact=false}:{uid:string;compact?:boolean}
  <div className="refine">{!f?<button disabled={busy} onClick={()=>act(db.from('sf_pairs').insert({recipient:p.id}))}>+ Add friend</button>:<>
  {f.accepted?<button aria-pressed={p.id===selected} onClick={()=>pick(p.id)}>Message & library</button>:incoming&&<button disabled={busy} onClick={()=>act(db.from('sf_pairs').update({accepted:true}).eq('id',f.id))}>Accept</button>}
  <button disabled={busy} onClick={()=>{if(!f.accepted||confirm('Remove this friend and permanently delete your shared chat and Tonight votes?'))void act(db.from('sf_pairs').delete().eq('id',f.id))}}>{f.accepted?'Remove':incoming?'Decline':'Cancel request'}</button></>}</div></section>})}
- {!list.length&&<p>No other matching public profiles.</p>}</aside>
+ {!list.length&&<p>No other matching member profiles.</p>}</aside>
  {peer&&pair?.accepted?<Thread key={pair.id} peer={peer} uid={uid} id={pair.id}/>:<section className="emptyChat"><h2>Pick a friend</h2><p>Accept a request to start a private chat or browse a shared library.</p></section>}</div></>}
  </main>
 }

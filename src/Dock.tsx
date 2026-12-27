@@ -1,278 +1,199 @@
-import { paths } from "./PlanTools";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import {
-  Home,
+  Orbit,
   Gamepad2,
   Clapperboard,
-  Compass,
-  HeartHandshake,
+  Disc3,
   UsersRound,
-  ContactRound,
-  NotebookPen,
+  BookOpenText,
   Radio,
-  ShieldCheck,
-  Search,
+  MessagesSquare,
   Menu,
   X,
-  LogOut,
-  SunMedium,
-  MoonStar,
-  Snowflake,
+  Search,
   Bell,
-  Settings2,
-  MessageCircle,
-  PlusSquare,
+  ContactRound,
+  ShieldCheck,
+  Sun,
+  Moon,
+  LogOut,
+  Film,
+  Dices,
+  Settings,
+  Waypoints,
 } from "lucide-react";
-import { Guide } from "./Crew";
 import Brand from "./Brand";
 import QuickFind from "./QuickFind";
+import { Guide, WebBot } from "./Crew";
 const icons = {
-  dashboard: Home,
+  dashboard: Orbit,
   games: Gamepad2,
   screenfile: Clapperboard,
-  discover: Compass,
-  tonight: HeartHandshake,
+  music: Disc3,
+  posts: MessagesSquare,
   friends: UsersRound,
-  passport: ContactRound,
-  blogs: NotebookPen,
+  blogs: BookOpenText,
   updates: Radio,
+  tonight: Dices,
+  passport: ContactRound,
   admin: ShieldCheck,
+  reels: Film,
+  discover: Waypoints,
+  profile: Settings,
 };
-type Section = keyof typeof icons;
-export function Mark({ name }: { name: Section }) {
+export function Mark({ name }: { name: keyof typeof icons }) {
   const Icon = icons[name];
-  return <Icon size={22} strokeWidth={1.9} />;
+  return <Icon size={21} />;
 }
-const links: [Section, string][] = [
-  ["dashboard", "Home"],
+const items = [
+  ["dashboard", "Base"],
   ["games", "Games"],
   ["screenfile", "ScreenFile"],
-  ["discover", "Explore"],
+  ["music", "Music"],
+  ["posts", "Posts"],
   ["friends", "Friends"],
-  ["tonight", "Tonight"],
-  ["passport", "Passport"],
-  ["blogs", "Journal"],
+  ["blogs", "Blogs"],
   ["updates", "Updates"],
+  ["tonight", "Tonight"],
+  ["discover", "Discover"],
+  ["passport", "Passport"],
+  ["profile", "Profile"],
+  ["reels", "My reels"],
   ["admin", "Admin"],
-];
-type Options = {
+] as const;
+export default function Dock({
+  route,
+  avatar,
+  uid,
+  admin,
+  light,
+  theme,
+  logout,
+}: {
   route: string;
   avatar: ReactNode;
   uid: string;
   admin: boolean;
-  snow: boolean;
   light: boolean;
   theme: () => void;
-  weather: () => void;
   logout: () => void;
-};
-export default function Dock({
-  route,
-  uid,
-  admin,
-  avatar,
-  snow,
-  light,
-  theme,
-  weather,
-  logout,
-}: Options) {
-  useEffect(() => {
-    const media = window.matchMedia(
-      "(hover:hover) and (prefers-reduced-motion:no-preference)",
-    );
-    let frame = 0,
-      prev: HTMLElement | null = null;
-    const reset = () => {
-      prev?.style.removeProperty("--rx");
-      prev?.style.removeProperty("--ry");
-      prev = null;
-    };
-    const move = (e: PointerEvent) => {
-      if (!media.matches || e.pointerType !== "mouse") return;
-      const card =
-        e.target instanceof Element
-          ? e.target.closest<HTMLElement>(
-              ".planCard,.streamCard,.ops .metrics>div,.homeStats section,.dispatch,.roomCard,.nightGrid article,.update-card,.titleSpread,.winterHome",
-            )
-          : null;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (card !== prev) reset();
-        if (!card || !card.isConnected) return;
-        prev = card;
-        const b = card.getBoundingClientRect(),
-          strength = b.width > 500 ? 2.4 : 6;
-        card.style.setProperty(
-          "--rx",
-          (0.5 - (e.clientY - b.top) / b.height) * strength + "deg",
-        );
-        card.style.setProperty(
-          "--ry",
-          ((e.clientX - b.left) / b.width - 0.5) * strength + "deg",
-        );
-      });
-    };
-    document.addEventListener("pointermove", move, { passive: true });
-    return () => {
-      document.removeEventListener("pointermove", move);
-      cancelAnimationFrame(frame);
-      reset();
-    };
-  }, []);
+}) {
   const [open, menu] = useState(false),
-    [search, find] = useState(false);
-  const screen = route.startsWith("#screenfile");
-  const current =
-    route === "#screenfile/passport"
-      ? "passport"
-      : route === "#screenfile/discover"
-        ? "discover"
-        : route.slice(1).split(/[/?]/)[0];
+    [search, find] = useState<string | null>(null),
+    [swings, enable] = useState(
+      () => localStorage.getItem("web-bot") !== "off",
+    );
   const root = useRef<HTMLElement>(null),
-    toggle = useRef<HTMLButtonElement>(null);
+    screen = route.startsWith("#screenfile");
+  const toggle = () => {
+    localStorage.setItem("web-bot", swings ? "off" : "on");
+    enable(!swings);
+  };
   useEffect(() => {
     menu(false);
-    find(false);
+    find(null);
   }, [route]);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && open) {
-        menu(false);
-        toggle.current?.focus();
-      }
+      if (e.key === "Escape") menu(false);
       if (
-        (e.ctrlKey || e.metaKey) &&
+        (e.metaKey || e.ctrlKey) &&
         e.key.toLowerCase() === "k" &&
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
         menu(false);
-        find(true);
+        find("");
       }
     };
-    const outside = (e: Event) => {
+    const out = (e: Event) => {
       if (!root.current?.contains(e.target as Node)) menu(false);
     };
     document.addEventListener("keydown", keys);
-    document.addEventListener("pointerdown", outside);
+    document.addEventListener("pointerdown", out);
     return () => {
       document.removeEventListener("keydown", keys);
-      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("pointerdown", out);
     };
-  }, [open]);
-  const link = ([key, label]: [Section, string]) => (
-    <a
-      key={key}
-      aria-current={key === current ? "page" : undefined}
-      href={
-        screen && (key === "discover" || key === "passport")
-          ? "#screenfile/" + key
-          : "#" + key
-      }
-      onClick={() => menu(false)}
-    >
-      <Mark name={key} />
-      {label}
-    </a>
-  );
+  }, []);
+  const link = ([k, title]: (typeof items)[number]) => {
+    const to =
+      k === "reels"
+        ? "passport/reels"
+        : screen && (k === "passport" || k === "discover")
+          ? "screenfile/" + k
+          : k;
+    return (
+      <a
+        key={k}
+        href={"#" + to}
+        aria-current={route.slice(1).split("?")[0] === to ? "page" : undefined}
+        onClick={() => menu(false)}
+      >
+        <Mark name={k} />
+        {title}
+      </a>
+    );
+  };
   return (
     <>
-      <header className="networkTop" ref={root}>
-        <a className="networkBrand" href="#dashboard">
+      <header className="bridge" ref={root}>
+        <a href="#dashboard">
           <Brand screen={screen} />
         </a>
-        <button
-          className="networkSearch"
-          aria-label="Search libraries"
-          onClick={() => {
-            menu(false);
-            find(true);
-          }}
-        >
-          <Search size={20} />
-          <span>Search games, movies and series</span>
-          <kbd>⌘ K</kbd>
+        <nav aria-label="Primary">{items.slice(0, 6).map(link)}</nav>
+        <button aria-label="Search libraries" onClick={() => find("")}>
+          <Search />
         </button>
-        <a href="#profile" className="publishLink" aria-label="Share a game">
-          <PlusSquare />
-          <span>Publish</span>
-        </a>
         <a href="#inbox" aria-label="Notifications">
           <Bell />
         </a>
-        <a href="#friends" aria-label="Messages">
-          <MessageCircle />
-        </a>
         <a
-          className="networkFace"
+          className="badgePic"
+          aria-label="Passport"
           href={screen ? "#screenfile/passport" : "#passport"}
-          aria-label="My passport"
         >
           {avatar}
         </a>
         <button
-          ref={toggle}
           aria-label="Menu"
           aria-expanded={open}
-          aria-controls="networkMenu"
           onClick={() => menu(!open)}
         >
           {open ? <X /> : <Menu />}
         </button>
         {open && (
-          <nav id="networkMenu" aria-label="More">
-            {links.filter(([k]) => k !== "admin" || admin).map(link)}
-            {paths.slice(0, -1).map(([path, label, Icon]) => (
-              <a key={path} href={"#" + path} onClick={() => menu(false)}>
-                <Icon />
-                {label}
-              </a>
-            ))}
-            <a href="#profile" onClick={() => menu(false)}>
-              <Settings2 />
-              Profile settings
-            </a>
+          <div className="switchboard">
+            {items.slice(0, admin ? 14 : 12).map(link)}
             <button onClick={theme}>
-              {light ? <MoonStar /> : <SunMedium />}
+              {light ? <Moon /> : <Sun />}
               {light ? "Dark" : "Light"} mode
             </button>
-            <button aria-pressed={snow} onClick={weather}>
-              <Snowflake />
-              Snow {snow ? "on" : "off"}
+            <button onClick={toggle}>
+              Swing bot · {swings ? "On" : "Off"}
             </button>
             <button onClick={logout}>
               <LogOut />
               Sign out
             </button>
-          </nav>
+          </div>
         )}
       </header>
-      <nav className="networkSide" aria-label="Main">
-        {links.slice(0, 7).map(link)}
-        <small>Planner</small>
-        {paths.slice(0, -1).map(([path, label, Icon]) => (
-          <a
-            key={path}
-            href={"#" + path}
-            aria-current={current === path ? "page" : undefined}
-          >
-            <Icon size={21} />
-            {label}
-          </a>
-        ))}
-        <small>SaveFile</small>
-        {links.slice(7, admin ? 10 : 9).map(link)}
-        <a href="#profile">
-          <Settings2 size={21} />
-          Profile settings
-        </a>
+      <nav className="lowDock" aria-label="Mobile navigation">
+        {items.slice(0, 5).map(link)}
       </nav>
-      <nav className="networkBottom" aria-label="Mobile navigation">
-        {links.slice(0, 5).map(link)}
-      </nav>
-      <Guide uid={uid} admin={admin} route={route} />
-      {search && <QuickFind uid={uid} close={() => find(false)} />}
+      <Guide
+        uid={uid}
+        admin={admin}
+        route={route}
+        light={light}
+        theme={theme}
+        search={(q) => find(q)}
+      />
+      {swings && <WebBot />}
+      {search !== null && (
+        <QuickFind initial={search} uid={uid} close={() => find(null)} />
+      )}
     </>
   );
 }

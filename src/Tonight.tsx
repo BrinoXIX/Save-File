@@ -299,7 +299,7 @@ export function Ballot({
         !rows.length && (
           <p>
             No suggestions yet. Start with something you’d like to play or
-            watch. <a href="#smart">Get smart picks ↗</a>
+            watch. <a href="#discover">Discover games ↗</a>
           </p>
         )
       )}

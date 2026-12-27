@@ -57,23 +57,6 @@ export function Alerts(){
  {!!active&&<button disabled={busy} onClick={()=>change(true)}>Turn off</button>}</div></>:<p>On iPhone, add this site to your Home Screen in Safari and open it there. On Android, open it in a browser with Web Push support.</p>}
  <p role="status">{message}</p></section>
 }
-export function useVisits(){
- const [days,set]=useState(0),[award,show]=useState<number|null>(null)
- useEffect(()=>{
- let last=''
- const visit=async()=>{
- const day=new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})
- if(document.hidden||last===day)return
- const {data,error}=await db.rpc('visit_receipt')
- if(!error){set(data.days);show(old=>old&& !data.earned?old:data.earned);last=day}
- }
- void visit();document.addEventListener('visibilitychange',visit)
- window.addEventListener('focus',visit)
- return()=>{document.removeEventListener('visibilitychange',visit);window.removeEventListener('focus',visit)}
- },[])
- useEffect(()=>{if(award===null)return;const t=setTimeout(()=>show(null),4800);return()=>clearTimeout(t)},[award])
- return {days,award,dismiss:()=>show(null)}
-}
 export function Faces({pick,disabled}:{pick:(src:string)=>void;disabled:boolean}){
  const [open,show]=useState(false)
  return <details className="faces" onToggle={e=>show(e.currentTarget.open)}><summary>Pixel portraits · 36</summary>{open&&<div>{Array.from({length:36},(_,i)=><button type="button" disabled={disabled} key={i} title={spriteName(i)} onClick={()=>pick(sprite(i))}><img loading="lazy" src={sprite(i)} alt={spriteName(i)}/></button>)}</div>}</details>

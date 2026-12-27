@@ -2,67 +2,6 @@ import { PGlite } from "@electric-sql/pglite";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import handler from "../api/plan.mjs";
-test("Catalogue scopes, sign-in, filters and clean responses", async (t) => {
-  Object.assign(process.env, {
-    VITE_SUPABASE_URL: "https://fixture.supabase.co",
-    VITE_SUPABASE_PUBLISHABLE_KEY: "fixture",
-    TMDB_READ_ACCESS_TOKEN: "fixture",
-    RAWG_API_KEY: "fixture",
-  });
-  let last;
-  t.mock.method(globalThis, "fetch", async (input) => {
-    const url = new URL(input.url || input);
-    if (url.host === "fixture.supabase.co")
-      return Response.json({ id: "test" });
-    last = url;
-    return Response.json({
-      items: [
-        { type: "app", id: 123, price: { currency: "INR", final: 15000 } },
-        { type: "app", id: 245, price: { currency: "USD", final: 1200 } },
-      ],
-      seasons: [{ season_number: 1 }],
-      episodes: [{ episode_number: 3, name: "Test" }],
-      results: url.pathname.endsWith("providers") ? { IN: { buy: [] } } : [],
-    });
-  });
-  const call = (query, auth = true) =>
-    handler(
-      {
-        method: "GET",
-        url: "/api/plan?" + query,
-        headers: auth ? { authorization: "Bearer test" } : {},
-      },
-      {
-        setHeader() {},
-        status(n) {
-          this.n = n;
-          return this;
-        },
-        json(x) {
-          return [this.n, x];
-        },
-      },
-    );
-  assert.equal((await call("action=steam&q=game", false))[0], 401);
-  assert.equal((await call("action=episodes&kind=tv&id=../&season=3"))[0], 400);
-  assert.equal((await call("action=steam&q=test"))[1].length, 1);
-  assert.equal(last.searchParams.get("cc"), "in");
-  assert.equal(
-    (await call("action=episodes&kind=tv&id=1&season=2"))[1].episodes[0].n,
-    3,
-  );
-  assert.deepEqual((await call("action=providers&kind=movie&id=1"))[1], {
-    IN: { buy: [] },
-  });
-  await call("action=pick&kind=movie&minutes=90&mood=Chill");
-  assert.equal(last.searchParams.get("with_runtime.lte"), "90");
-  assert.equal(last.searchParams.get("with_genres"), "35");
-  await call("action=pick&kind=game&company=Friends");
-  assert.equal(last.searchParams.get("tags"), "co-op");
-  await call("action=radar&kind=tv");
-  assert.ok(last.searchParams.get("first_air_date.gte"));
-});
 test("Private follows, Steam worker, target transitions and vote reveal", async () => {
   const db = new PGlite();
   const [a, b, p] = [1, 2, 3].map(

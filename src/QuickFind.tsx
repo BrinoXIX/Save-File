@@ -3,13 +3,14 @@ import { Search, X, ArrowUpRight } from "lucide-react";
 import { useRows } from "./Archive";
 export default function QuickFind({
   uid,
-  close,
+  close,initial="",
 }: {
-  uid: string;
+  uid: string; initial?:string;
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null),
-    [q, set] = useState("");
+    [q, set] = useState(initial);
+  const songs=useRows("sf_tracks","created_at","user_id,track,title,artist,art",uid);
   const games = useRows(
       "savefile_games",
       "updated_at",
@@ -29,7 +30,7 @@ export default function QuickFind({
       if (target instanceof HTMLElement) target.focus();
     };
   }, []);
-  const results = [...games.rows, ...films.rows]
+  const results = [...games.rows, ...films.rows,...songs.rows.map(x=>({...x,user_id:x.user_id,id:x.track,kind:"music",poster:x.art,title:x.title+" · "+x.artist}))]
     .filter(
       (x) =>
         x.user_id === uid &&
@@ -57,7 +58,7 @@ export default function QuickFind({
           <input
             autoFocus
             type="search"
-            placeholder="Search your games, movies and series"
+            placeholder="Search your games, films and music"
             aria-label="Search your libraries"
             value={q}
             onChange={(e) => set(e.target.value)}
@@ -86,7 +87,7 @@ export default function QuickFind({
                 location.hash = e.currentTarget.hash;
                 close();
               }}
-              href={"#" + (x.kind ? "screenfile" : "games") + "/" + x.id}
+              href={x.kind==="music"?"#music": "#"+ (x.kind ? "screenfile" : "games") + "/" + x.id}
             >
               <img
                 src={x.poster || "/savefile-mark.svg"}
@@ -96,7 +97,7 @@ export default function QuickFind({
               <span>
                 {x.title}
                 <small>
-                  {x.kind === "tv" ? "Series" : x.kind ? "Movie" : "Game"}
+                  {x.kind==="music"?"Music": x.kind === "tv" ? "Series" : x.kind ? "Movie" : "Game"}
                 </small>
               </span>
               <ArrowUpRight />

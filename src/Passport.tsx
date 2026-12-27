@@ -1,71 +1,65 @@
-import { sprite, spriteName } from "./Sprites";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import { founder } from "./Circle";
-import "./solstice.css";
-import "./passport.css";
 import { cropRect } from "./cropMath.mjs";
-import {
-  LockKeyhole,
-  Download,
-  ArrowLeft,
-  Rotate3D,
-  Medal,
-} from "lucide-react";
 import PrivateRoom from "./PrivateRoom";
-async function image(src: string) {
+import { Download, Rotate3D, LockKeyhole } from "lucide-react";
+import "./passport.css";
+const db = supabase!;
+async function picture(src: string) {
   const img = new Image();
   img.crossOrigin = "anonymous";
-  img.referrerPolicy = "no-referrer";
   img.src = src;
   await img.decode();
   return img;
-}
-export function face(n: number) {
-  return sprite(35 + n);
 }
 export function Passport({
   uid,
   name,
   handle,
   photo,
-  days,
-  xp,
-  effect,
-  equip,
+  cinema = false,
 }: {
   uid: string;
   name: string;
   handle: string;
   photo: string;
-  days: number;
-  xp: number;
-  effect: number;
-  equip: (n: number) => void;
+  cinema?: boolean;
 }) {
-  const [back, flip] = useState(false);
-  const [room, enter] = useState(false),
-    [refresh, retry] = useState(0),
-    [summary, describe] = useState("");
-  const card = useRef<HTMLCanvasElement>(null),
-    [ready, set] = useState(false),
-    [error, msg] = useState(""),
-    [busy, lock] = useState(false);
+  const [back, flip] = useState(false),
+    [error, notice] = useState(""),
+    [ready, ok] = useState(false),
+    [stats, set] = useState<[string, number][]>([]),
+    [tick, retry] = useState(0);
+  const canvas = useRef<HTMLCanvasElement>(null),
+    label = cinema ? "ScreenFile" : "SaveFile",
+    reels = location.hash === "#passport/reels";
   useEffect(() => {
     let live = true;
-    set(false);
-    msg("");
-    async function draw() {
-      const db = supabase!;
-      const [games, films, banner] = await Promise.all([
-        db
-          .from("savefile_games")
-          .select("id", { count: "exact", head: true })
-          .eq("user_id", uid),
-        db
-          .from("screenfile_titles")
-          .select("id", { count: "exact", head: true })
-          .eq("user_id", uid),
+    ok(false);
+    notice("");
+    flip(false);
+    async function render() {
+      const count = (table: string, kind?: string) => {
+        const q = db
+          .from(table)
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", uid);
+        return kind ? q.eq("kind", kind) : q;
+      };
+      const [a, b, c, art] = await Promise.all([
+        count(
+          cinema ? "screenfile_titles" : "savefile_games",
+          cinema ? "movie" : undefined,
+        ),
+        count("screenfile_titles", cinema ? "tv" : undefined),
+        cinema
+          ? db
+              .from("screenfile_titles")
+              .select("*", { count: "exact", head: true })
+              .eq("user_id", uid)
+              .eq("status", "completed")
+          : count("sf_tracks"),
         db
           .from("sf_banners")
           .select("settings")
@@ -74,343 +68,185 @@ export function Passport({
           .maybeSingle(),
       ]);
       if (!live) return;
-      if (banner.error || games.error || films.error) throw Error();
-      const art = banner.data?.settings || {};
-      const custom =
-        typeof art.background === "string" &&
-        /^(https:\/\/|data:image\/(png|webp|jpeg);base64,)/i.test(
-          art.background,
-        );
-      let note = "";
-      const [cover, avatar] = await Promise.all([
-        image(custom ? art.background : "/lodge.webp").catch(() => {
-          note =
-            "Banner unavailable for export. Upload the image directly on your dashboard to replace the default artwork.";
-          return image("/lodge.webp");
-        }),
-        image(effect ? face(effect) : photo || "/savefile-512.png").catch(() =>
-          image("/savefile-512.png"),
+      if (a.error || b.error || c.error || art.error) throw Error();
+      const totals: [string, number][] = [
+        [cinema ? "MOVIES" : "GAMES", a.count || 0],
+        [cinema ? "SERIES" : "SCREENFILE", b.count || 0],
+        [cinema ? "FINISHED" : "TRACKS", c.count || 0],
+      ];
+      set(totals);
+      const cfg = art.data?.settings || {};
+      const [cover, face] = await Promise.all([
+        picture(cfg.background || "/webcity.webp").catch(() =>
+          picture("/webcity.webp"),
+        ),
+        picture(photo || "/" + label.toLowerCase() + "-512.png").catch(
+          () => null,
         ),
       ]);
-      await document.fonts.ready;
       if (!live) return;
-      const c = card.current!.getContext("2d")!;
-      function rect(
+      const g = canvas.current!.getContext("2d")!,
+        ink = cinema ? "#210d20" : "#06102c",
+        accent = cinema ? "#ffb74a" : "#80beff";
+      const block = (
+        color: string,
         x: number,
         y: number,
         w: number,
         h: number,
-        r: number,
-        color: string,
-      ) {
-        c.fillStyle = color;
-        c.beginPath();
-        c.roundRect(x, y, w, h, r);
-        c.fill();
-      }
-      function print(
-        s: string,
+      ) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+      const text = (
+        v: string,
         x: number,
         y: number,
-        size: number,
-        color = "#fffaf2",
-        width = 1300,
-        bold = 750,
-        mono = false,
-      ) {
-        c.fillStyle = color;
-        c.font = bold + " " + size + "px " + (mono ? "monospace" : "system-ui");
-        c.fillText(s, x, y, width);
-      }
-
-      const gold = "#ffce46",
-        paper = "#fff8e6",
-        ink = "#201e21";
-      rect(0, 0, 1440, 960, 0, ink);
-      const number = (v: unknown, d: number, max = 100) =>
-        typeof v === "number" ? Math.max(0, Math.min(max, v)) : d;
-      const crop = cropRect(
+        sz: number,
+        color = "#fff",
+        width = 1050,
+      ) => {
+        g.fillStyle = color;
+        g.font = "900 " + sz + "px system-ui";
+        g.fillText(v, x, y, width);
+      };
+      block(ink, 0, 0, 1200, 738);
+      const r = cropRect(
         cover.width,
         cover.height,
-        1440 / 460,
-        number(art.zoom, 100, 400) / 100,
-        number(art.x, 50),
-        number(art.y, 50),
+        1200 / 410,
+        (cfg.zoom || 100) / 100,
+        cfg.x ?? 50,
+        cfg.y ?? 50,
       );
-      c.globalAlpha = 1 - number(art.dark, custom ? 25 : 0, 85) / 100;
-      c.drawImage(
-        cover,
-        crop.x,
-        crop.y,
-        crop.width,
-        crop.height,
-        0,
-        0,
-        1440,
-        460,
-      );
-      c.globalAlpha = 1;
-      const shade = c.createLinearGradient(0, 0, 0, 460);
-      shade.addColorStop(0, "#140f13aa");
-      shade.addColorStop(0.52, "#140f1300");
-      shade.addColorStop(1, "#140f1390");
-      c.fillStyle = shade;
-      c.fillRect(0, 0, 1440, 460);
-      print("SaveFile", 58, 95, 60, paper, 540, 950);
-      print(
-        "SF  /  " + uid.slice(0, 8).toUpperCase(),
-        860,
-        87,
-        31,
-        paper,
-        350,
-        800,
-        true,
-      );
-      rect(0, 460, 1440, 500, 0, paper);
-      rect(1230, 0, 210, 960, 0, gold);
-      for (let i = 0; i < 14; i++) rect(1390, 25 + i * 67, 28, 40, 6, ink);
-      c.save();
-      c.translate(1282, 206);
-      c.rotate(Math.PI / 2);
-      print("PASSPORT", 0, 0, 94, ink, 680, 950);
-      c.restore();
-      c.strokeStyle = ink;
-      c.lineWidth = 6;
-      for (const rx of [49, 20]) {
-        c.beginPath();
-        c.ellipse(1308, 105, rx, 49, 0, 0, Math.PI * 2);
-        c.stroke();
+      g.drawImage(cover, r.x, r.y, r.width, r.height, 0, 0, 1200, 410);
+      const fade = g.createLinearGradient(0, 0, 0, 410);
+      fade.addColorStop(0, "#0009");
+      fade.addColorStop(0.42, "#0001");
+      fade.addColorStop(1, ink);
+      g.fillStyle = fade;
+      g.fillRect(0, 0, 1200, 410);
+      block(cinema ? "#fd3744" : "#3360ff", 0, 0, 1200, 14);
+      if (cinema)
+        for (let x = 20; x < 1180; x += 55) block("#fff6d0", x, 33, 33, 17);
+      text(label.toUpperCase(), 58, 117, 48);
+      text(cinema ? "CINEMA CLUB" : "PLAYER ID", 880, 112, 28, accent);
+      if (face) {
+        g.save();
+        g.beginPath();
+        g.arc(152, 375, 98, 0, 2 * Math.PI);
+        g.clip();
+        g.drawImage(face, 54, 277, 196, 196);
+        g.restore();
       }
-      rect(1261, 102, 94, 6, 0, ink);
-      rect(53, 344, 296, 296, 148, paper);
-      c.save();
-      c.beginPath();
-      c.arc(201, 492, 136, 0, Math.PI * 2);
-      c.clip();
-      const av = cropRect(avatar.width, avatar.height, 1);
-      c.drawImage(avatar, av.x, av.y, av.width, av.height, 65, 356, 272, 272);
-      c.restore();
-      rect(375, 370, 260, 64, 32, gold);
-      print(
-        uid === founder ? "♛  FOUNDER" : "✦  MEMBER",
-        405,
-        414,
-        32,
-        ink,
-        207,
-        850,
-        true,
-      );
-      print(name, 375, 555, 81, ink, 790, 900);
-      print(
-        handle ? "@" + handle : "PLAYER",
-        380,
-        618,
-        36,
-        "#65594d",
-        780,
-        650,
-      );
-      const totals = [games.count, films.count, days, xp];
-      rect(56, 668, 1110, 3, 0, "#cabfab");
-      ["GAMES", "SCREENFILE", "ACTIVE DAYS", "TOTAL XP"].forEach((label, i) => {
-        const x = 60 + i * 284;
-        print(label, x, 727, 27, "#6a5649", 270, 750, true);
-        print(String(totals[i] ?? "—"), x, 812, 67, ink, 260, 850);
+      text(uid === founder ? "✦ FOUNDER" : "MEMBER", 290, 325, 25, accent);
+      text(name, 285, 403, 71, "#fff", 840);
+      text("@" + (handle || "member"), 290, 455, 31);
+      totals.forEach(([title, n], i) => {
+        text(title, 60 + 380 * i, 556, 24, accent);
+        text(String(n), 60 + 380 * i, 628, 57);
       });
-      print(
-        "LEVEL " + (1 + Math.floor(xp / 250)),
-        58,
-        912,
-        36,
-        ink,
-        205,
-        850,
-        true,
+      block("#ffffff55", 55, 662, 1090, 2);
+      text(
+        "PRIVATE EDITION    /    " +
+          label.toUpperCase() +
+          "    •    " +
+          (cinema ? "02" : "01"),
+        55,
+        709,
+        21,
+        accent,
       );
-      rect(291, 887, 867, 21, 10, "#dccfbb");
-      if (xp % 250) rect(291, 887, (867 * (xp % 250)) / 250, 21, 10, "#d84a24");
-      describe(
-        name +
-          " · " +
-          games.count +
-          " games · " +
-          films.count +
-          " ScreenFile titles · " +
-          days +
-          " active days · " +
-          xp +
-          " XP",
-      );
-      msg(note);
-      set(true);
+      for (let i = 0; i < 56; i++)
+        block("#fff", 855 + i * 5, 685, 1 + ((i * 7) % 4), 30);
+      ok(true);
     }
-    draw().catch(() => {
-      if (live) msg("Passport unavailable. Try refreshing.");
+    void render().catch(() => {
+      if (live) notice("Could not prepare this passport.");
     });
     return () => {
       live = false;
     };
-  }, [uid, name, handle, photo, days, xp, effect, refresh]);
+  }, [uid, cinema, name, handle, photo, tick]);
+  if (
+    uid === founder &&
+    !cinema &&
+    (reels || location.hash === "#passport/room")
+  )
+    return (
+      <PrivateRoom
+        key={String(reels)}
+        reels={reels}
+        leave={() => {
+          if (["#passport/reels", "#passport/room"].includes(location.hash))
+            location.replace("#passport");
+        }}
+      />
+    );
   return (
-    <main className="terminal folio">
-      <div className="folioTop">
-        <a href="#dashboard">
-          <ArrowLeft size={17} />
-          Dashboard
-        </a>
-        {uid === founder && (
-          <button onClick={() => enter(true)}>
-            <LockKeyhole size={16} />
-            Private room
-          </button>
-        )}
-      </div>
-      <div className="folioGrid">
-        <button
-          className="flipStage"
-          type="button"
-          aria-pressed={back}
-          aria-label={
-            back
-              ? "Level " +
-                (1 + Math.floor(xp / 250)) +
-                ", " +
-                (250 - (xp % 250)) +
-                " XP to next level, " +
-                (20 - (days % 20)) +
-                " active days to next frame. Show front"
-              : (summary || "Passport") + " · Flip to see rewards"
-          }
-          onClick={() => flip(!back)}
-          onPointerMove={(e) => {
-            if (e.pointerType !== "mouse") return;
-            const el = e.currentTarget,
-              b = el.getBoundingClientRect();
-            el.style.setProperty(
-              "--ry",
-              ((e.clientX - b.left) / b.width - 0.5) * 15 + "deg",
-            );
-            el.style.setProperty(
-              "--rx",
-              (0.5 - (e.clientY - b.top) / b.height) * 12 + "deg",
-            );
-          }}
-          onPointerLeave={(e) => {
-            e.currentTarget.style.removeProperty("--rx");
-            e.currentTarget.style.removeProperty("--ry");
-          }}
-        >
-          <span className="folioRotor">
-            <span className="folioCard" aria-hidden={back}>
-              <canvas
-                width="1440"
-                height="960"
-                ref={card}
-                aria-label={summary || "SaveFile Passport"}
-              />
-              {!ready && (
-                <span>
-                  {error ? "Card unavailable" : "Preparing passport…"}
-                </span>
-              )}
-            </span>
-            <span className="passReverse" aria-hidden={!back}>
-              <span>
-                <Medal /> REWARD RECORD
+    <main className="terminal pageV idPage" data-film={cinema}>
+      <div className="flipCase">
+        <div data-back={back}>
+          <canvas
+            width="1200"
+            height="738"
+            aria-label={name + " " + label + " passport"}
+            ref={canvas}
+          />
+          <div className="idBack">
+            <b>
+              {label} / {handle || name}
+            </b>
+            {stats.map(([l, n]) => (
+              <span key={l}>
+                {l}　{n}
               </span>
-              <strong>Level {1 + Math.floor(xp / 250)}</strong>
-              <span>
-                {250 - (xp % 250)} XP to level {2 + Math.floor(xp / 250)}
-              </span>
-              <span className="stampRow">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <b key={i} data-earned={days % 20 >= 4 * (i + 1)}>
-                    {20 * Math.floor(days / 20) + (i + 1) * 4}
-                  </b>
-                ))}
-              </span>
-              <span>{20 - (days % 20)} more active days for a new frame</span>
-            </span>
-          </span>
-        </button>
-        <div className="folioInfo">
-          <small>SAVEFILE　 /　 MEMBER ID</small>
-          <h1>Your passport</h1>
-          <p>
-            Flip the card to check your next reward. Download the front to share
-            your collection stats.
-          </p>
-          <div className="folioActions">
-            <button className="flipAction" onClick={() => flip(!back)}>
-              <Rotate3D size={20} />
-              {back ? "Show front" : "Flip card"}
-            </button>
-            <button
-              className="primary"
-              disabled={!ready}
-              onClick={() => {
-                const a = document.createElement("a");
-                a.href = card.current!.toDataURL();
-                a.download = "SaveFile-Passport.png";
-                a.click();
-              }}
-            >
-              <Download size={17} />
-              Download PNG
-            </button>
-            <a href="#dashboard">Edit profile &amp; banner ↗</a>
-            <a href="#screenfile/passport">ScreenFile Passport ↗</a>
+            ))}
           </div>
-          {error && (
-            <p role="status">
-              {error}{" "}
-              <button onClick={() => retry((x) => x + 1)}>Refresh</button>
-            </p>
-          )}
         </div>
       </div>
-      <section className="portraitShelf">
-        <h2>Motion portraits</h2>
+      <section>
+        <small>MEMBER IDENTIFICATION</small>
+        <h1>{label} passport</h1>
         <p>
-          Choose your portrait for the dashboard and passport. Your original
-          photo stays saved.
+          {ready
+            ? stats.map(([l, n]) => n + " " + l.toLowerCase()).join("　·　")
+            : error || "Preparing card…"}
         </p>
-        <div className="motionGrid">
-          {[
-            "Original",
-            ...Array.from({ length: 6 }, (_, i) => spriteName(36 + i)),
-          ].map((title, i) => (
-            <button
-              key={i}
-              disabled={busy || (!!i && days < 1 + (i - 1) * 4)}
-              aria-pressed={effect === i}
-              onClick={async () => {
-                lock(true);
-                const r = await supabase!.rpc("motion_avatar", { choice: i });
-                lock(false);
-                if (r.error) msg(r.error.message);
-                else equip(i);
-              }}
-            >
-              <span className={i ? "floatFace motion" + i : ""}>
-                <img src={i ? face(i) : photo || "/savefile-512.png"} alt="" />
-              </span>
-              {i && days < 1 + (i - 1) * 4 ? "Day " + (1 + (i - 1) * 4) : title}
-            </button>
-          ))}
+        {error && <button onClick={() => retry(tick + 1)}>Retry</button>}
+        <div className="padTools">
+          <button disabled={!ready} onClick={() => flip(!back)}>
+            <Rotate3D size={17} />
+            Flip
+          </button>
+          <button
+            className="goRed"
+            disabled={!ready}
+            onClick={() => {
+              const a = document.createElement("a");
+              a.href = canvas.current!.toDataURL();
+              a.download = label + "-passport.png";
+              a.click();
+            }}
+          >
+            <Download size={18} />
+            Save PNG
+          </button>
         </div>
+        <a href={cinema ? "#passport" : "#screenfile/passport"}>
+          {cinema ? "SaveFile" : "ScreenFile"} passport ↗
+        </a>
+        <a href="#dashboard">Edit banner &amp; profile ↗</a>
+        {uid === founder && !cinema && (
+          <div className="padTools">
+            <a href="#passport/room">
+              <LockKeyhole size={16} />
+              Private room
+            </a>
+            <a href="#passport/reels">My reels</a>
+          </div>
+        )}
       </section>
-      {uid === founder && room && (
-        <PrivateRoom
-          leave={() => {
-            enter(false);
-            if (location.hash === "#passport/room")
-              location.replace("#passport");
-          }}
-        />
-      )}
     </main>
   );
 }

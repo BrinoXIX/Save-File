@@ -156,7 +156,7 @@ function CropStage({
     }
     if (target.classList.contains("winterHome")) {
       const image = (fallbackImage.current = new Image());
-      image.src = "/lodge.webp";
+      image.src = "/webcity.webp";
     }
     const watcher = new ResizeObserver(layout);
     for (const e of [target, surface, body]) watcher.observe(e);
@@ -637,7 +637,7 @@ export function HomeBanner({ children }: { children: ReactNode }) {
             a.zoom !== 100 ||
             a.x !== 50 ||
             a.y !== 50 ||
-            a.dark !== 25) && <Backdrop art={a} url="/lodge.webp" />}
+            a.dark !== 25) && <Backdrop art={a} url="/webcity.webp" />}
           {edit}
           {children}
         </div>

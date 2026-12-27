@@ -15,7 +15,7 @@ export function useRows(table:string,order='created_at',fields='*',owner?:string
  for(let i=0;;i+=100){
  let q=db.from(table).select(fields).order(order,{ascending:false})
  if(owner)q=q.eq('user_id',owner)
- if(order!=='id'&&table!=='sf_links')q=q.order('id')
+ if(table==='sf_marks')q=q.order('actor').order('kind');else if(order!=='id'&&table!=='sf_links'&&table!=='sf_tracks')q=q.order('id')
  const {data,error}=await q.range(i,i+99)
  if(!alive)return
  if(error){err(error.message);wait(false);return}

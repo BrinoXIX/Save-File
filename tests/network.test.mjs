@@ -5,18 +5,14 @@ import { readFile } from "node:fs/promises";
 import { intents } from "../src/guide.mjs";
 test("Guide routing understands paraphrases and keeps navigation in-app", () => {
   for (const [phrase, route] of Object.entries({
-    "open games": "games",
-    "where can I stream this?": "watch",
+    "open games": "games", "open music":"music","my posts":"posts",
     "what should I play next": "discover",
     "what should I watch next": "screenfile/discover",
     "my movies": "screenfile",
-    "track episodes": "episodes",
-    "release dates": "radar",
     "send a request": "friends",
     "show my profile": "profile",
     "my avatar": "passport",
     "movie passport": "screenfile/passport",
-    "steam sales": "prices",
     "take me to the dashboard": "dashboard",
   }))
     assert.equal(intents(phrase)[0]?.key, route, phrase);

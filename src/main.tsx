@@ -1,9 +1,9 @@
 import Brand from "./Brand";
 import { useLoginArt } from "./LoginArt";
-import { Social } from "./Social";
+import {Access} from "./Access"
 const Dashboard = React.lazy(() => import("./Dashboard"));
 
-import SharedCollection from "./Sharing";
+
 
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -36,6 +36,7 @@ import "./collection.css";
 import "./prism.css";
 import "./admission.css";
 import "./network.css";
+import "./signal.css";
 function Secret({
   label,
   value,
@@ -89,7 +90,7 @@ function App() {
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [mode, setMode] = useState<"login" | "signup" | "reset" | "update">(
-      "login",
+      location.hash==="#join"?"signup":"login",
     ),
     [displayName, setDisplayName] = useState(""),
     [confirmation, setConfirmation] = useState(""),
@@ -169,7 +170,7 @@ function App() {
             emailRedirectTo: window.location.origin,
           },
         });
-        if (error) throw error;
+        if (error) throw Error(/database error/i.test(error.message)?"Could not register. Check that the founder invited this email.":error.message);
         setPassword("");
         setConfirmation("");
         if (!data.session) {
@@ -215,16 +216,10 @@ function App() {
     loading || session ? "" : screen ? "screenfile" : "savefile",
   );
   if (loading && configured) return null;
-  if (configured && !loading && !session && route.startsWith("#player/"))
-    return (
-      <div className="airport">
-        <Social guest player={route.split("/")[1]} />
-      </div>
-    );
   if (configured && !loading && session && mode !== "update")
     return (
       <React.Suspense fallback={null}>
-        <Dashboard key={session.user.id} user={session.user} route={route} />
+        <Access key={session.user.id}><Dashboard user={session.user} route={route}/></Access>
       </React.Suspense>
     );
   const joining = mode === "signup",
@@ -244,7 +239,7 @@ function App() {
       : mode === "reset"
         ? "Reset password"
         : joining
-          ? "Create account"
+          ? "Join by invitation"
           : "Welcome back";
   return (
     <main
@@ -278,8 +273,8 @@ function App() {
         <div className="clubIntro">
           <div className="posters" aria-hidden="true"><i/><i/><i/></div>
           <div className="introText">
-          <h2>{screen?'Your watchlist,':'Your games,'}<br/>{screen?'your way.':'your circle.'}</h2>
-          <p>{screen?'Track every episode and find where to watch.':'Share your picks and plan what to play or watch with friends.'}</p>
+          <h2>{screen?'Your watchlist,':'Your private'}<br/>{screen?'your way.':'universe.'}</h2>
+          <p>{screen?'Your films and series, in one collection.':'Games, music and cinema for you and your invited friends.'}</p>
           </div>
         </div>
         <section
@@ -295,11 +290,11 @@ function App() {
               {!configured
                 ? "Configure Supabase to bring your collection online."
                 : joining
-                  ? "One account for SaveFile and ScreenFile."
+                  ? "Use the exact email your host invited."
                   : mode === "login"
                     ? screen
                       ? "Your watchlist is waiting."
-                      : "Pick up where you left off."
+                      : "Invitation only. Sign in to continue."
                     : mode === "reset"
                       ? "Enter your email to get a reset link."
                       : "Choose at least eight characters."}
@@ -321,7 +316,7 @@ function App() {
                         aria-pressed={mode === k}
                         onClick={() => switchTo(k)}
                       >
-                        {k === "login" ? "Sign in" : "Create account"}
+                        {k === "login" ? "Sign in" : "Join by invitation"}
                       </button>
                     ))}
                   </div>
@@ -417,14 +412,12 @@ function App() {
                         <p>
                           Published profiles are searchable. Tonight suggestions
                           and votes are visible to the two friends in a poll.
-                          Comments and public profile information are visible to
-                          other users. Anyone with a collection link can view
-                          the shared collection.
+                          Posts, comments and shared profiles are visible to invited members. Music collections are private.
                         </p>
                         <p>
                           Supabase stores account and collection data. Vercel
                           hosts the app. Brevo delivers account email. Game and
-                          movie searches use RAWG and TMDB. Your browser stores
+                          movie searches use RAWG and TMDB. Music searches go to Apple. Your browser stores
                           session and display preferences.
                         </p>
                         <p>
@@ -493,10 +486,6 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    {window.location.hash.startsWith("#share=") ? (
-      <SharedCollection token={window.location.hash.slice(7)} />
-    ) : (
-      <App />
-    )}
+    <App />
   </React.StrictMode>,
 );
