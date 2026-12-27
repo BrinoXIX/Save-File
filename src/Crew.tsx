@@ -168,7 +168,7 @@ export function Guide({
     if (/\b(invite|invitations)\b/.test(s) && admin)
       return say(
         "Open Invitations in Admin. Approve an email and send your friend the join link.",
-        "admin",
+        "admin/invitations",
         "Manage invitations",
       );
     if (/\b(delete|remove|publish|send|upload|pay|revoke)\b/.test(s))

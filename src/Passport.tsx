@@ -34,7 +34,10 @@ export function Passport({
   const canvas = useRef<HTMLCanvasElement>(null),
     label = cinema ? "ScreenFile" : "SaveFile",
     reels = location.hash === "#passport/reels";
+  const inRoom =
+    uid === founder && !cinema && (reels || location.hash === "#passport/room");
   useEffect(() => {
+    if (inRoom) return;
     let live = true;
     ok(false);
     notice("");
@@ -167,12 +170,8 @@ export function Passport({
     return () => {
       live = false;
     };
-  }, [uid, cinema, name, handle, photo, tick]);
-  if (
-    uid === founder &&
-    !cinema &&
-    (reels || location.hash === "#passport/room")
-  )
+  }, [uid, cinema, name, handle, photo, tick, inRoom]);
+  if (inRoom)
     return (
       <PrivateRoom
         key={String(reels)}

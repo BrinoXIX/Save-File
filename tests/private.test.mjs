@@ -17,6 +17,8 @@ create table sf_profiles(id uuid,username text,display_name text,avatar text);
 grant select on sf_profiles to authenticated;
 create table sf_devices(member uuid,last_sent timestamptz);
 create table sf_pairs(sender uuid,recipient uuid,accepted boolean);
+insert into auth.users values('00000000-0000-4000-8000-000000000003','friend@example.net',now());
+insert into sf_pairs values('00000000-0000-4000-8000-000000000003','${founder}',true),('${founder}','${b}',false);
 create table sf_people(id uuid);
 insert into sf_people values ('${founder}');
 alter table sf_people enable row level security;
@@ -37,7 +39,11 @@ grant select on sf_people to anon,authenticated;`);
     await assert.rejects(
       q(`insert into auth.users values('${a}','a@example.net',now())`),
     );
+    await role("00000000-0000-4000-8000-000000000003");
+    assert.equal((await q("select sf_access() ok"))[0].ok, true);
+    await db.exec("reset role;update sf_pairs set accepted=true");
     await role(b);
+    assert.equal((await q("select sf_access() ok"))[0].ok, false);
     assert.equal((await q("select * from sf_people")).length, 0);
     await assert.rejects(
       q("insert into sf_invites(email) values('old@example.net')"),

@@ -3,14 +3,21 @@ import { Search, X, ArrowUpRight } from "lucide-react";
 import { useRows } from "./Archive";
 export default function QuickFind({
   uid,
-  close,initial="",
+  close,
+  initial = "",
 }: {
-  uid: string; initial?:string;
+  uid: string;
+  initial?: string;
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     [q, set] = useState(initial);
-  const songs=useRows("sf_tracks","created_at","user_id,track,title,artist,art",uid);
+  const songs = useRows(
+    "sf_tracks",
+    "created_at",
+    "user_id,track,title,artist,art",
+    uid,
+  );
   const games = useRows(
       "savefile_games",
       "updated_at",
@@ -30,7 +37,18 @@ export default function QuickFind({
       if (target instanceof HTMLElement) target.focus();
     };
   }, []);
-  const results = [...games.rows, ...films.rows,...songs.rows.map(x=>({...x,user_id:x.user_id,id:x.track,kind:"music",poster:x.art,title:x.title+" · "+x.artist}))]
+  const results = [
+    ...games.rows,
+    ...films.rows,
+    ...songs.rows.map((x) => ({
+      ...x,
+      user_id: x.user_id,
+      id: x.track,
+      kind: "music",
+      poster: x.art,
+      title: x.title + " · " + x.artist,
+    })),
+  ]
     .filter(
       (x) =>
         x.user_id === uid &&
@@ -71,9 +89,9 @@ export default function QuickFind({
             <X />
           </button>
         </header>
-        {games.error || films.error ? (
-          <p role="alert">{games.error || films.error}</p>
-        ) : games.loading || films.loading ? (
+        {games.error || films.error || songs.error ? (
+          <p role="alert">{games.error || films.error || songs.error}</p>
+        ) : games.loading || films.loading || songs.loading ? (
           <p>Checking your collections…</p>
         ) : !results.length ? (
           <p>No matches in your libraries.</p>
@@ -87,7 +105,11 @@ export default function QuickFind({
                 location.hash = e.currentTarget.hash;
                 close();
               }}
-              href={x.kind==="music"?"#music": "#"+ (x.kind ? "screenfile" : "games") + "/" + x.id}
+              href={
+                x.kind === "music"
+                  ? "#music?track=" + encodeURIComponent(x.id)
+                  : "#" + (x.kind ? "screenfile" : "games") + "/" + x.id
+              }
             >
               <img
                 src={x.poster || "/savefile-mark.svg"}
@@ -97,7 +119,13 @@ export default function QuickFind({
               <span>
                 {x.title}
                 <small>
-                  {x.kind==="music"?"Music": x.kind === "tv" ? "Series" : x.kind ? "Movie" : "Game"}
+                  {x.kind === "music"
+                    ? "Music"
+                    : x.kind === "tv"
+                      ? "Series"
+                      : x.kind
+                        ? "Movie"
+                        : "Game"}
                 </small>
               </span>
               <ArrowUpRight />

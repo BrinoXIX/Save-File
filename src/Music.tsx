@@ -9,6 +9,9 @@ const today = () =>
     .slice(0, 10);
 export function Music({ uid }: { uid: string }) {
   const library = useRows("sf_tracks", "created_at", "*", uid);
+  const [selected, highlight] = useState(() =>
+    new URLSearchParams(location.hash.split("?")[1]).get("track"),
+  );
   const [query, type] = useState(""),
     [results, show] = useState<any[] | null>(null),
     [region, country] = useState("IN"),
@@ -63,6 +66,7 @@ export function Music({ uid }: { uid: string }) {
   const songs = library.rows
     .filter(
       (t) =>
+        (!selected || t.track === selected) &&
         (!only || t.favourite) &&
         [t.title, t.artist, t.album]
           .join(" ")
@@ -138,6 +142,16 @@ export function Music({ uid }: { uid: string }) {
     <main className="terminal pageV musicV">
       <small>PRIVATE　/　LISTENING HISTORY</small>
       <h1>Record shelf</h1>
+      {selected && (
+        <button
+          onClick={() => {
+            highlight(null);
+            location.hash = "music";
+          }}
+        >
+          ← All tracks
+        </button>
+      )}
       <form
         className="lookup"
         onSubmit={(e) => {

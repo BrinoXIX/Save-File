@@ -171,3 +171,21 @@ test("Private video requests return only requested bytes and deny missing tabs",
   assert.equal((await request("bytes=12-")).status, 416);
   assert.equal((await env.serveRoom({}, "token")).status, 403);
 });
+test("The encrypted media index separates reels from ordinary private videos", async () => {
+  const { key } = await unlockRoom(crypto.randomUUID());
+  for (const reel of [true, false]) {
+    const store = new Map();
+    const id = await uploadParts(
+      key,
+      new Blob(["sample"], { type: "video/mp4" }),
+      "",
+      async (p, b) => store.set(p, b),
+      async () => {},
+      () => {},
+      reel,
+    );
+    const blob = store.get(id);
+    assert.equal((await readIndex(key, id, blob)).reel, reel);
+    assert.equal((await blob.text()).includes('"reel"'), false);
+  }
+});
