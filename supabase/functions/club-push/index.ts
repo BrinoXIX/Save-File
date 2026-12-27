@@ -19,9 +19,9 @@ Deno.serve(async req=>{
  const now=Date.now()
  const {data:devices,error}=await db.from('sf_devices').select('*').lte('last_sent',new Date(now-3600000).toISOString()).order('last_sent').limit(500)
  if(error)return new Response(null,{status:500})
- const news=await Promise.all(['savefile_posts','savefile_updates'].map(async(t,i)=>{
+ const news=await Promise.all(['savefile_updates'].map(async(t,i)=>{
   const {data}=await db.from(t).select('id,title,updated_at').eq('published',true).eq('user_id','8f7e8e4e-ff2d-4f9b-a0d4-67890fc2eec1').order('updated_at',{ascending:false}).limit(1)
-  return data?.length?{title:i?'SaveFile · Updates':'SaveFile · Journal',body:data[0].title,route:i?'#updates':'#blogs/'+data[0].id,at:Date.parse(data[0].updated_at)}:null
+  return data?.length?{title:'SaveFile · Updates',body:data[0].title,route:'#updates',at:Date.parse(data[0].updated_at)}:null
  }))
  const recent=news.filter(Boolean).sort((a,b)=>b!.at-a!.at)[0]
  let sent=0

@@ -55,7 +55,7 @@ export default async function handler(req, res) {
               ? "/screenshots"
               : params.get("stores") === "1"
                 ? "/stores"
-                : "")
+                : params.get("relation")==="dlc" ? "/additions" : params.get("relation")==="series" ? "/game-series" : "")
           : ""),
     );
     url.searchParams.set("key", key);

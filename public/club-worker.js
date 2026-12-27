@@ -18,7 +18,7 @@ self.addEventListener("notificationclick", (event) => {
   const url =
     self.location.origin +
     "/" +
-    (/^#(blogs\/[a-f0-9-]+|updates|games|screenfile|dashboard)$/.test(route)
+    (/^#(updates|games|screenfile|dashboard)$/.test(route)
       ? route
       : "#dashboard");
   event.waitUntil(

@@ -1,3 +1,5 @@
+import { useTitle, EditShared, Connections } from "./TitleDesk";
+import { founder } from "./Circle";
 import "./detail.css";
 import { Picture } from "./BannerArt";
 import { Extras, Game } from "./Archive";
@@ -86,17 +88,22 @@ async function resize(file: File) {
 }
 export default function Feature({
   entry: e,
+  uid,
   status,
   edit,
   others,
   remove,
 }: {
   entry: Entry;
+  uid: string;
   status: string;
   edit: () => void;
   others: Entry[];
   remove?: () => void;
 }) {
+  const t = useTitle(e),
+    v = t.display;
+  const [full, expand] = useState(false);
   const film = !!e.kind,
     group = film ? "screenfile" : "games",
     key = film ? "film" : "game",
@@ -121,16 +128,16 @@ export default function Feature({
   const cover =
     chosen ||
     art.background ||
-    e.backdrop ||
+    v.backdrop ||
     catalog[0]?.image ||
     mine[0]?.image ||
-    e.poster?.replace("library_600x900_2x.jpg", "library_hero.jpg");
-  const source = cover === failed ? e.poster : cover;
+    v.poster?.replace("library_600x900_2x.jpg", "library_hero.jpg");
+  const source = cover === failed ? v.poster : cover;
   const compact = !source || landscape !== source;
-  const poster = art.poster || e.poster;
+  const poster = art.poster || v.poster;
   const reel = Array.from(
     new Set(
-      [art.background, e.backdrop, ...shots.map((s) => s.image)].filter(
+      [art.background, v.backdrop, ...shots.map((s) => s.image)].filter(
         Boolean,
       ),
     ),
@@ -173,7 +180,11 @@ export default function Feature({
       const path = e.rawgId
         ? "/api/rawg?id=" + e.rawgId + "&screenshots=1"
         : e.tmdb_id
-          ? "/api/tmdb?type=" + e.kind + "&id=" + e.tmdb_id + "&stills=1"
+          ? "/api/tmdb?type=" +
+            e.kind +
+            "&id=" +
+            e.tmdb_id +
+            "&stills=1&related=1"
           : "";
       if (!path) return;
       const {
@@ -186,6 +197,7 @@ export default function Feature({
       });
       if (!r.ok) throw Error();
       const data = await r.json();
+      if (film) t.fill(data);
       const urls: string[] = film
         ? (data.images?.backdrops || []).map(
             (s: any) => "https://image.tmdb.org/t/p/w1280" + s.file_path,
@@ -255,199 +267,200 @@ export default function Feature({
     if (!busy && shots.length)
       show(shots[(index + n + shots.length) % shots.length]);
   }
+  const about =
+    v.synopsis?.replace(/^#{1,6}\s*/gm, "").trim() || "No synopsis added.";
+  const release =
+    v.release && /^\d{4}-\d\d-\d\d$/.test(v.release)
+      ? new Date(v.release + "T00:00:00Z").toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC",
+        })
+      : v.release;
   return (
-    <main className="titlePage" data-medium={film ? "film" : "game"}>
-      <div className="titleTrail">
-        <a href={"#" + group}>
-          <ChevronLeft size={18} />
-          {film ? "ScreenFile" : "Game library"}
-        </a>
-        <span>/</span>
-        <span>{e.title}</span>
-        <button onClick={edit}>
-          <Pencil size={16} />
-          {sample ? "Save to library" : film ? "Edit title" : "Edit game"}
-        </button>
+    <main className="titlePage folio" data-medium={film ? "film" : "game"}>
+      <div className="fanart">
+        {source && (
+          <img
+            src={source}
+            fetchPriority="high"
+            onError={() => fail(source)}
+            alt=""
+          />
+        )}
       </div>
-      <section
-        className={film?"titleSpread filmTicket":"titleSpread"}
-      >
-        <div className="titleVisual" data-portrait={compact}>
-          {source && source !== failed ? (
-            <img
-              key={source}
-              src={source}
-              alt={e.title + " artwork"}
-              onLoad={({ currentTarget: img }) =>
-                ready(
-                  img.naturalWidth >= img.naturalHeight * 1.16 ? source : "",
-                )
-              }
-              onError={() => fail(source)}
-            />
-          ) : (
-            <span>{e.title}</span>
-          )}
+      <div className="folioWrap">
+        <div className="trailV6">
+          <a href={"#" + group}>
+            <ChevronLeft size={16} />
+            {film ? "ScreenFile" : "Games"}
+          </a>
           {reel.length > 1 && (
-            <div className="stillSwitch">
-              <button aria-label="Previous artwork" onClick={() => slide(-1)}>
-                <ChevronLeft />
+            <div>
+              <button aria-label="Previous backdrop" onClick={() => slide(-1)}>
+                <ChevronLeft size={18} />
               </button>
-              <span aria-live="polite">
-                {Math.max(1, position + 1)} / {reel.length}
-              </span>
-              <button aria-label="Next artwork" onClick={() => slide(1)}>
-                <ChevronRight />
+              <button aria-label="Next backdrop" onClick={() => slide(1)}>
+                <ChevronRight size={18} />
               </button>
             </div>
           )}
         </div>
-        <div className="titleInfo">
-          {film&&<div className="stubSerial">SCREENFILE　/　ADMIT ONE<span aria-hidden="true" className="popBox"><i/>{Array.from({length:19},(_,i)=><b key={i} style={{left:((i*17)%45)+'px',top:((i*11)%19)+'px',animationDelay:((i*13)%17)*.11+'s'}}/>)}</span></div>}
-          <div className="titleKicker">
-            <b>{type}</b>
-            {year && <span>{year}</span>}
-            <span>{status}</span>
-          </div>
-          <h1>{e.title}</h1>
-          <div className="titleTags">
-            {(e.genre || e.genres || "")
-              .split(",")
-              .filter(Boolean)
-              .map((g, i) => (
-                <span key={i}>{g.trim()}</span>
-              ))}
-          </div>
-          <div className="titleRecord">
-            {poster && (
-              <Picture
-                url={poster}
-                fallback={e.poster}
-                alt={e.title + " poster"}
-              />
-            )}
-            <dl>
-              <dt>Your rating</dt>
-              <dd>
-                <Star size={17} fill="currentColor" />
-                {e.rating == null ? "Unrated" : e.rating + " / 10"}
-              </dd>
-              {!film && (
-                <>
-                  <dt>Developer</dt>
-                  <dd>{e.developer || "Unknown"}</dd>
-                </>
-              )}
-              <dt>Released</dt>
-              <dd>{e.release || "Unknown"}</dd>
-              
-            </dl>
-          </div>
-          <button
-            className="jumpShots"
-            onClick={() =>
-              document.getElementById("frames")?.scrollIntoView({
-                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                  ? "instant"
-                  : "smooth",
-              })
-            }
-          >
-            <Expand size={16} />
-            Screenshots {shots.length > 0 ? " · " + shots.length : ""}
-          </button>
-          {film&&<div className="scanLine" aria-hidden="true"/>}
-          {!film && !sample && <Extras game={e as Game} />}
-        </div>
-      </section>
-      {!sample&&<a className="nightLink" href={"#tonight?"+new URLSearchParams({kind:e.kind||"game",title:e.title})}>Suggest for Tonight ↗</a>}
-      <div className="storyColumns">
-        <section className="storyBody">
-          <h2>{film ? "Synopsis" : "About the game"}</h2>
-          <p>{e.synopsis || "No synopsis added."}</p>
-        </section>
-        {film && e.credits ? (
-          <section className="storyCast">
-            <h2>Cast</h2>
-            <p>{e.credits}</p>
-          </section>
-        ) : null}
-      </div>
-      <section id="frames">
-        <div className="frameTop">
-          <h2>Screenshots</h2>
-          {!sample && (
-            <label>
-              <ImagePlus size={18} />
-              {busy
-                ? "Saving…"
-                : mine.length === 6
-                  ? "6 / 6 saved"
-                  : "Upload · " + mine.length + "/6"}
-              <input
-                type="file"
-                accept="image/*"
-                disabled={busy || mine.length === 6}
-                onChange={(ev) => {
-                  const f = ev.target.files?.[0];
-                  if (f) void upload(f);
-                  ev.target.value = "";
-                }}
-              />
-            </label>
-          )}
-        </div>
-        <p role="status">
-          {note ||
-            (!shots.length
-              ? pending
-                ? "Loading gallery…"
-                : sample
-                  ? "Save this game to upload screenshots."
-                  : "No screenshots yet."
-              : "")}
-          {!sample && " Your uploads are private."}
-        </p>
-        <div className="frameRail">
-          {shots.map((s, i) => (
-            <button
-              key={s.id || s.image}
-              aria-label={"Expand screenshot " + (i + 1)}
-              onClick={() => {
-                show(s);
-                dialog.current?.showModal();
-              }}
-            >
-              <img loading="lazy" src={s.image} alt="" />
-              <span>
-                {s.id ? "Mine" : film ? "TMDB" : "RAWG"} <Expand size={15} />
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-      {!!others.length && (
-        <section>
-          <h2>More from your library</h2>
-          <div className="nextRail">
-            {others.slice(0, 8).map((o) => (
-              <button key={o.id} onClick={() => visit(group, o.id)}>
+        <div className="folioCols">
+          <aside>
+            <div className="pinV6">
+              {poster ? (
                 <img
-                  loading="lazy"
-                  src={o.poster || "/savefile-512.png"}
-                  alt=""
+                  className="coverV6"
+                  src={poster}
+                  alt={v.title + " cover"}
                 />
-                {o.title}
+              ) : (
+                <strong>{v.title}</strong>
+              )}
+              <div className="trackV6">
+                <b>{status}</b>
+                {e.rating != null && <span>★ {e.rating} / 10</span>}
+                <button className="hotV6" onClick={edit}>
+                  <Pencil size={15} />
+                  {sample
+                    ? "Save to library"
+                    : film
+                      ? "Edit title"
+                      : "Edit game"}
+                </button>
+                {uid === founder && <EditShared t={t} />}
+                {!sample && (
+                  <a
+                    href={
+                      "#tonight?" +
+                      new URLSearchParams({
+                        kind: e.kind || "game",
+                        title: v.title,
+                      })
+                    }
+                  >
+                    Suggest for Tonight ↗
+                  </a>
+                )}
+                {!film && !sample && <Extras game={e as Game} />}
+              </div>
+            </div>
+          </aside>
+          <div className="folioText">
+            <h1>{v.title}</h1>
+            <div className="bylineV6">
+              <span>
+                {v.creator ? "by " : ""}
+                <strong>{v.creator || type}</strong>
+              </span>
+              {release && <span>Released　{release}</span>}
+            </div>
+            {t.error && <button onClick={t.retry}>{t.error} Retry</button>}
+            <p className="synV6">
+              {full || about.length <= 425
+                ? about
+                : about.slice(0, 425).replace(/\s+\S*$/, "") + "…"}
+            </p>
+            {about.length > 425 && (
+              <button
+                className="readV6"
+                aria-expanded={full}
+                onClick={() => expand(!full)}
+              >
+                {full ? "Show less" : "Show more"}
               </button>
-            ))}
+            )}
+            <dl className="metaV6">
+              {[
+                ["Genres", v.genre],
+                film ? ["Cast", v.credits] : ["Platforms", v.platform],
+                ["Format", type],
+                ...(e.kind === "tv"
+                  ? [
+                      [
+                        "Progress",
+                        "Season " + e.season + " · Episode " + e.episode,
+                      ],
+                    ]
+                  : []),
+              ]
+                .filter((x) => x[1])
+                .map(([k, val]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>
+                      {val.split(/[,·]/).map((x, i) => (
+                        <span key={i}>{x.trim()}</span>
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+            <Connections key={t.source} t={t} others={others} uid={uid} />
+            <section id="frames">
+              <div className="frameTop">
+                <h2>Screenshots</h2>
+                {!sample && (
+                  <label>
+                    <ImagePlus size={18} />
+                    {busy
+                      ? "Saving…"
+                      : mine.length === 6
+                        ? "6 / 6 saved"
+                        : "Upload · " + mine.length + "/6"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={busy || mine.length === 6}
+                      onChange={(ev) => {
+                        const f = ev.target.files?.[0];
+                        if (f) void upload(f);
+                        ev.target.value = "";
+                      }}
+                    />
+                  </label>
+                )}
+              </div>
+              <p role="status">
+                {note ||
+                  (!shots.length
+                    ? pending
+                      ? "Loading gallery…"
+                      : sample
+                        ? "Save this game to upload screenshots."
+                        : "No screenshots yet."
+                    : "")}
+                {!sample && " Your uploads are private."}
+              </p>
+              <div className="frameRail">
+                {shots.map((s, i) => (
+                  <button
+                    key={s.id || s.image}
+                    aria-label={"Expand screenshot " + (i + 1)}
+                    onClick={() => {
+                      show(s);
+                      dialog.current?.showModal();
+                    }}
+                  >
+                    <img loading="lazy" src={s.image} alt="" />
+                    <span>
+                      {s.id ? "Mine" : film ? "TMDB" : "RAWG"}{" "}
+                      <Expand size={15} />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            {remove && (
+              <button className="sf-text-button" onClick={remove}>
+                Remove from collection
+              </button>
+            )}
           </div>
-        </section>
-      )}
-      {remove && (
-        <button className="sf-text-button" onClick={remove}>
-          Remove from collection
-        </button>
-      )}
+        </div>
+      </div>
       <footer>
         {film
           ? "Images and metadata by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."

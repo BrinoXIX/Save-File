@@ -25,7 +25,7 @@ export default async function handler(req,res){
  if(genre)url.searchParams.set('with_genres',genre);
  const pages=genre?15:100;
  url.searchParams.set('page',String(p.has('first')?1:1+Math.floor(Math.random()*pages)));
- }else if(id){url.searchParams.set('append_to_response','credits,images');if(p.get('stills')==='1')url.searchParams.set('include_image_language','null,en');}else{url.searchParams.set('query',q);url.searchParams.set('include_adult','false');}
+ }else if(id){url.searchParams.set('append_to_response',p.get('related')==='1'?'credits,images,recommendations':'credits,images');if(p.get('stills')==='1')url.searchParams.set('include_image_language','null,en');}else{url.searchParams.set('query',q);url.searchParams.set('include_adult','false');}
  const response=await fetch(url,{headers:access?{Authorization:`Bearer ${access}`}:{},signal:AbortSignal.timeout(15000)});
  if(!response.ok)return res.status(502).json({error:response.status===401?'TMDB rejected the configured key. Update it in Vercel.':response.status===429?'TMDB is busy. Try again shortly.':'Could not reach TMDB. Try again.'});
  const data=await response.json();

@@ -37,6 +37,7 @@ import "./prism.css";
 import "./admission.css";
 import "./network.css";
 import "./signal.css";
+import "./shelf.css";
 function Secret({
   label,
   value,
@@ -274,7 +275,7 @@ function App() {
           <div className="posters" aria-hidden="true"><i/><i/><i/></div>
           <div className="introText">
           <h2>{screen?'Your watchlist,':'Your private'}<br/>{screen?'your way.':'universe.'}</h2>
-          <p>{screen?'Your films and series, in one collection.':'Games, music and cinema for you and your invited friends.'}</p>
+          <p>{screen?'Your films and series, in one collection.':'Games and cinema for you and your invited friends.'}</p>
           </div>
         </div>
         <section
@@ -412,12 +413,12 @@ function App() {
                         <p>
                           Published profiles are searchable. Tonight suggestions
                           and votes are visible to the two friends in a poll.
-                          Posts, comments and shared profiles are visible to invited members. Music collections are private.
+                          Title reviews and shared profiles are visible to invited members.
                         </p>
                         <p>
                           Supabase stores account and collection data. Vercel
                           hosts the app. Brevo delivers account email. Game and
-                          movie searches use RAWG and TMDB. Music searches go to Apple. Your browser stores
+                          movie searches use RAWG and TMDB. Your browser stores
                           session and display preferences.
                         </p>
                         <p>

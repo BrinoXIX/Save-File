@@ -51,7 +51,7 @@ export function Alerts(){
  }catch(e:any){say(e.message||'Unable to save notifications.')}finally{lock(false)}
  }
  return <section className="clubBox"><small>THIS DEVICE</small><h2><Bell size={22}/> Phone notifications</h2>
- {supported?<><p>Get the latest Journal post or release note, otherwise a collection reminder. Runs around the clock until you turn it off or sign out.</p>
+ {supported?<><p>Get the latest release note, otherwise a collection reminder. Runs around the clock until you turn it off or sign out.</p>
  <div className="refine"><select aria-label="Notification interval" value={hours} onChange={e=>choose(+e.target.value)}><option value={2}>Every 2 hours</option><option value={1}>Every hour</option></select>
  <button className="primary" disabled={!key||busy||active===hours} onClick={()=>change()}>{active?active===hours?'Enabled':'Save interval':'Enable notifications'}</button>
  {!!active&&<button disabled={busy} onClick={()=>change(true)}>Turn off</button>}</div></>:<p>On iPhone, add this site to your Home Screen in Safari and open it there. On Android, open it in a browser with Web Push support.</p>}

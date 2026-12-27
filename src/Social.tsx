@@ -19,7 +19,7 @@ export function Social({uid='',player='',guest=false}:{uid?:string;player?:strin
  <Heading title={collection||'Published games'} tag="Member archive"/>
  <div className="refine"><a href={'#player/'+player}>All games</a>{Array.from(new Set(entries.filter(e=>e.author===player&&e.shelf).map(e=>e.shelf as string))).map(s=><a key={s} href={'#player/'+player+'?shelf='+encodeURIComponent(s)}>{s}</a>)}
  <button onClick={async()=>{try{await navigator.clipboard.writeText(location.href);msg('Link copied.')}catch{msg(location.href)}}}>Copy link</button></div>
- <Posts entries={entries.filter(e=>e.author===player&&(!collection||e.shelf===collection))} people={profiles} uid={uid} msg={msg} refresh={refresh}/></>:<h2>This profile is private or unavailable.</h2>}</>:<>
+ <SharedGames entries={entries.filter(e=>e.author===player&&(!collection||e.shelf===collection))} people={profiles} uid={uid} msg={msg} refresh={refresh}/></>:<h2>This profile is private or unavailable.</h2>}</>:<>
  <a href="#friends">← Friends</a><h1>Profile settings</h1></>}
  {uid&&<Network {...{uid,player,profiles,entries,refresh,msg}}/>}
  <p role="status">{note}</p>
@@ -37,7 +37,7 @@ function Network({uid,player,profiles,entries,refresh,msg}:{uid:string;player:st
  try{const {error}=await fn();if(error)throw error;refresh();links.refresh();msg('Changes saved.')}catch(e:any){msg(e.message||'Try again.')}finally{lock(false)}
  }
  async function publish(){
- if(!confirm('Make your display name, username, bio and selected photo visible on the web?'))return
+ if(!confirm('Make your display name, username, bio and selected photo visible to invited members?'))return
  await act(async()=>{
  const {data:p,error}=await db.from('sf_profiles').select('*').eq('id',uid).maybeSingle()
  if(error||!p)throw Error('Save your name and username under Dashboard → Edit profile first.')
@@ -46,7 +46,7 @@ function Network({uid,player,profiles,entries,refresh,msg}:{uid:string;player:st
  }
  function share(){
  const g=myGames.find(t=>t.id===game)
- if(!g||!confirm('Publish '+g.title+', cover, rating and collection name to the web? Screenshots stay private.'))return
+ if(!g||!confirm('Publish '+g.title+', cover, rating and collection name to invited members? Screenshots stay private.'))return
  void act(async()=>await db.from('sf_entries').upsert({author:uid,game:g.id,title:g.title,poster:g.poster.startsWith('https://')?g.poster:'',rating:g.rating,review:'',shelf:g.shelf||'',created_at:new Date().toISOString()},{onConflict:'author,game'}))
  }
  if(player)return <div className="refine"><a href="#friends">← Friends</a>{me&&player!==uid&&<button disabled={busy||(!following.includes(player)&&!rules.rows[0]?.connections)} onClick={()=>act(async()=>following.includes(player)?await db.from('sf_links').delete().eq('actor',uid).eq('target',player):await db.from('sf_links').insert({target:player}))}>{following.includes(player)?'Unfollow':'Follow'}</button>}{player!==uid&&<button onClick={()=>report(player,msg)}>Report profile</button>}</div>
@@ -58,10 +58,10 @@ function Network({uid,player,profiles,entries,refresh,msg}:{uid:string;player:st
  <label><input type="checkbox" checked={avatar} onChange={e=>include(e.target.checked)}/> Include my profile photo</label>
  <div className="refine"><button disabled={!canWrite||busy} onClick={publish}>{me?'Update member profile':'Publish profile'}</button>
  {!canWrite&&<span>Publishing paused</span>}
- {me&&<><a href={'#player/'+uid}>View profile</a><button onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+'/#player/'+uid);msg('Member link copied.')}catch{msg(location.origin+'/#player/'+uid)}}}>Copy member link</button><button disabled={busy} onClick={()=>{if(confirm('Remove your member profile, posts, friendships and shared chats? Your private library stays intact.'))void act(async()=>await db.from('sf_people').delete().eq('id',uid))}}>Go private</button></>}</div>
+ {me&&<><a href={'#player/'+uid}>View profile</a><button onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+'/#player/'+uid);msg('Member link copied.')}catch{msg(location.origin+'/#player/'+uid)}}}>Copy member link</button><button disabled={busy} onClick={()=>{if(confirm('Remove your member profile, shared games, friendships and shared chats? Your private library stays intact.'))void act(async()=>await db.from('sf_people').delete().eq('id',uid))}}>Go private</button></>}</div>
  {me&&<div className="refine"><select aria-label="Game to publish" value={game} onChange={e=>select(e.target.value)}><option value="">Choose a game</option>{myGames.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}</select><button disabled={!game||busy||!canWrite} onClick={share}>Publish game</button></div>}
  </section>
- {me&&<><Heading title="Published games" tag="Visible on your profile"/><Posts entries={entries.filter(e=>e.author===uid)} people={profiles} uid={uid} msg={msg} refresh={refresh}/></>}
+ {me&&<><Heading title="Published games" tag="Visible on your profile"/><SharedGames entries={entries.filter(e=>e.author===uid)} people={profiles} uid={uid} msg={msg} refresh={refresh}/></>}
  </>
 }
 async function report(subject:string,msg:(s:string)=>void){
@@ -70,7 +70,7 @@ async function report(subject:string,msg:(s:string)=>void){
  const {error}=await db.from('sf_flags').insert({subject,reason:reason.slice(0,500)})
  msg(error?error.code==='23505'?'Already reported.':error.message:'Report sent to the administrator.')
 }
-function Posts({entries,people,uid,msg,refresh}:{entries:Row[];people:Row[];uid:string;msg:(s:string)=>void;refresh:()=>void}){
+function SharedGames({entries,people,uid,msg,refresh}:{entries:Row[];people:Row[];uid:string;msg:(s:string)=>void;refresh:()=>void}){
  const [limit,more]=useState(12)
  return <>{!entries.length&&<p>No published games here yet.</p>}{entries.slice(0,limit).map(e=><article className="dispatch" key={e.id}>{e.poster&&<img alt="" loading="lazy" src={e.poster}/>}<div>
  <a href={'#player/'+e.author}>@{people.find(p=>p.id===e.author)?.handle} · {new Date(e.created_at).toLocaleDateString()}</a>

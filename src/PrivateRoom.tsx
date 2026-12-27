@@ -170,13 +170,7 @@ function RoomSeal() {
     </div>
   );
 }
-export default function PrivateRoom({
-  leave,
-  reels = false,
-}: {
-  reels?: boolean;
-  leave: () => void;
-}) {
+export default function PrivateRoom({ leave }: { leave: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null),
     live = useRef(false),
     key = useRef<CryptoKey | null>(null),
@@ -196,8 +190,6 @@ export default function PrivateRoom({
   const [dimensions, measure] = useState("");
   const [fit, setFit] = useState(true);
   const [tools, controls] = useState(false);
-  const swipe = useRef(0),
-    wheel = useRef(0);
   useEffect(() => {
     if (!tools) return;
     const timer = setTimeout(() => controls(false), 3800);
@@ -246,8 +238,7 @@ export default function PrivateRoom({
       if (document.hidden) lock();
     };
     const back = () => {
-      if (location.hash !== (reels ? "#passport/reels" : "#passport/room"))
-        lock();
+      if (location.hash !== "#passport/room") lock();
     };
     bump();
     window.addEventListener("pointerdown", bump);
@@ -375,8 +366,6 @@ export default function PrivateRoom({
         : f,
     );
     files.forEach(validateFile);
-    if (reels && files.some((f) => !f.type.startsWith("video/")))
-      throw Error("Only videos can be added to My reels.");
     try {
       for (const [i, file] of files.entries()) {
         if (!active() || !key.current) return;
@@ -412,7 +401,7 @@ export default function PrivateRoom({
               setProgress(Math.floor((100 * n) / file.size));
             }
           },
-          reels,
+          false,
         );
       }
     } finally {
@@ -468,7 +457,7 @@ export default function PrivateRoom({
     }
   }
 
-  const group = items.filter((f) => !!f.meta.reel === reels);
+  const group = items;
   const visible = group.filter((f) => filter === "All" || kind(f) === filter);
   if (order === "oldest") visible.reverse();
   if (order === "largest") visible.sort((a, b) => b.meta.size - a.meta.size);
@@ -573,11 +562,7 @@ export default function PrivateRoom({
         </div>
         <div className="gateBody">
           <h2 id="roomTitle">
-            {envelope === ""
-              ? "Set up your room"
-              : reels
-                ? "My reels"
-                : "Private room"}
+            {envelope === "" ? "Set up your room" : "Private room"}
           </h2>
           {envelope === null ? (
             !error && <p role="status">Checking access…</p>
@@ -656,7 +641,7 @@ export default function PrivateRoom({
       className="roomUI roomOpen"
       data-viewing={viewing}
       data-tools={tools || !!busy || !!error}
-      data-reels={reels}
+
       aria-label="Private room"
       onCancel={(e) => {
         e.preventDefault();
@@ -676,11 +661,6 @@ export default function PrivateRoom({
         if (e.key === "Tab" || e.key === " ") {
           controls(true);
           if (e.key === " ") e.preventDefault();
-          return;
-        }
-        if (reels && ["ArrowDown", "ArrowUp"].includes(e.key)) {
-          e.preventDefault();
-          move(e.key === "ArrowDown" ? 1 : -1);
           return;
         }
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -719,22 +699,6 @@ export default function PrivateRoom({
           className="roomBound roomCinema"
           onPointerMove={(e) => {
             if (e.pointerType === "mouse") controls(true);
-          }}
-          onTouchStart={(e) => (swipe.current = e.touches[0].clientY)}
-          onTouchEnd={(e) => {
-            const delta = swipe.current - e.changedTouches[0].clientY;
-            if (reels && fit && Math.abs(delta) > 65) move(Math.sign(delta));
-          }}
-          onWheel={(e) => {
-            if (
-              reels &&
-              fit &&
-              Math.abs(e.deltaY) > 25 &&
-              Date.now() - wheel.current > 850
-            ) {
-              wheel.current = Date.now();
-              move(Math.sign(e.deltaY));
-            }
           }}
         >
           <button
@@ -867,16 +831,12 @@ export default function PrivateRoom({
           <aside className="roomRail">
             <label className="roomPrimary roomUpload" aria-disabled={!!busy}>
               <Upload />
-              {reels ? "Upload a reel" : "Upload media"}
+              {"Upload media"}
               <input
                 type="file"
                 multiple
                 disabled={!!busy}
-                accept={
-                  reels
-                    ? types.filter((t) => t.startsWith("video/")).join(",")
-                    : [...types, ".gif"].join(",")
-                }
+                accept={[...types, ".gif"].join(",")}
                 onChange={(e) => {
                   const files = Array.from(e.target.files || []);
                   e.target.value = "";
@@ -890,7 +850,7 @@ export default function PrivateRoom({
               role="group"
               aria-label="Filter gallery"
             >
-              {(reels ? [] : sections).map(([title, Icon]) => (
+              {sections.map(([title, Icon]) => (
                 <button
                   key={title}
                   aria-pressed={filter === title}
@@ -918,9 +878,7 @@ export default function PrivateRoom({
           </aside>
           <section className="roomShelf" aria-label="Media gallery">
             <div className="roomToolbar">
-              <h1>
-                {reels ? "My reels" : filter === "All" ? "Gallery" : filter}
-              </h1>
+              <h1>{filter === "All" ? "Gallery" : filter}</h1>
               <div className="roomActions">
                 <label className="roomOrder">
                   <ArrowDownWideNarrow />
@@ -1057,18 +1015,12 @@ export default function PrivateRoom({
                     ? "No " + filter.toLowerCase() + " on this page"
                     : more || page > 0
                       ? "No matching media on this page"
-                      : reels
-                        ? "No reels yet"
-                        : "Your gallery is empty"}
+                      : "Your gallery is empty"}
                 </h2>
                 {group.length ? (
                   <button onClick={() => select("All")}>Show all media</button>
                 ) : (
-                  <p>
-                    {reels
-                      ? "Upload a video to start your private reels."
-                      : "Upload photos, videos or GIFs."}
-                  </p>
+                  <p>{"Upload photos, videos or GIFs."}</p>
                 )}
               </div>
             )}

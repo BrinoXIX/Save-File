@@ -1,13 +1,6 @@
 // Example-based intent classifier. Character n-grams tolerate typos and inflections.
 // Only known in-app destinations are returned. No requests or account data leave the browser.
 const routes = [
-  [
-    "music",
-    "Music",
-    "music songs artist album listen record shelf tracks song collection",
-  ],
-  ["posts", "Posts", "posts bookmarks saved posts share photo post comments"],
-  ["passport/reels", "My reels", "reels videos shorts clips"],
   ["passport/room", "Private room", "private room gallery vault"],
 
   [
@@ -50,21 +43,16 @@ const routes = [
     "Notifications",
     "notifications inbox notifications alerts news notifications",
   ],
-  ["passport", "Passport", "passport badge change avatar my stats"],
+  ["passport", "Player ID", "passport badge change avatar my stats"],
   [
     "screenfile/passport",
-    "ScreenFile passport",
+    "Cinema ID",
     "screenfile passport cinema passport movie passport film stats",
   ],
   [
     "profile",
     "My profile",
     "profile settings publish game share my game change bio profile edit bio",
-  ],
-  [
-    "blogs",
-    "Blogs",
-    "journal blogs blog stories read articles posts write article discussion",
   ],
   [
     "updates",
@@ -123,7 +111,7 @@ export function intents(text, admin = false) {
   return corpus
     .filter(
       (d) =>
-        admin || !["admin", "passport/reels", "passport/room"].includes(d.key),
+        admin || !["admin", "passport/room"].includes(d.key),
     )
     .map((d) => {
       let dot = 0,
@@ -137,9 +125,8 @@ export function intents(text, admin = false) {
         "",
       );
       const aliases = {
+        "screenfile/discover":["what should i watch next"], discover:["what should i play next"],
         admin: ["admin dashboard", "invitations"],
-        posts: ["saved posts", "post"],
-        music: ["song", "songs"],
         profile: ["profile"],
         games: ["game", "game collection", "game library"],
         screenfile: [
@@ -154,12 +141,11 @@ export function intents(text, admin = false) {
         ],
         "screenfile/passport": [
           "movie passport",
-          "film passport",
+          "film passport","cinema id","screenfile id",
           "cinema passport",
         ],
         friends: ["messages", "message", "chat"],
-        blogs: ["journal", "blog"],
-        passport: ["avatar"],
+        passport: ["avatar","id card","player id"],
       };
       const exact = [d.key, clean(d.title), ...(aliases[d.key] || [])].includes(
         stripped,

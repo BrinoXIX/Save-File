@@ -12,12 +12,6 @@ export default function QuickFind({
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     [q, set] = useState(initial);
-  const songs = useRows(
-    "sf_tracks",
-    "created_at",
-    "user_id,track,title,artist,art",
-    uid,
-  );
   const games = useRows(
       "savefile_games",
       "updated_at",
@@ -37,18 +31,7 @@ export default function QuickFind({
       if (target instanceof HTMLElement) target.focus();
     };
   }, []);
-  const results = [
-    ...games.rows,
-    ...films.rows,
-    ...songs.rows.map((x) => ({
-      ...x,
-      user_id: x.user_id,
-      id: x.track,
-      kind: "music",
-      poster: x.art,
-      title: x.title + " · " + x.artist,
-    })),
-  ]
+  const results = [...games.rows, ...films.rows]
     .filter(
       (x) =>
         x.user_id === uid &&
@@ -76,7 +59,7 @@ export default function QuickFind({
           <input
             autoFocus
             type="search"
-            placeholder="Search your games, films and music"
+            placeholder="Search your games, films and series"
             aria-label="Search your libraries"
             value={q}
             onChange={(e) => set(e.target.value)}
@@ -89,9 +72,9 @@ export default function QuickFind({
             <X />
           </button>
         </header>
-        {games.error || films.error || songs.error ? (
-          <p role="alert">{games.error || films.error || songs.error}</p>
-        ) : games.loading || films.loading || songs.loading ? (
+        {games.error || films.error ? (
+          <p role="alert">{games.error || films.error}</p>
+        ) : games.loading || films.loading ? (
           <p>Checking your collections…</p>
         ) : !results.length ? (
           <p>No matches in your libraries.</p>
@@ -105,11 +88,7 @@ export default function QuickFind({
                 location.hash = e.currentTarget.hash;
                 close();
               }}
-              href={
-                x.kind === "music"
-                  ? "#music?track=" + encodeURIComponent(x.id)
-                  : "#" + (x.kind ? "screenfile" : "games") + "/" + x.id
-              }
+              href={"#" + (x.kind ? "screenfile" : "games") + "/" + x.id}
             >
               <img
                 src={x.poster || "/savefile-mark.svg"}
@@ -119,13 +98,7 @@ export default function QuickFind({
               <span>
                 {x.title}
                 <small>
-                  {x.kind === "music"
-                    ? "Music"
-                    : x.kind === "tv"
-                      ? "Series"
-                      : x.kind
-                        ? "Movie"
-                        : "Game"}
+                  {x.kind === "tv" ? "Series" : x.kind ? "Movie" : "Game"}
                 </small>
               </span>
               <ArrowUpRight />

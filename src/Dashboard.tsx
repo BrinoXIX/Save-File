@@ -1,8 +1,6 @@
-import {primeGames,clearGames,fetchGames} from './gameCache'
-import {HomeBanner} from './BannerArt';
+import {primeGames,clearGames} from './gameCache'
 
-import {Dices} from 'lucide-react'
-import Dock,{Mark} from './Dock'
+import Dock from './Dock'
 import Tonight from './Tonight'
 import Circle,{Badge} from './Circle'
 import {Passport} from './Passport'
@@ -10,13 +8,10 @@ import {Passport} from './Passport'
 import {Faces,disconnect} from './Club'
 import Brand from './Brand'
 import {Ideas} from './Discussion'
-import {Stats} from './Archive'
 import {Social,Inbox} from './Social'
 
-import Spotlight from './Spotlight'
 import {useState,useEffect,useRef} from 'react'
 import type {User} from '@supabase/supabase-js'
-import {ArrowUpRight} from 'lucide-react'
 import Library from './Library'
 import {lazy,Suspense} from 'react'
 
@@ -25,15 +20,14 @@ import './watchNext.css'
 import './edition4.css'
 import './prism.css'
 import './planner.css'
-import {Wall} from './Wall'
-import {Music} from './Music'
 import './network.css'
 import './signal.css'
+import Base from './Base'
+import './shelf.css'
 const Discover=lazy(()=>import('./Discover'))
 const Operations=lazy(()=>import('./Operations'))
 
 const ScreenFile=lazy(()=>import('./ScreenFile'))
-import Blogs from './Blogs'
 import Updates from './Updates'
 import {supabase} from './supabase'
 const db=supabase!
@@ -90,13 +84,12 @@ function Admin(){
  {m.id!==owner&&<><button className="secondary" disabled={busy} onClick={()=>run(m.banned?'unban':'ban',m)}>{m.banned?'Unban':'Ban'}</button><button disabled={busy} className="danger" onClick={()=>run('remove',m)}>Remove</button></>}</div>)}
  <button className="secondary" disabled={busy||page===1} onClick={()=>go(page-1)}>Previous</button> <button className="secondary" disabled={busy} onClick={()=>run()}>{busy?'Loading…':'Refresh'}</button> <button disabled={busy||rows.length<30} className="secondary" onClick={()=>go(page+1)}>Next</button></main>
 }
-const gates=[['Games','games'],['ScreenFile','screenfile'],['Blogs','blogs'],['Updates','updates']] as const
 export default function Dashboard({user,route}:{user:User;route:string}){
- if(!['#music','#posts','#tonight','#friends','#passport','#discover','#games','#screenfile','#blogs','#updates','#profile','#admin','#inbox','#player','#dashboard','#suggestions'].includes(route.split(/[/?]/)[0])||(route.startsWith('#admin')&&user.id!==owner))route='#dashboard'
+ if(!['#tonight','#friends','#passport','#discover','#games','#screenfile','#updates','#profile','#admin','#inbox','#player','#dashboard','#suggestions'].includes(route.split(/[/?]/)[0])||(route.startsWith('#admin')&&user.id!==owner))route='#dashboard'
  useEffect(()=>{primeGames(user.id,user.user_metadata?.savefile_banner);return ()=>clearGames(user.id)},[user.id])
 
  const admin=user.id===owner
- const [profile,set]=useState<Profile>({display_name:String(user.user_metadata?.display_name||user.email?.split('@')[0]||'Player').slice(0,50),username:'',avatar:''}),[editing,edit]=useState(false),[counts,count]=useState<(number|null)[]>([]),[ready,loaded]=useState(false),[error,err]=useState('')
+ const [profile,set]=useState<Profile>({display_name:String(user.user_metadata?.display_name||user.email?.split('@')[0]||'Player').slice(0,50),username:'',avatar:''}),[editing,edit]=useState(false),[ready,loaded]=useState(false),[error,err]=useState('')
  const [light,toggle]=useState(document.documentElement.dataset.theme==='light')
  useEffect(()=>{db.from('sf_profiles').select('*').eq('id',user.id).maybeSingle().then(async({data,error})=>{
  if(error)return err(error.message)
@@ -113,27 +106,15 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  }
  }
  loaded(true)})},[user.id])
- useEffect(()=>{if(route==='#dashboard')Promise.all(['savefile_games','screenfile_titles','savefile_posts','savefile_updates'].map(async t=>(await db.from(t).select('id',{count:'exact',head:true})).count)).then(count)},[route])
  const avatar=profile.avatar?<img src={profile.avatar} alt=""/>:profile.display_name[0]
  return <div className="airport network"  data-room={route.split(/[/?]/)[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
  <Dock route={route} uid={user.id} admin={admin} avatar={avatar} light={light}
  theme={()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('savefile-theme',t);toggle(t==='light')}}
  logout={async()=>{await disconnect().catch(()=>{});await db.auth.signOut({scope:'local'})}}/>
- {route.split('?')[0]==='#music'?<Music key={route} uid={user.id}/>:route==='#posts'?<Wall uid={user.id} admin={admin}/>:route==='#discover'?<Suspense fallback={<main className="terminal">Opening Discover…</main>}><Discover key={user.id} uid={user.id}/></Suspense>:route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library banner={user.user_metadata?.savefile_banner} userId={user.id} email={user.email||''}/></Suspense>:route==='#screenfile/passport'?<Passport cinema uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar}/>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:(route==='#blogs'||route.startsWith('#blogs/'))?<main className="terminal"><Blogs viewer={user.id} userId={admin?user.id:undefined}/></main>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route.split('/')[0]==='#admin'?<Suspense fallback={null}><Operations key={route} members={<Admin/>}/></Suspense>:route.split('?')[0]==='#tonight'?<Tonight key={route} uid={user.id} initialPair={new URLSearchParams(route.split('?')[1]).get('pair')||''}/>:route==='#friends'?<Circle uid={user.id}/>:route.split('/')[0]==='#passport'?<Passport uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar}/>:route==='#suggestions'?<main className="terminal"><a href="#dashboard">← Dashboard</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#profile'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
- <main className="hq">
- <div className="homeSummary">
- 
- <HomeBanner key={user.id}><section><small>PRIVATE NETWORK　 /　 ONLINE</small><h1>{profile.display_name}</h1><div className="passenger"><span className="avi">{avatar}</span><div><strong>{admin?<Badge id={user.id}/>:"Member"}</strong><p>{profile.username?'@'+profile.username:'Set your username'}</p></div><button disabled={!ready} onClick={()=>edit(true)}>Edit profile</button></div>{error&&<p>{error}</p>}</section>
- <a className="passLink" href="#passport">Passport ↗</a></HomeBanner>
-
- <div className="launchRow"><a href="#music"><Mark name="music"/>Music</a><a href="#posts"><Mark name="posts"/>Posts</a><a href="#tonight"><Mark name="tonight"/>Tonight</a><a href="#friends"><Mark name="friends"/>Friends</a>{admin&&<a href="#passport/reels"><Mark name="reels"/>My reels</a>}</div>
- <div className="homeStats">{gates.map(([n,r],i)=><section key={r}><a href={'#'+r}><Mark name={r}/><strong>{n}</strong><span>{counts[i]??'—'} {['games','titles','posts','updates'][i]}</span><ArrowUpRight/></a>{i<2&&<a className="deskDraw" href={i?'#screenfile/discover':'#discover'}><Dices size={18}/>What should I {i?'watch':'play'} next?</a>}</section>)}</div>
-
- <details className="deskPanel"><summary>Friends &amp; requests</summary>
- <Circle uid={user.id} compact/></details>
- <details className="deskPanel"><summary>Activity &amp; statistics</summary><Spotlight/><Stats uid={user.id}/></details>
- <details className="deskPanel"><summary>Account &amp; settings</summary>
- <div className="refine"><a className="primary" href="#passport">SaveFile Passport ↗</a><a href="#profile">Member profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div></details></div>{editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p)set(p);edit(false)}}/>}</main>}
- <footer className="endmark"><a href="#dashboard"><Brand screen={route.startsWith("#screenfile")}/></a><span>© {new Date().getFullYear()} SaveFile. All rights reserved.</span><span>Games by <a href="https://rawg.io">RAWG</a>　 ·　 Film & TV by <a href="https://www.themoviedb.org">TMDB</a></span><a href="#blogs">Blogs</a><a href="#updates">Updates</a><button onClick={()=>window.scrollTo(0,0)}>Back to top ↑</button>{route.startsWith("#screenfile")&&<small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small>}</footer>
+ {route==='#discover'?<Suspense fallback={<main className="terminal">Opening Discover…</main>}><Discover key={user.id} uid={user.id}/></Suspense>:route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library banner={user.user_metadata?.savefile_banner} userId={user.id} email={user.email||''}/></Suspense>:route==='#screenfile/passport'?<Passport cinema uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar}/>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route.split('/')[0]==='#admin'?<Suspense fallback={null}><Operations key={route} members={<Admin/>}/></Suspense>:route.split('?')[0]==='#tonight'?<Tonight key={route} uid={user.id} initialPair={new URLSearchParams(route.split('?')[1]).get('pair')||''}/>:route==='#friends'?<Circle uid={user.id}/>:(route==='#passport'||route==='#passport/room')?<Passport uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar}/>:route==='#suggestions'?<main className="terminal"><a href="#dashboard">← Dashboard</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#profile'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
+ <><Base uid={user.id} profile={profile} admin={admin} edit={()=>edit(true)} ready={ready}/>
+ <div className="baseSettings">{error&&<p role="alert">{error}</p>}<details className="deskPanel"><summary>Account &amp; settings</summary>
+ <div className="refine"><a className="primary" href="#passport">Player ID ↗</a><a href="#profile">Member profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div></details></div>{editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p)set(p);edit(false)}}/>}</>}
+ <footer className="endmark"><a href="#dashboard"><Brand screen={route.startsWith("#screenfile")}/></a><span>© {new Date().getFullYear()} SaveFile. All rights reserved.</span><span>Games by <a href="https://rawg.io">RAWG</a>　 ·　 Film & TV by <a href="https://www.themoviedb.org">TMDB</a></span><a href="#updates">Updates</a><button onClick={()=>window.scrollTo(0,0)}>Back to top ↑</button>{route.startsWith("#screenfile")&&<small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small>}</footer>
  </div>
 }

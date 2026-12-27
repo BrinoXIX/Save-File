@@ -3,11 +3,8 @@ import {
   Orbit,
   Gamepad2,
   Clapperboard,
-  Disc3,
   UsersRound,
-  BookOpenText,
   Radio,
-  MessagesSquare,
   Menu,
   X,
   Search,
@@ -17,7 +14,6 @@ import {
   Sun,
   Moon,
   LogOut,
-  Film,
   Dices,
   Settings,
   Waypoints,
@@ -29,15 +25,11 @@ const icons = {
   dashboard: Orbit,
   games: Gamepad2,
   screenfile: Clapperboard,
-  music: Disc3,
-  posts: MessagesSquare,
   friends: UsersRound,
-  blogs: BookOpenText,
   updates: Radio,
   tonight: Dices,
   passport: ContactRound,
   admin: ShieldCheck,
-  reels: Film,
   discover: Waypoints,
   profile: Settings,
 };
@@ -46,19 +38,15 @@ export function Mark({ name }: { name: keyof typeof icons }) {
   return <Icon size={21} />;
 }
 const items = [
-  ["dashboard", "Base"],
+  ["dashboard", "Home"],
   ["games", "Games"],
   ["screenfile", "ScreenFile"],
-  ["music", "Music"],
-  ["posts", "Posts"],
   ["friends", "Friends"],
-  ["blogs", "Blogs"],
   ["updates", "Updates"],
   ["tonight", "Tonight"],
   ["discover", "Discover"],
-  ["passport", "Passport"],
+  ["passport", "ID card"],
   ["profile", "Profile"],
-  ["reels", "My reels"],
   ["admin", "Admin"],
 ] as const;
 export default function Dock({
@@ -118,16 +106,20 @@ export default function Dock({
   }, []);
   const link = ([k, title]: (typeof items)[number]) => {
     const to =
-      k === "reels"
-        ? "passport/reels"
-        : screen && (k === "passport" || k === "discover")
-          ? "screenfile/" + k
-          : k;
+      screen && (k === "passport" || k === "discover") ? "screenfile/" + k : k;
     return (
       <a
         key={k}
         href={"#" + to}
-        aria-current={route.slice(1).split("?")[0] === to ? "page" : undefined}
+        aria-current={
+          route.slice(1).split("?")[0] === to ||
+          (["games", "screenfile"].includes(k) &&
+            route.startsWith("#" + k + "/") &&
+            !route.endsWith("/passport") &&
+            !route.endsWith("/discover"))
+            ? "page"
+            : undefined
+        }
         onClick={() => menu(false)}
       >
         <Mark name={k} />
@@ -141,7 +133,7 @@ export default function Dock({
         <a href="#dashboard">
           <Brand screen={screen} />
         </a>
-        <nav aria-label="Primary">{items.slice(0, 6).map(link)}</nav>
+        <nav aria-label="Primary">{items.slice(0, 5).map(link)}</nav>
         <button aria-label="Search libraries" onClick={() => find("")}>
           <Search />
         </button>
@@ -150,7 +142,7 @@ export default function Dock({
         </a>
         <a
           className="badgePic"
-          aria-label="Passport"
+          aria-label="ID card"
           href={screen ? "#screenfile/passport" : "#passport"}
         >
           {avatar}
@@ -164,7 +156,7 @@ export default function Dock({
         </button>
         {open && (
           <div className="switchboard">
-            {items.slice(0, admin ? 14 : 12).map(link)}
+            {items.filter(([k]) => admin || k !== "admin").map(link)}
             <button onClick={theme}>
               {light ? <Moon /> : <Sun />}
               {light ? "Dark" : "Light"} mode

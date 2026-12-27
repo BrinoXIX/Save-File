@@ -32,10 +32,9 @@ export function Passport({
     [stats, set] = useState<[string, number][]>([]),
     [tick, retry] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null),
-    label = cinema ? "ScreenFile" : "SaveFile",
-    reels = location.hash === "#passport/reels";
+    label = cinema ? "ScreenFile" : "SaveFile";
   const inRoom =
-    uid === founder && !cinema && (reels || location.hash === "#passport/room");
+    uid === founder && !cinema && location.hash === "#passport/room";
   useEffect(() => {
     if (inRoom) return;
     let live = true;
@@ -62,7 +61,7 @@ export function Passport({
               .select("*", { count: "exact", head: true })
               .eq("user_id", uid)
               .eq("status", "completed")
-          : count("sf_tracks"),
+          : count("savefile_games").eq("data->>status", "completed"),
         db
           .from("sf_banners")
           .select("settings")
@@ -75,7 +74,7 @@ export function Passport({
       const totals: [string, number][] = [
         [cinema ? "MOVIES" : "GAMES", a.count || 0],
         [cinema ? "SERIES" : "SCREENFILE", b.count || 0],
-        [cinema ? "FINISHED" : "TRACKS", c.count || 0],
+        ["FINISHED", c.count || 0],
       ];
       set(totals);
       const cfg = art.data?.settings || {};
@@ -89,8 +88,8 @@ export function Passport({
       ]);
       if (!live) return;
       const g = canvas.current!.getContext("2d")!,
-        ink = cinema ? "#210d20" : "#06102c",
-        accent = cinema ? "#ffb74a" : "#80beff";
+        ink = cinema ? "#300d2a" : "#11132a",
+        accent = cinema ? "#ffba60" : "#ceff41";
       const block = (
         color: string,
         x: number,
@@ -114,58 +113,105 @@ export function Passport({
         g.fillText(v, x, y, width);
       };
       block(ink, 0, 0, 1200, 738);
+      const band = g.createLinearGradient(0, 0, 1150, 0);
+      band.addColorStop(0, accent);
+      band.addColorStop(1, cinema ? "#ff5592" : "#60ffc4");
+      g.fillStyle = band;
+      g.fillRect(0, 0, 1200, 738);
+      const code = (cinema ? "CF" : "SF") + "-" + uid.slice(0, 8).toUpperCase();
+      if (cinema) {
+        block(ink, 38, 112, 1124, 387);
+        for (let x = 60; x < 1150; x += 50) {
+          block(accent, x, 122, 25, 16);
+          block(accent, x, 471, 25, 16);
+        }
+      } else {
+        block("#3843f2", 0, 108, 1200, 390);
+        for (let i = 0; i < 18; i++) {
+          g.fillStyle = ink;
+          g.beginPath();
+          g.moveTo(360 + i * 60, 498);
+          g.lineTo(540 + i * 60, 108);
+          g.lineTo(552 + i * 60, 108);
+          g.lineTo(372 + i * 60, 498);
+          g.fill();
+        }
+      }
       const r = cropRect(
         cover.width,
         cover.height,
-        1200 / 410,
+        cinema ? 1078 / 316 : 1040 / 390,
         (cfg.zoom || 100) / 100,
         cfg.x ?? 50,
         cfg.y ?? 50,
       );
-      g.drawImage(cover, r.x, r.y, r.width, r.height, 0, 0, 1200, 410);
-      const fade = g.createLinearGradient(0, 0, 0, 410);
-      fade.addColorStop(0, "#0009");
-      fade.addColorStop(0.42, "#0001");
-      fade.addColorStop(1, ink);
+      g.drawImage(
+        cover,
+        r.x,
+        r.y,
+        r.width,
+        r.height,
+        cinema ? 61 : 0,
+        cinema ? 147 : 108,
+        cinema ? 1078 : 1040,
+        cinema ? 316 : 390,
+      );
+      const fade = g.createLinearGradient(0, 0, 1080, 0);
+      fade.addColorStop(0, "#09061bd6");
+      fade.addColorStop(0.63, "#09061b86");
+      fade.addColorStop(1, "#09061b11");
       g.fillStyle = fade;
-      g.fillRect(0, 0, 1200, 410);
-      block(cinema ? "#fd3744" : "#3360ff", 0, 0, 1200, 14);
-      if (cinema)
-        for (let x = 20; x < 1180; x += 55) block("#fff6d0", x, 33, 33, 17);
-      text(label.toUpperCase(), 58, 117, 48);
-      text(cinema ? "CINEMA CLUB" : "PLAYER ID", 880, 112, 28, accent);
-      if (face) {
-        g.save();
-        g.beginPath();
-        g.arc(152, 375, 98, 0, 2 * Math.PI);
-        g.clip();
-        g.drawImage(face, 54, 277, 196, 196);
-        g.restore();
-      }
-      text(uid === founder ? "✦ FOUNDER" : "MEMBER", 290, 325, 25, accent);
-      text(name, 285, 403, 71, "#fff", 840);
-      text("@" + (handle || "member"), 290, 455, 31);
-      totals.forEach(([title, n], i) => {
-        text(title, 60 + 380 * i, 556, 24, accent);
-        text(String(n), 60 + 380 * i, 628, 57);
-      });
-      block("#ffffff55", 55, 662, 1090, 2);
+      g.fillRect(
+        cinema ? 61 : 0,
+        cinema ? 147 : 108,
+        cinema ? 1078 : 1040,
+        cinema ? 316 : 390,
+      );
+      text(label, 55, 76, 55, ink);
       text(
-        "PRIVATE EDITION    /    " +
-          label.toUpperCase() +
-          "    •    " +
-          (cinema ? "02" : "01"),
-        55,
-        709,
-        21,
+        cinema ? "CINEMA   /   MEMBER ID" : "PLAYER   /   ID",
+        750,
+        69,
+        31,
+        ink,
+        385,
+      );
+      block(accent, 94, 194, 220, 220);
+      if (face) g.drawImage(face, 100, 200, 208, 208);
+      else text(name[0], 145, 350, 144, ink);
+      text(
+        uid === founder ? "✦   FOUNDER" : "◆   MEMBER",
+        355,
+        246,
+        29,
         accent,
       );
-      for (let i = 0; i < 56; i++)
-        block("#fff", 855 + i * 5, 685, 1 + ((i * 7) % 4), 30);
+      text(name, 350, 333, 78, "white", 650);
+      text("@" + (handle || "member"), 355, 390, 34, "white", 655);
+      totals.forEach(([title, n], i) => {
+        text(title, 60 + 380 * i, 550, 23, ink);
+        text(String(n).padStart(3, "0"), 55 + 380 * i, 620, 62, ink);
+      });
+      block(ink, 54, 642, 1092, 3);
+      text(code, 55, 700, 29, ink);
+      if (cinema) {
+        for (let i = 0; i < 72; i++)
+          block(
+            ink,
+            766 + i * 5,
+            669,
+            1 + (uid.charCodeAt(i % uid.length) % 4),
+            35,
+          );
+      } else
+        for (let i = 0; i < 18; i++)
+          for (let j = 0; j < 2; j++)
+            if ((i + j) % 2 === 0)
+              block(ink, 784 + i * 20, 666 + j * 20, 20, 20);
       ok(true);
     }
     void render().catch(() => {
-      if (live) notice("Could not prepare this passport.");
+      if (live) notice("Could not prepare this card.");
     });
     return () => {
       live = false;
@@ -174,11 +220,8 @@ export function Passport({
   if (inRoom)
     return (
       <PrivateRoom
-        key={String(reels)}
-        reels={reels}
         leave={() => {
-          if (["#passport/reels", "#passport/room"].includes(location.hash))
-            location.replace("#passport");
+          if (location.hash === "#passport/room") location.replace("#passport");
         }}
       />
     );
@@ -189,13 +232,16 @@ export function Passport({
           <canvas
             width="1200"
             height="738"
-            aria-label={name + " " + label + " passport"}
+            aria-label={name + " " + label + " ID card"}
             ref={canvas}
           />
           <div className="idBack">
             <b>
               {label} / {handle || name}
             </b>
+            <strong>
+              {(cinema ? "CF" : "SF") + "-" + uid.slice(0, 8).toUpperCase()}
+            </strong>
             {stats.map(([l, n]) => (
               <span key={l}>
                 {l}　{n}
@@ -206,7 +252,7 @@ export function Passport({
       </div>
       <section>
         <small>MEMBER IDENTIFICATION</small>
-        <h1>{label} passport</h1>
+        <h1>{cinema ? "Cinema ID" : "Player ID"}</h1>
         <p>
           {ready
             ? stats.map(([l, n]) => n + " " + l.toLowerCase()).join("　·　")
@@ -224,7 +270,7 @@ export function Passport({
             onClick={() => {
               const a = document.createElement("a");
               a.href = canvas.current!.toDataURL();
-              a.download = label + "-passport.png";
+              a.download = label + "-ID.png";
               a.click();
             }}
           >
@@ -233,7 +279,7 @@ export function Passport({
           </button>
         </div>
         <a href={cinema ? "#passport" : "#screenfile/passport"}>
-          {cinema ? "SaveFile" : "ScreenFile"} passport ↗
+          {cinema ? "Player ID" : "Cinema ID"} ↗
         </a>
         <a href="#dashboard">Edit banner &amp; profile ↗</a>
         {uid === founder && !cinema && (
@@ -242,7 +288,6 @@ export function Passport({
               <LockKeyhole size={16} />
               Private room
             </a>
-            <a href="#passport/reels">My reels</a>
           </div>
         )}
       </section>

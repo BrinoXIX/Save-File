@@ -100,13 +100,6 @@ export function Guide({
     }
     const s = q.toLowerCase().replace(/[.!?]+$/, "");
     const find = q.match(/^(?:find|search(?: for)?|look up) (.+)/i);
-    const music = q.match(
-      /^(?:search music|find songs? by|search apple music|music by) (.+)/i,
-    );
-    if (music) {
-      say(ok + " Searching Apple Music.");
-      return go("music?q=" + encodeURIComponent(music[1]));
-    }
     if (
       find &&
       !/^(friends|people|games|movies)$/.test(find[1].toLowerCase())
@@ -150,7 +143,7 @@ export function Guide({
           );
     }
     if (/^(hi|hello|hey|yo|sup|hiya)( |$)/.test(s) && s.split(" ").length < 3)
-      return say(hi + " I can pick a movie or look up a song.");
+      return say(hi + " I can pick a movie or find a game.");
     if (/thank|cheers/.test(s))
       return say(["Always.", "Anytime! Enjoy it.", "You got it ✨"][i]);
     if (/how are you|how.s it going/.test(s))
@@ -163,7 +156,7 @@ export function Guide({
       );
     if (/^(help|what can you do)/.test(s))
       return say(
-        "Try “open my movies”, “pick a game”, “find Dune”, “music by SZA” or “dark mode”.",
+        "Try “open my movies”, “pick a game”, “find Dune”, “my ID card” or “dark mode”.",
       );
     if (/\b(invite|invitations)\b/.test(s) && admin)
       return say(
@@ -225,7 +218,7 @@ export function Guide({
         match.key,
         "Open " + match.title,
       );
-    say("I didn’t catch that. Try “pick a movie” or “open music”.");
+    say("I didn’t catch that. Try “pick a movie” or “open games”.");
   }
   function reset(n: number) {
     pending.current++;
