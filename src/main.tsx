@@ -1,13 +1,9 @@
-import Brand from "./Brand";
-import { useLoginArt } from "./LoginArt";
-import {Access} from "./Access"
-const Dashboard = React.lazy(() => import("./Dashboard"));
-
-
-
+import { Access, Invitations } from "./Access";
+import { founder } from "./clubConfig";
+import PrivateRoom from "./PrivateRoom";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { Session } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/supabase-js";
 import {
   Eye,
   EyeOff,
@@ -15,29 +11,171 @@ import {
   ArrowRight,
   ArrowLeft,
   ArrowUpRight,
-  Ticket,
-  Gamepad2,
-  Snowflake,
-  Film,
+  LockKeyhole,
+  Sun,
+  Moon,
+  LogOut,
+  Armchair,
+  GalleryVerticalEnd,
+  UsersRound,
+  Vault,
+  ShieldCheck,
 } from "lucide-react";
 import { supabase, configured } from "./supabase";
-import "./screenfile.css";
-import "./styles.css";
-import "./holiday.css";
-import "./studio.css";
-import "./club.css";
-import "./flight.css";
-import "./aurora.css";
-import "./edition.css";
-import "./atelier.css";
-import "./v3.css";
-import "./glass.css";
-import "./collection.css";
-import "./prism.css";
-import "./admission.css";
-import "./network.css";
-import "./signal.css";
-import "./shelf.css";
+import "./club19.css";
+if ("serviceWorker" in navigator)
+  void navigator.serviceWorker.register("/club-worker.js").catch(() => {});
+function Mark() {
+  return (
+    <span className="mark">
+      CLUB <em>19</em>
+    </span>
+  );
+}
+function Club({ user, route }: { user: User; route: string }) {
+  const name = String(
+    user.user_metadata.display_name ||
+      user.user_metadata.username ||
+      user.email?.split("@")[0] ||
+      "Member",
+  ).slice(0, 50);
+  const host = user.id === founder;
+  const [light, theme] = useState(
+    document.documentElement.dataset.theme === "light",
+  );
+  const [notice, notify] = useState("");
+  const nav = [
+    ["lounge", "Lounge", Armchair],
+    ["vault", "Vault", Vault],
+    ["posters", "Poster Wall", GalleryVerticalEnd],
+    ["guests", "Guest List", UsersRound],
+  ] as const;
+  const active =
+    route === "#passport/room"
+      ? "vault"
+      : nav.find(
+          ([id]) => route === "#" + id && (host || id !== "guests"),
+        )?.[0] || "lounge";
+  return (
+    <div className="shell">
+      <header className="mast">
+        <div className="wrap">
+          <a href="#lounge" aria-label="CLUB 19 home">
+            <Mark />
+          </a>
+          <nav>
+            {nav.map(([id, label, Icon]) =>
+              id === "guests" && !host ? null : (
+                <a
+                  key={id}
+                  href={"#" + id}
+                  aria-current={active === id ? "page" : undefined}
+                >
+                  <Icon size={18} />
+                  {label}
+                </a>
+              ),
+            )}
+          </nav>
+          <div className="tools">
+            <button
+              aria-label={light ? "Dark mode" : "Light mode"}
+              onClick={() => {
+                const t = light ? "dark" : "light";
+                document.documentElement.dataset.theme = t;
+                localStorage.setItem("club19-theme", t);
+                theme(!light);
+              }}
+            >
+              {light ? <Moon /> : <Sun />}
+            </button>
+            <span className="avatar" title={name}>
+              {name.charAt(0).toUpperCase()}
+            </span>
+            <button
+              title="Sign out"
+              aria-label="Sign out"
+              onClick={async () => {
+                const { error } = await supabase!.auth.signOut({
+                  scope: "local",
+                });
+                if (error)
+                  notify("Couldn’t sign out. Check your connection and retry.");
+                else location.hash = "lounge";
+              }}
+            >
+              <LogOut />
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="wrap inside">
+        {notice && <p role="alert">{notice}</p>}
+        {active === "vault" || active === "posters" ? (
+          <PrivateRoom
+            uid={user.id}
+            posters={active === "posters"}
+            leave={() => {
+              location.hash = "lounge";
+            }}
+          />
+        ) : active === "guests" ? (
+          <section className="panel guests">
+            <small>FOUNDER ACCESS</small>
+            <h1>Guest List</h1>
+            <Invitations />
+          </section>
+        ) : (
+          <>
+            <section className="hero">
+              <div>
+                <small>
+                  <LockKeyhole size={14} /> MEMBERS ONLY
+                </small>
+                <h1>
+                  <Mark />
+                </h1>
+                <p>Welcome back, {name}.</p>
+                <a className="primary" href="#vault">
+                  Open vault <ArrowRight size={18} />
+                </a>
+              </div>
+            </section>
+            <div className="sectionTitle">
+              <h2>Your spaces</h2>
+              <span>
+                <ShieldCheck size={17} /> Only visible to you
+              </span>
+            </div>
+            <div className="spaces">
+              {nav.slice(1, 3).map(([id, label, Icon], index) => (
+                <a className={"space s" + index} key={id} href={"#" + id}>
+                  <i />
+                  <div>
+                    <Icon />
+                    <h3>{label}</h3>
+                    <p>
+                      {index
+                        ? "Your personal poster collection"
+                        : "Photos, GIFs and videos"}
+                    </p>
+                  </div>
+                  <span>
+                    <ArrowUpRight size={20} />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+      </main>
+      <footer className="wrap">
+        <span>© {new Date().getFullYear()} CLUB 19. All rights reserved.</span>
+        <span>Private membership</span>
+      </footer>
+    </div>
+  );
+}
 function Secret({
   label,
   value,
@@ -77,10 +215,10 @@ function Secret({
   );
 }
 function App() {
-  const [route, setRoute] = useState(location.hash || "#dashboard");
+  const [route, setRoute] = useState(location.hash || "#lounge");
   useEffect(() => {
     const change = () => {
-      setRoute(location.hash || "#dashboard");
+      setRoute(location.hash || "#lounge");
       window.scrollTo({ top: 0, behavior: "instant" });
     };
     window.addEventListener("hashchange", change);
@@ -91,7 +229,7 @@ function App() {
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [mode, setMode] = useState<"login" | "signup" | "reset" | "update">(
-      location.hash==="#join"?"signup":"login",
+      location.hash === "#join" ? "signup" : "login",
     ),
     [displayName, setDisplayName] = useState(""),
     [confirmation, setConfirmation] = useState(""),
@@ -100,7 +238,7 @@ function App() {
     [notice, setNotice] = useState("");
   useEffect(() => {
     document.documentElement.dataset.theme =
-      localStorage.getItem("savefile-theme") || "dark";
+      localStorage.getItem("club19-theme") || "dark";
     if (!supabase) {
       setLoading(false);
       return;
@@ -151,8 +289,8 @@ function App() {
           throw Error(
             "Use 3–25 letters, digits or underscores for your username.",
           );
-        if (!Number.isInteger(age) || age < 1 || age > 120)
-          throw Error("Enter your age in whole years.");
+        if (!Number.isInteger(age) || age < 18 || age > 120)
+          throw Error("You must be 18 or older to join.");
         if (!form.has("privacy"))
           throw Error("Please read and accept the privacy policy.");
         if (password !== confirmation) throw Error("Passwords do not match.");
@@ -165,13 +303,18 @@ function App() {
               display_name: displayName.trim(),
               username,
               age_at_signup: age,
-              privacy_version: "2026-12-24",
+              privacy_version: "2026-12-28",
               privacy_accepted_at: new Date().toISOString(),
             },
             emailRedirectTo: window.location.origin,
           },
         });
-        if (error) throw Error(/database error/i.test(error.message)?"Could not register. Check that the founder invited this email.":error.message);
+        if (error)
+          throw Error(
+            /database error/i.test(error.message)
+              ? "Could not register. Check that the founder invited this email."
+              : error.message,
+          );
         setPassword("");
         setConfirmation("");
         if (!data.session) {
@@ -180,7 +323,7 @@ function App() {
           );
           setMode("login");
         } else {
-          location.hash = screen ? "screenfile" : "dashboard";
+          location.hash = "lounge";
         }
       } else if (mode === "reset") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -212,16 +355,17 @@ function App() {
       setBusy(false);
     }
   }
-  const screen = route.startsWith("#screenfile");
-  const art = useLoginArt(
-    loading || session ? "" : screen ? "screenfile" : "savefile",
-  );
-  if (loading && configured) return null;
+  if (loading && configured)
+    return (
+      <div className="lockScreen">
+        <Mark />
+      </div>
+    );
   if (configured && !loading && session && mode !== "update")
     return (
-      <React.Suspense fallback={null}>
-        <Access key={session.user.id}><Dashboard user={session.user} route={route}/></Access>
-      </React.Suspense>
+      <Access key={session.user.id}>
+        <Club user={session.user} route={route} />
+      </Access>
     );
   const joining = mode === "signup",
     regular = joining || mode === "login";
@@ -243,245 +387,207 @@ function App() {
           ? "Join by invitation"
           : "Welcome back";
   return (
-    <main
-      data-product={screen ? "cinema" : "arcade"}
-      style={art}
-      className="admission"
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        e.currentTarget.style.setProperty(
-          "--drift",
-          (e.clientX / window.innerWidth - 0.5) * -22 + "px",
-        );
-        e.currentTarget.style.setProperty(
-          "--rise",
-          (e.clientY / window.innerHeight - 0.5) * -16 + "px",
-        );
-      }}
-    >
-      <header className="accessTop">
-        <Brand screen={screen} />
-        {mode !== "update" && (
-          <a href={screen ? "#dashboard" : "#screenfile"}>
-            {screen ? <Gamepad2 size={18} /> : <Film size={17} />}
-            <span>Switch to </span>
-            {screen ? "SaveFile" : "ScreenFile"}
-            <ArrowUpRight size={16} />
-          </a>
-        )}
-      </header>
-      <div className="accessStage">
-        <div className="clubIntro">
-          <div className="posters" aria-hidden="true"><i/><i/><i/></div>
-          <div className="introText">
-          <h2>{screen?'Your watchlist,':'Your private'}<br/>{screen?'your way.':'universe.'}</h2>
-          <p>{screen?'Your films and series, in one collection.':'Games and cinema for you and your invited friends.'}</p>
-          </div>
+    <main className="entry">
+      <section className="art">
+        <div>
+          <small>
+            <LockKeyhole size={15} /> MEMBERS ONLY
+          </small>
+          <h2>
+            <Mark />
+          </h2>
+          <p>Your private media lounge.</p>
         </div>
-        <section
-          className="accessPass"
-          data-joining={joining}
-          aria-label={
-            screen ? "ScreenFile sign in" : "SaveFile member access"
-          }
-        >
-          <div className="passBody">
-            <h1>{title}</h1>
+      </section>
+      <section className="auth">
+        <div className="passBody">
+          <h1>{title}</h1>
+          <p>
+            {!configured
+              ? "Connect your Supabase project."
+              : joining
+                ? "Use your invited email. For adults 18 and over."
+                : mode === "login"
+                  ? "Sign in to open your personal vault."
+                  : mode === "reset"
+                    ? "Enter your email to get a reset link."
+                    : "Choose at least eight characters."}
+          </p>
+          {!configured ? (
             <p>
-              {!configured
-                ? "Configure Supabase to bring your collection online."
-                : joining
-                  ? "Use the exact email your host invited."
-                  : mode === "login"
-                    ? screen
-                      ? "Your watchlist is waiting."
-                      : "Invitation only. Sign in to continue."
-                    : mode === "reset"
-                      ? "Enter your email to get a reset link."
-                      : "Choose at least eight characters."}
+              Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in your
+              deployment.
             </p>
-            {!configured ? (
-              <p>
-                Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in your
-                deployment.
-              </p>
-            ) : (
-              <form onSubmit={submit} aria-busy={busy}>
-                {regular && (
-                  <div className="accessTabs">
-                    {(["login", "signup"] as const).map((k) => (
-                      <button
-                        key={k}
-                        type="button"
-                        disabled={busy}
-                        aria-pressed={mode === k}
-                        onClick={() => switchTo(k)}
-                      >
-                        {k === "login" ? "Sign in" : "Join by invitation"}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <div key={mode} className="accessFields">
-                  {joining && (
-                    <>
-                      <label>
-                        What should we call you?
-                        <input
-                          required
-                          name="displayName"
-                          maxLength={50}
-                          autoComplete="nickname"
-                          value={displayName}
-                          onChange={(e) => setDisplayName(e.target.value)}
-                          placeholder="Display name"
-                        />
-                      </label>
-                      <div className="accessPair">
-                        <label>
-                          Username
-                          <input
-                            required
-                            name="username"
-                            autoComplete="username"
-                            minLength={3}
-                            maxLength={25}
-                            pattern="[A-Za-z0-9_]{3,25}"
-                            title="3–25 letters, numbers or underscores"
-                            placeholder="your_handle"
-                          />
-                        </label>
-                        <label>
-                          Age
-                          <input
-                            required
-                            name="age"
-                            type="number"
-                            min={1}
-                            max={120}
-                            step={1}
-                            inputMode="numeric"
-                            placeholder="Years"
-                          />
-                        </label>
-                      </div>
-                    </>
-                  )}
-                  {mode !== "update" && (
+          ) : (
+            <form onSubmit={submit} aria-busy={busy}>
+              {regular && (
+                <div className="accessTabs">
+                  {(["login", "signup"] as const).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      disabled={busy}
+                      aria-pressed={mode === k}
+                      onClick={() => switchTo(k)}
+                    >
+                      {k === "login" ? "Sign in" : "Join by invitation"}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div key={mode} className="accessFields">
+                {joining && (
+                  <>
                     <label>
-                      Email
+                      What should we call you?
                       <input
-                        name="email"
                         required
-                        type="email"
-                        autoComplete={joining ? "email" : "username"}
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@example.com"
+                        name="displayName"
+                        maxLength={50}
+                        autoComplete="nickname"
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        placeholder="Display name"
                       />
                     </label>
-                  )}
-                  {mode !== "reset" && (
-                    <div className={joining ? "accessSecrets" : ""}>
-                      <Secret
-                        label={mode === "update" ? "New password" : "Password"}
-                        fresh={mode !== "login"}
-                        value={password}
-                        change={setPassword}
-                      />
-                      {joining && (
-                        <Secret
-                          label="Confirm password"
-                          fresh
-                          value={confirmation}
-                          change={setConfirmation}
-                        />
-                      )}
-                    </div>
-                  )}
-                  {joining && (
-                    <div className="accessPolicy">
-                      {" "}
-                      <details>
-                        <summary>Read the privacy policy</summary>
-                        <p>
-                          SaveFile and ScreenFile share an account. We use your
-                          email for access and recovery, and store your age at
-                          signup and policy acceptance with your account. Age is
-                          not displayed on your profile.
-                        </p>
-                        <p>
-                          Published profiles are searchable. Tonight suggestions
-                          and votes are visible to the two friends in a poll.
-                          Title reviews and shared profiles are visible to invited members.
-                        </p>
-                        <p>
-                          Supabase stores account and collection data. Vercel
-                          hosts the app. Brevo delivers account email. Game and
-                          movie searches use RAWG and TMDB. Your browser stores
-                          session and display preferences.
-                        </p>
-                        <p>
-                          Edit your profile from Dashboard. For account deletion
-                          or privacy questions, contact the administrator
-                          through Suggestions. Do not include passwords or
-                          private files.
-                        </p>
-                      </details>
+                    <div className="accessPair">
                       <label>
-                        <input required name="privacy" type="checkbox" />I agree
-                        to the privacy policy
+                        Username
+                        <input
+                          required
+                          name="username"
+                          autoComplete="username"
+                          minLength={3}
+                          maxLength={25}
+                          pattern="[A-Za-z0-9_]{3,25}"
+                          title="3–25 letters, numbers or underscores"
+                          placeholder="your_handle"
+                        />
+                      </label>
+                      <label>
+                        Age
+                        <input
+                          required
+                          name="age"
+                          type="number"
+                          min={18}
+                          max={120}
+                          step={1}
+                          inputMode="numeric"
+                          placeholder="Years"
+                        />
                       </label>
                     </div>
-                  )}
-                </div>
-                {error && (
-                  <p className="passError" role="alert">
-                    {error}
-                  </p>
+                  </>
                 )}
-                {notice && <p role="status">{notice}</p>}
-                <button type="submit" className="accessSubmit" disabled={busy}>
-                  {mode === "login"
-                    ? "Sign in"
-                    : joining
-                      ? "Create my account"
-                      : mode === "reset"
-                        ? "Send reset email"
-                        : "Save password"}
-                  {busy ? (
-                    <LoaderCircle className="spin" size={18} />
+                {mode !== "update" && (
+                  <label>
+                    Email
+                    <input
+                      name="email"
+                      required
+                      type="email"
+                      autoComplete={joining ? "email" : "username"}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                    />
+                  </label>
+                )}
+                {mode !== "reset" && (
+                  <div className={joining ? "accessSecrets" : ""}>
+                    <Secret
+                      label={mode === "update" ? "New password" : "Password"}
+                      fresh={mode !== "login"}
+                      value={password}
+                      change={setPassword}
+                    />
+                    {joining && (
+                      <Secret
+                        label="Confirm password"
+                        fresh
+                        value={confirmation}
+                        change={setConfirmation}
+                      />
+                    )}
+                  </div>
+                )}
+                {joining && (
+                  <div className="accessPolicy">
+                    {" "}
+                    <details>
+                      <summary>Read the privacy policy</summary>
+
+                      <p>
+                        CLUB 19 stores your display name, handle, age at signup,
+                        consent and email with your account. Your host manages
+                        approved email addresses. Sign-in and recovery use
+                        email.
+                      </p>
+                      <p>
+                        Files and previews are encrypted in your browser.
+                        Supabase stores encrypted media and protects account
+                        keys. Other members cannot open your files. Anyone with
+                        access to your signed-in account can see them, and
+                        backend operators with privileged access could recover
+                        them.
+                      </p>
+                      <p>
+                        Vercel hosts this app. Your browser keeps a session and
+                        theme preference. Sign out on shared devices. Downloads
+                        stay on your device. Upload only lawful material you
+                        have permission to store. Contact your host to request
+                        account deletion.
+                      </p>
+                    </details>
+                    <label>
+                      <input required name="privacy" type="checkbox" />I agree
+                      to the privacy policy
+                    </label>
+                  </div>
+                )}
+              </div>
+              {error && (
+                <p className="passError" role="alert">
+                  {error}
+                </p>
+              )}
+              {notice && <p role="status">{notice}</p>}
+              <button type="submit" className="accessSubmit" disabled={busy}>
+                {mode === "login"
+                  ? "Sign in"
+                  : joining
+                    ? "Create my account"
+                    : mode === "reset"
+                      ? "Send reset email"
+                      : "Save password"}
+                {busy ? (
+                  <LoaderCircle className="spin" size={18} />
+                ) : (
+                  <ArrowRight size={19} />
+                )}
+              </button>
+              {(mode === "login" || mode === "reset") && (
+                <button
+                  type="button"
+                  className="accessReset"
+                  disabled={busy}
+                  onClick={() => switchTo(mode === "login" ? "reset" : "login")}
+                >
+                  {mode === "login" ? (
+                    "Forgot your password?"
                   ) : (
-                    <ArrowRight size={19} />
+                    <>
+                      <ArrowLeft size={15} />
+                      Back to sign in
+                    </>
                   )}
                 </button>
-                {(mode === "login" || mode === "reset") && (
-                  <button
-                    type="button"
-                    className="accessReset"
-                    disabled={busy}
-                    onClick={() =>
-                      switchTo(mode === "login" ? "reset" : "login")
-                    }
-                  >
-                    {mode === "login" ? (
-                      "Forgot your password?"
-                    ) : (
-                      <>
-                        <ArrowLeft size={15} />
-                        Back to sign in
-                      </>
-                    )}
-                  </button>
-                )}
-              </form>
-            )}
-          </div>
-        </section>
-      </div>
-      <footer className="accessCopyright">
-        © {new Date().getFullYear()} SaveFile. All rights reserved.
-      </footer>
+              )}
+            </form>
+          )}
+        </div>
+      </section>
     </main>
   );
 }

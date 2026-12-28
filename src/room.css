@@ -140,205 +140,6 @@ html[data-theme="light"] #root dialog.roomUI {
   font-size: 13px;
 }
 
-/* Entry */
-#root dialog.roomGate {
-  width: min(455px, calc(100vw - 32px));
-  border: 1px solid var(--rule);
-  max-height: 90vh;
-  max-height: calc(
-    100dvh - 32px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
-  );
-  margin: auto;
-  border-radius: 26px !important;
-  box-shadow: 0 30px 100px #0007;
-  animation: openRoom 0.45s ease-out;
-}
-#root dialog.roomGate::backdrop {
-  background: #0c0a11b8;
-  backdrop-filter: blur(13px);
-}
-.roomCover {
-  position: relative;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse at bottom, #63401c55, transparent 70%), #1c1917;
-  color: #ffdb84;
-  overflow: hidden;
-  padding: 14px 18px 26px;
-}
-.roomCover:before,
-.roomCover:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-}
-.roomCover:before {
-  background: repeating-radial-gradient(
-    circle at 50% 58%,
-    transparent 0 19px,
-    #ffc65f30 20px,
-    transparent 21px 29px
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 27%,
-    #000 73%,
-    transparent
-  );
-}
-.roomCover:after {
-  background: radial-gradient(#ffdea43b 1px, transparent 1.4px) center / 14px
-    14px;
-  mask-image: linear-gradient(
-    110deg,
-    black,
-    transparent 40%,
-    transparent 60%,
-    black
-  );
-}
-.roomMast,
-.roomMast > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.roomMast > span {
-  font:
-    700 11px ui-monospace,
-    monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-#root .roomMast button,
-#root .roomMast button:hover {
-  padding: 0;
-  border-radius: 50%;
-  border-color: #ffffff36;
-  color: #fffafa;
-  background: #ffffff0d;
-}
-.roomSeal {
-  display: grid;
-  place-items: center;
-  width: 106px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(
-    135deg,
-    #ffda84,
-    #8b500e 35%,
-    #fee2a4 68%,
-    #8f540f
-  );
-  box-shadow:
-    0 7px 0 #764213,
-    0 13px 22px #000a;
-  position: relative;
-  margin: -8px auto 5px;
-  transform: perspective(500px) rotateX(13deg);
-}
-.roomSeal > div {
-  display: grid;
-  place-items: center;
-  width: 94%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 5px solid #261f19;
-  background:
-    repeating-conic-gradient(#ffd988 0 2deg, transparent 2deg 10deg), #28201b;
-  animation: dialIn 1.25s cubic-bezier(0.28, 0.84, 0.32, 1) both;
-}
-.roomSeal span {
-  display: grid;
-  place-items: center;
-  width: 80%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 4px solid #211c16;
-  background: linear-gradient(120deg, #ffe494, #ffbd36 60%, #eaa83d);
-  color: #332312;
-  box-shadow: inset 1px 2px 1px #fff6;
-}
-.roomSeal:after {
-  content: "";
-  position: absolute;
-  top: -8px;
-  border-inline: 5px solid transparent;
-  border-top: 8px solid #ffde87;
-}
-@keyframes dialIn {
-  0% {
-    transform: rotate(-185deg);
-  }
-  70% {
-    transform: rotate(26deg);
-  }
-  100% {
-    transform: rotate(0);
-  }
-}
-@keyframes openRoom {
-  from {
-    opacity: 0;
-    transform: perspective(950px) translateZ(-80px) rotateX(-7deg);
-  }
-}
-.gateBody {
-  padding: clamp(20px, 4vw, 32px);
-}
-#root .roomGate h2 {
-  font-size: clamp(28px, 6vw, 36px);
-  margin: 0 0 8px;
-}
-#root .roomGate label {
-  display: block;
-  font-size: 14px;
-  color: var(--copy);
-  margin: 18px 0 7px;
-  font-weight: 700;
-}
-.roomSecret {
-  position: relative;
-}
-#root .roomGate input {
-  width: 100%;
-  font-size: 16px;
-  color: var(--copy);
-  background: var(--sheet);
-  padding: 0 13px;
-  border: 1px solid var(--rule);
-  height: 50px;
-  border-radius: 12px;
-}
-#root .roomGate .roomSecret input {
-  padding-right: 50px;
-}
-#root .roomGate .roomSecret button {
-  position: absolute;
-  right: 3px;
-  top: 3px;
-  padding: 0;
-  color: var(--sub);
-  border: 0;
-  background: none;
-}
-#root .roomGate .roomPrimary {
-  width: 100%;
-  margin-top: 20px;
-  min-height: 49px;
-  font-size: 16px;
-}
-.roomGate .roomSafety {
-  margin-top: 19px;
-  justify-content: center;
-  font-size: 12px;
-}
-
 /* Gallery */
 #root dialog.roomOpen {
   position: fixed;
@@ -1038,4 +839,132 @@ html[data-theme="light"] #root dialog.roomUI {
   .roomPlayerBar {
     gap: 2px;
   }
+}
+#root .roomUI.roomOpen .roomLayout {
+  display: block;
+}
+#root .roomUI.roomOpen .roomRail {
+  position: static;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+#root .roomOpen .roomRail .roomUpload {
+  width: auto;
+  border-radius: 40px;
+  padding-inline: 24px;
+}
+#root .roomOpen .roomRail .roomFilters {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  border: none;
+  padding: 0;
+  gap: 4px;
+}
+#root .roomOpen .roomRail .roomFilters button {
+  border-radius: 40px;
+}
+#root .roomOpen .roomHint {
+  display: none;
+}
+#root .roomUI.roomOpen .roomCard {
+  border: none;
+  position: relative;
+  border-radius: 21px;
+}
+#root .roomUI.roomOpen .roomCaption {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #061123be);
+  color: #fff;
+  padding: 24px 10px 9px;
+  pointer-events: none;
+  font-size: 12px;
+}
+#root .roomUI.roomOpen .roomCaption span {
+  color: #fff;
+}
+#root .roomUI.roomOpen .roomCaption button {
+  pointer-events: auto;
+  background: #101526b8;
+  color: white;
+}
+#root
+  dialog.roomUI.roomOpen[data-viewing="true"]
+  :is(.roomHeader, .roomSpecs, .roomNotice) {
+  display: none !important;
+}
+#root dialog.roomUI.roomOpen[data-viewing="true"] .roomBound.roomCinema {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  --available: 100dvh;
+}
+#root dialog.roomUI.roomOpen .roomCinema .roomStage {
+  background: radial-gradient(ellipse at 50% 45%, var(--lift), var(--base));
+  border-radius: 0;
+  height: 100dvh;
+  padding: 0;
+}
+#root dialog.roomUI.roomOpen .roomCinema .roomViewer {
+  max-height: 100dvh;
+  outline: none;
+}
+#root
+  dialog.roomUI.roomOpen
+  .roomCinema
+  .roomViewer[data-fit="true"]
+  :is(img, video) {
+  width: auto;
+  height: auto;
+  max-width: 100vw;
+  max-height: 100dvh;
+}
+#root dialog.roomOpen .roomCinema .roomPlayerBar {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 calc(68px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+#root .roomOpen .roomPlayerBar > * {
+  pointer-events: auto;
+  background: var(--sheet);
+  padding: 5px;
+  border-radius: 30px;
+}
+#root .roomOpen .roomCinema .exitMedia {
+  position: fixed;
+  z-index: 12;
+  right: 20px;
+  top: calc(18px + env(safe-area-inset-top));
+  border-radius: 50%;
+  width: 42px;
+  font-size: 25px;
+}
+#root
+  dialog.roomOpen[data-tools="false"]
+  .roomCinema
+  :is(.roomPlayerBar, .exitMedia):not(:focus-within) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#root dialog.roomOpen .roomCinema .roomStatus {
+  position: absolute;
+  top: 12%;
+  z-index: 12;
+  left: 10%;
 }

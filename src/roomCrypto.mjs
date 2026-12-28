@@ -25,30 +25,48 @@ function params(iv, id) {
     additionalData: encode.encode("SaveFile-room-v1/" + id),
   };
 }
-export async function unlockRoom(secret, envelope) {
-  if (!envelope) {
-    const salt = random(16),
-      iv = random(12),
-      raw = random(32);
-    const wrapped = await crypto.subtle.encrypt(
-      params(iv, "key"),
-      await derive(secret, salt),
-      raw,
-    );
-    return {
-      key: await importKey(raw),
-      envelope: btoa(
-        String.fromCharCode(...salt, ...iv, ...new Uint8Array(wrapped)),
-      ),
-    };
-  }
+async function wrapRaw(secret, raw) {
+  const salt = random(16),
+    iv = random(12);
+  const wrapped = await crypto.subtle.encrypt(
+    params(iv, "key"),
+    await derive(secret, salt),
+    raw,
+  );
+  return {
+    key: await importKey(raw),
+    envelope: btoa(
+      String.fromCharCode(...salt, ...iv, ...new Uint8Array(wrapped)),
+    ),
+  };
+}
+async function unwrapRaw(secret, envelope) {
   const data = Uint8Array.from(atob(envelope), (c) => c.charCodeAt(0));
   const raw = await crypto.subtle.decrypt(
     params(data.slice(16, 28), "key"),
     await derive(secret, data.slice(0, 16)),
     data.slice(28),
   );
-  return { key: await importKey(raw), envelope };
+  return new Uint8Array(raw);
+}
+export async function unlockRoom(secret, envelope) {
+  const raw = envelope ? await unwrapRaw(secret, envelope) : random(32);
+  try {
+    return envelope
+      ? { key: await importKey(raw), envelope }
+      : await wrapRaw(secret, raw);
+  } finally {
+    raw.fill(0);
+  }
+}
+// Only the wrapping changes. Media, index IDs and authenticated context stay intact.
+export async function linkRoom(previous, envelope, account) {
+  const raw = await unwrapRaw(previous, envelope);
+  try {
+    return await wrapRaw(account, raw);
+  } finally {
+    raw.fill(0);
+  }
 }
 export const types = [
   "image/png",
@@ -101,7 +119,8 @@ export async function uploadParts(
   write,
   cleanup,
   progress,
-  reel=false,
+  reel = false,
+  posterTitle,
 ) {
   validateFile(file);
   const id = crypto.randomUUID(),
@@ -115,7 +134,13 @@ export async function uploadParts(
       await write(path, sealed);
       progress(Math.min(file.size, start + PART));
     }
-    const meta = JSON.stringify({ type: file.type, size: file.size, preview, reel });
+    const meta = JSON.stringify({
+      type: file.type,
+      size: file.size,
+      preview,
+      reel,
+      posterTitle,
+    });
     const iv = random(12);
     const ciphertext = await crypto.subtle.encrypt(
       params(iv, "index/" + id),

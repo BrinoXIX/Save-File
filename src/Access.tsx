@@ -31,7 +31,7 @@ export function Access({ children }: { children: ReactNode }) {
   return (
     <main className="lockScreen">
       <section>
-        <small>SAVEFILE / PRIVATE</small>
+        <small>CLUB 19 / MEMBERS ONLY</small>
         <h1>
           {state === "loading"
             ? "Checking access…"
@@ -44,7 +44,7 @@ export function Access({ children }: { children: ReactNode }) {
             <p>
               {state === "offline"
                 ? "Check your connection."
-                : "Ask the founder to invite the verified email on your account. Your library is still saved."}
+                : "Ask the founder to invite the verified email on your account. Your files stay saved."}
             </p>
             <button onClick={() => retry(n + 1)}>Check again</button>{" "}
             <button onClick={() => db.auth.signOut({ scope: "local" })}>

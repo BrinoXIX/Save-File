@@ -1,3 +1,8 @@
+export function linkRoom(
+  previous: string,
+  envelope: string,
+  account: string,
+): ReturnType<typeof unlockRoom>;
 export function unlockRoom(
   secret: string,
   envelope?: string,
@@ -16,12 +21,15 @@ export function uploadParts(
   cleanup: (paths: string[]) => Promise<void>,
   progress: (bytes: number) => void,
   reel?: boolean,
+  posterTitle?: string,
 ): Promise<string>;
 export type Meta = {
   type: string;
   size: number;
   preview: string;
-  legacy: boolean; reel?: boolean;
+  legacy: boolean;
+  posterTitle?: string;
+  reel?: boolean;
   file?: Blob;
 };
 export function readIndex(

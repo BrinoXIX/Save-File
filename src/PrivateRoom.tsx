@@ -11,15 +11,12 @@ import {
   ArrowLeft,
   Maximize,
   Scan,
-  ShieldCheck,
   LayoutGrid,
   Eye,
   EyeOff,
-  X,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Grid3X3,
   Grid2X2,
   Images,
@@ -32,6 +29,7 @@ import {
 } from "lucide-react";
 import { supabase } from "./supabase";
 import {
+  linkRoom,
   unlockRoom,
   types,
   validateFile,
@@ -159,27 +157,168 @@ const sections = [
   ["Videos", Film],
   ["GIFs", GalleryHorizontalEnd],
 ] as const;
-function RoomSeal() {
+
+import { founder } from "./clubConfig";
+export default function PrivateRoom({
+  leave,
+  uid = "",
+  posters = false,
+}: {
+  leave: () => void;
+  uid?: string;
+  posters?: boolean;
+}) {
+  const [secret, ready] = useState<CryptoKey | null>(null);
+  const [link, ask] = useState(false),
+    [message, setMessage] = useState(""),
+    [busy, working] = useState(true);
+  const seq = useRef(0);
+  async function open(pass?: string) {
+    const turn = ++seq.current;
+    working(true);
+    setMessage("");
+    try {
+      const [{ data: wrap, error: denied }, { data: stored, error }] =
+        await Promise.all([
+          db.rpc("club19_wrap", { expected: uid }),
+          db
+            .from("club19_keys")
+            .select("envelope")
+            .eq("member", uid)
+            .maybeSingle(),
+        ]);
+      if (turn !== seq.current) return;
+      if (denied || error || !wrap) throw Error();
+      if (stored) {
+        if (!stored.envelope) throw Error();
+        const existing = await unlockRoom(wrap, stored.envelope);
+        if (turn === seq.current) ready(existing.key);
+        return;
+      }
+      let result;
+      if (uid === founder) {
+        const { data: legacy, error } = await db
+          .from("sf_room_key")
+          .select("envelope")
+          .eq("member", uid)
+          .single();
+        if (error || !legacy?.envelope) throw Error();
+        if (!pass) {
+          ask(true);
+          return;
+        }
+        try {
+          result = await linkRoom(pass, legacy.envelope, wrap);
+        } catch {
+          setMessage(
+            "Couldn’t unlock your existing files. Check your previous room code.",
+          );
+          return;
+        }
+      } else result = await unlockRoom(wrap);
+      if (turn !== seq.current) return;
+      const { error: failed } = await db
+        .from("club19_keys")
+        .insert({ member: uid, envelope: result.envelope });
+      if (failed?.code === "23505") {
+        const { data, error } = await db
+          .from("club19_keys")
+          .select("envelope")
+          .eq("member", uid)
+          .single();
+        if (error || !data?.envelope) throw Error();
+        result = await unlockRoom(wrap, data.envelope);
+      } else if (failed) throw Error();
+      if (turn === seq.current) ready(result.key);
+    } catch {
+      if (turn === seq.current)
+        setMessage(
+          "Couldn’t connect to your vault. Check your connection and try again.",
+        );
+    } finally {
+      if (turn === seq.current) working(false);
+    }
+  }
+  useEffect(() => {
+    void open();
+    return () => {
+      seq.current++;
+    };
+  }, [uid]);
+  if (secret)
+    return (
+      <Collection
+        key={String(posters)}
+        secret={secret}
+        leave={leave}
+        posters={posters}
+      />
+    );
   return (
-    <div className="roomSeal" aria-hidden="true">
-      <div>
-        <span>
-          <LockKeyhole size={31} />
-        </span>
-      </div>
-    </div>
+    <section className="linkBox panel">
+      <small>
+        <LockKeyhole size={15} /> CLUB 19
+      </small>
+      <h1>
+        {link
+          ? "Link your existing vault"
+          : busy
+            ? "Opening your vault…"
+            : "Vault unavailable"}
+      </h1>
+      {link && (
+        <>
+          <p>
+            Enter your previous room code once to link your files. After that,
+            your CLUB 19 sign-in opens them on all devices.
+          </p>
+          <p>
+            Your browser uses the code locally. The server will hold a separate
+            key for account access. Your original files stay in place.
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const el = e.currentTarget;
+              const code = String(new FormData(el).get("code"));
+              el.reset();
+              void open(code);
+            }}
+          >
+            <label>
+              Previous room code
+              <input name="code" type="password" autoComplete="off" required />
+            </label>
+            <button className="primary" disabled={busy}>
+              {busy ? "Linking…" : "Link to my account"}
+            </button>
+          </form>
+        </>
+      )}
+      {message && <p role="alert">{message}</p>}
+      {!link && !busy && <button onClick={() => void open()}>Try again</button>}
+      <button onClick={leave}>
+        <ArrowLeft size={16} /> Lounge
+      </button>
+    </section>
   );
 }
-export default function PrivateRoom({ leave }: { leave: () => void }) {
+function Collection({
+  leave,
+  secret,
+  posters,
+}: {
+  leave: () => void;
+  secret: CryptoKey;
+  posters: boolean;
+}) {
+  const indexPath = (id: string) => (posters ? "posters/" + id : id);
   const dialog = useRef<HTMLDialogElement>(null),
     live = useRef(false),
     key = useRef<CryptoKey | null>(null),
     stop = useRef<() => void>(() => {}),
-    reset = useRef(() => {}),
     cancel = useRef(false);
-  const [envelope, setup] = useState<string | null>(null),
-    [open, enter] = useState(false),
-    [busy, working] = useState(""),
+  const [busy, working] = useState(""),
     [error, warn] = useState(""),
     [items, list] = useState<Item[]>([]),
     [page, go] = useState(0),
@@ -200,7 +339,6 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
   const [order, sort] = useState("latest"),
     [compact, density] = useState(false),
     [hidden, conceal] = useState(false);
-  const [reveal, toggle] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
   const returnTo = useRef("");
   const oldScroll = useRef(0);
@@ -215,57 +353,30 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     stop.current = () => {};
     view(null);
   }
-  function lock() {
-    live.current = false;
-    cancel.current = true;
-    key.current = null;
-    release();
-    list([]);
-    leave();
-  }
+
   useEffect(() => {
+    let here = true;
     const el = dialog.current!;
     el.showModal();
     live.current = true;
-    let active = true,
-      timer = 0;
-    const bump = () => {
-      clearTimeout(timer);
-      timer = window.setTimeout(lock, 300000);
+    key.current = secret;
+    cancel.current = false;
+    const cloak = () => {
+      el.classList.toggle("obscured", document.hidden);
     };
-    reset.current = bump;
-    const visibility = () => {
-      if (document.hidden) lock();
-    };
-    const back = () => {
-      if (location.hash !== "#passport/room") lock();
-    };
-    bump();
-    window.addEventListener("pointerdown", bump);
-    window.addEventListener("keydown", bump);
-    window.addEventListener("pagehide", lock);
-    window.addEventListener("hashchange", back);
-    document.addEventListener("visibilitychange", visibility);
-    db.from("sf_room_key")
-      .select("envelope")
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) warn("Room unavailable. Close and try again.");
-        else setup(data?.envelope || "");
-      });
+    document.addEventListener("visibilitychange", cloak);
+    cloak();
+    queueMicrotask(() => {
+      if (here) void run("Opening…", () => load(0));
+    });
     return () => {
-      active = false;
+      here = false;
       live.current = false;
+      cancel.current = true;
       key.current = null;
       stop.current();
-      clearTimeout(timer);
-      window.removeEventListener("pointerdown", bump);
-      window.removeEventListener("keydown", bump);
-      window.removeEventListener("pagehide", lock);
-      window.removeEventListener("hashchange", back);
-      document.removeEventListener("visibilitychange", visibility);
       el.close();
+      document.removeEventListener("visibilitychange", cloak);
     };
   }, []);
   async function run(label: string, job: () => Promise<void>) {
@@ -286,13 +397,13 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
   async function load(index: number): Promise<void> {
     const secret = key.current;
     if (!live.current || !secret) return;
-    const { data, error } = await bucket.list("", {
+    const { data, error } = await bucket.list(posters ? "posters" : "", {
       limit: 100,
       offset: index * 100,
       sortBy: { column: "created_at", order: "desc" },
     });
     if (error) throw Error("Unable to list files. Try Refresh.");
-    const files = data.filter((f) => f.id && f.name !== "parts");
+    const files = data.filter((f) => f.id && /^[a-f0-9-]{36}$/.test(f.name));
     if (!files.length && index > 0) return load(index - 1);
     rowSpans.current.clear();
     list([]);
@@ -307,7 +418,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
             const meta = await readIndex(
               secret,
               f.name,
-              await fetchBlob(f.name),
+              await fetchBlob(indexPath(f.name)),
             );
             if (meta.file) {
               meta.preview = await thumbnail(meta.file);
@@ -325,35 +436,6 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     }
     if (skipped) warn(skipped + " previews unavailable. Refresh to retry.");
   }
-  async function unlock(form: HTMLFormElement) {
-    const values = new FormData(form),
-      secret = String(values.get("secret"));
-    if (envelope === null) return;
-    if (
-      !envelope &&
-      (secret.trim().length < 12 || secret !== values.get("repeat"))
-    )
-      throw Error(
-        "Enter the same passphrase twice, with at least 12 characters.",
-      );
-    form.reset();
-    toggle(false);
-    const result = await unlockRoom(secret, envelope).catch(() => {
-      throw Error("Could not unlock. Check your passphrase.");
-    });
-    if (!live.current) return;
-    if (!envelope) {
-      const { error } = await db
-        .from("sf_room_key")
-        .insert({ envelope: result.envelope });
-      if (error) throw Error("Could not set up the room. Close and reopen it.");
-    }
-    if (!live.current) return;
-    key.current = result.key;
-
-    enter(true);
-    await load(0);
-  }
   const active = () => live.current && !cancel.current;
   async function remove(paths: string[]) {
     const result = await bucket.remove(paths);
@@ -366,6 +448,8 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
         : f,
     );
     files.forEach(validateFile);
+    if (posters && files.some((f) => !f.type.startsWith("image/")))
+      throw Error("Choose images for your poster wall.");
     try {
       for (const [i, file] of files.entries()) {
         if (!active() || !key.current) return;
@@ -385,10 +469,14 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
           preview,
           async (path, bytes) => {
             if (!active()) throw Error("Upload stopped.");
-            const { error } = await bucket.upload(path, bytes, {
-              contentType: "application/octet-stream",
-              cacheControl: "0",
-            });
+            const { error } = await bucket.upload(
+              path.startsWith("parts/") ? path : indexPath(path),
+              bytes,
+              {
+                contentType: "application/octet-stream",
+                cacheControl: "0",
+              },
+            );
             if (error)
               throw Error(
                 "Upload stopped. Check your storage space and connection.",
@@ -397,11 +485,11 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
           remove,
           (n) => {
             if (active()) {
-              reset.current();
               setProgress(Math.floor((100 * n) / file.size));
             }
           },
           false,
+          posters ? file.name.replace(/\.[^.]+$/, "").slice(0, 100) : undefined,
         );
       }
     } finally {
@@ -431,7 +519,6 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     }
     const data = await assemble(item, key.current, active, (n) => {
       if (active()) {
-        reset.current();
         setProgress(Math.floor((n / item.meta.size) * 100));
       }
     });
@@ -443,7 +530,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
       const link = document.createElement("a");
       link.href = url;
       link.download =
-        "Private-" +
+        "Club19-" +
         item.id.slice(0, 8) +
         "." +
         (data.type === "video/quicktime" ? "mov" : data.type.split("/")[1]);
@@ -480,7 +567,6 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     if (media && item && !busy) openItem(item);
   }
   useLayoutEffect(() => {
-    if (!open) return;
     if (media) {
       viewer.current?.scrollTo(0, 0);
       viewer.current?.focus({ preventScroll: true });
@@ -501,11 +587,11 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
         block: preservePosition.current ? "center" : "nearest",
       });
     } else dialog.current?.scrollTo(0, 0);
-  }, [open, media]);
+  }, [media]);
   // Resize individual rows to the actual media ratio without cropping thumbnails.
   useLayoutEffect(() => {
     const el = grid.current;
-    if (!el || hidden || !open || viewing) return;
+    if (!el || hidden || viewing) return;
     const resize = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const tile = entry.target as HTMLElement;
@@ -522,7 +608,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     });
     for (const tile of el.children) resize.observe(tile);
     return () => resize.disconnect();
-  }, [open, viewing, hidden, filter, items, compact]);
+  }, [viewing, hidden, filter, items, compact]);
   const status = (
     <div className="roomStatus" role="status" data-error={!!error}>
       {busy && !error && <LoaderCircle className="spin" size={17} />}
@@ -538,102 +624,6 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
       )}
     </div>
   );
-  if (!open)
-    return (
-      <dialog
-        ref={dialog}
-        className="roomUI roomGate"
-        aria-labelledby="roomTitle"
-        onCancel={(e) => {
-          e.preventDefault();
-          lock();
-        }}
-      >
-        <div className="roomCover">
-          <div className="roomMast">
-            <span>
-              <ShieldCheck size={18} /> SaveFile　/　Private
-            </span>
-            <button aria-label="Close private room" onClick={lock}>
-              <X />
-            </button>
-          </div>
-          <RoomSeal />
-        </div>
-        <div className="gateBody">
-          <h2 id="roomTitle">
-            {envelope === "" ? "Set up your room" : "Private room"}
-          </h2>
-          {envelope === null ? (
-            !error && <p role="status">Checking access…</p>
-          ) : (
-            <form
-              autoComplete="off"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = e.currentTarget;
-                void run("Checking…", () => unlock(form));
-              }}
-            >
-              <p>
-                {envelope
-                  ? "Enter your passphrase to open your encrypted gallery."
-                  : "Use at least 12 characters. Save your passphrase in a password manager. If you forget it, your files cannot be recovered."}
-              </p>
-              <label htmlFor="roomKey">
-                {envelope ? "Passphrase" : "Create passphrase"}
-              </label>
-              <div className="roomSecret">
-                <input
-                  id="roomKey"
-                  autoComplete={envelope ? "current-password" : "new-password"}
-                  name="secret"
-                  required
-                  type={reveal ? "text" : "password"}
-                  minLength={12}
-                  maxLength={256}
-                  spellCheck={false}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  placeholder="Your private passphrase"
-                />
-                <button
-                  type="button"
-                  onClick={() => toggle(!reveal)}
-                  aria-label={reveal ? "Hide passphrase" : "Show passphrase"}
-                >
-                  {reveal ? <EyeOff /> : <Eye />}
-                </button>
-              </div>
-              {!envelope && (
-                <>
-                  <label htmlFor="roomRepeat">Confirm passphrase</label>
-                  <input
-                    id="roomRepeat"
-                    autoComplete="new-password"
-                    name="repeat"
-                    required
-                    type="password"
-                    minLength={12}
-                    maxLength={256}
-                  />
-                </>
-              )}
-              {status}
-              <button className="roomPrimary" disabled={!!busy}>
-                {envelope ? "Unlock room" : "Create private room"}
-                <ArrowRight />
-              </button>
-            </form>
-          )}
-          {envelope === null && status}
-          <div className="roomSafety">
-            <Clock3 />
-            Locks when hidden or after 5 minutes of inactivity.
-          </div>
-        </div>
-      </dialog>
-    );
   const current = media?.item;
   return (
     <dialog
@@ -642,11 +632,12 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
       data-viewing={viewing}
       data-tools={tools || !!busy || !!error}
 
-      aria-label="Private room"
+      aria-label={posters ? "Poster Wall" : "Vault"}
+      data-posters={posters}
       onCancel={(e) => {
         e.preventDefault();
         if (media && !busy) backToGrid();
-        else lock();
+        else leave();
       }}
       onKeyDown={(e) => {
         if (
@@ -676,22 +667,16 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
     >
       <div className="roomHeader">
         <div className="roomBound">
-          <div className="roomIdentity">
-            <span>
-              <ShieldCheck />
-            </span>
-            <div>
-              Private room<span>SaveFile</span>
-            </div>
-          </div>
-          <div className="roomSafety">
-            <Clock3 />
-            Auto-lock after 5 min or when hidden
-          </div>
-          <button className="roomLock" onClick={lock}>
-            <LockKeyhole />
-            Lock &amp; exit
+          <button onClick={leave}>
+            <ArrowLeft /> Lounge
           </button>
+          <a className="mark" href="#lounge">
+            CLUB <em>19</em>
+          </a>
+          <a className="roomSwitch" href={posters ? "#vault" : "#posters"}>
+            {posters ? "Vault" : "Poster Wall"}
+            <ArrowRight size={16} />
+          </a>
         </div>
       </div>
       {media && current ? (
@@ -831,12 +816,15 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
           <aside className="roomRail">
             <label className="roomPrimary roomUpload" aria-disabled={!!busy}>
               <Upload />
-              {"Upload media"}
+              {posters ? "Add posters" : "Upload media"}
               <input
                 type="file"
                 multiple
                 disabled={!!busy}
-                accept={[...types, ".gif"].join(",")}
+                accept={[
+                  ...types.filter((t) => !posters || t.startsWith("image/")),
+                  ".gif",
+                ].join(",")}
                 onChange={(e) => {
                   const files = Array.from(e.target.files || []);
                   e.target.value = "";
@@ -850,35 +838,41 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
               role="group"
               aria-label="Filter gallery"
             >
-              {sections.map(([title, Icon]) => (
-                <button
-                  key={title}
-                  aria-pressed={filter === title}
-                  onClick={() => select(title)}
-                >
-                  <Icon />
-                  {title}
-                  <span>
-                    {
-                      group.filter((x) => title === "All" || kind(x) === title)
-                        .length
-                    }
-                  </span>
-                </button>
-              ))}
+              {sections
+                .filter(([title]) => !posters || title !== "Videos")
+                .map(([title, Icon]) => (
+                  <button
+                    key={title}
+                    aria-pressed={filter === title}
+                    onClick={() => select(title)}
+                  >
+                    <Icon />
+                    {title}
+                    <span>
+                      {
+                        group.filter(
+                          (x) => title === "All" || kind(x) === title,
+                        ).length
+                      }
+                    </span>
+                  </button>
+                ))}
             </div>
             <div className="roomHint">
               <FileLock2 />
               <strong>Encrypted files</strong>
-              <p>
-                Keep this page open during transfers. Your room locks when
-                hidden or after 5 minutes of inactivity.
-              </p>
+              <p>Keep this page open during transfers.</p>
             </div>
           </aside>
           <section className="roomShelf" aria-label="Media gallery">
             <div className="roomToolbar">
-              <h1>{filter === "All" ? "Gallery" : filter}</h1>
+              <h1>
+                {filter === "All"
+                  ? posters
+                    ? "Poster Wall"
+                    : "Vault"
+                  : filter}
+              </h1>
               <div className="roomActions">
                 <label className="roomOrder">
                   <ArrowDownWideNarrow />
@@ -945,7 +939,26 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                     data-tile={item.id}
                     style={{ gridRowEnd: rowSpans.current.get(item.id) }}
                   >
-                    <div className="roomCard">
+                    <div
+                      className="roomCard"
+                      onPointerMove={(e) => {
+                        if (!posters || e.pointerType !== "mouse") return;
+                        const el = e.currentTarget,
+                          b = el.getBoundingClientRect();
+                        el.style.setProperty(
+                          "--tiltX",
+                          (0.5 - (e.clientY - b.top) / b.height) * 15 + "deg",
+                        );
+                        el.style.setProperty(
+                          "--tiltY",
+                          ((e.clientX - b.left) / b.width - 0.5) * 20 + "deg",
+                        );
+                        el.style.setProperty(
+                          "--shine",
+                          ((e.clientX - b.left) / b.width) * 100 + "%",
+                        );
+                      }}
+                    >
                       <button
                         className="roomPreview"
                         disabled={!!busy}
@@ -965,7 +978,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                       </button>
                       <div className="roomCaption">
                         <div>
-                          {dateLabel(item)}
+                          {item.meta.posterTitle || dateLabel(item)}
                           <span>
                             {fileType(item)} · {size(item.meta.size)}
                           </span>
@@ -980,7 +993,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                               confirm(
                                 "Permanently delete this " +
                                   fileType(item).toLowerCase() +
-                                  " from the private room?",
+                                  " from your account?",
                               )
                             )
                               void run("Deleting…", async () => {
@@ -994,7 +1007,7 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                                       },
                                       (_, i) => pathFor(item.id, i),
                                     );
-                                await remove([...paths, item.id]);
+                                await remove([...paths, indexPath(item.id)]);
                                 await load(page);
                               });
                           }}
@@ -1015,12 +1028,19 @@ export default function PrivateRoom({ leave }: { leave: () => void }) {
                     ? "No " + filter.toLowerCase() + " on this page"
                     : more || page > 0
                       ? "No matching media on this page"
-                      : "Your gallery is empty"}
+                      : posters
+                        ? "Your wall is empty"
+                        : "Your vault is empty"}
                 </h2>
                 {group.length ? (
                   <button onClick={() => select("All")}>Show all media</button>
                 ) : (
-                  <p>{"Upload photos, videos or GIFs."}</p>
+                  <p>
+                    {posters
+                      ? "Add poster images to start your collection."
+                      : "Upload photos, videos or GIFs."}{" "}
+                    Only you can see them.
+                  </p>
                 )}
               </div>
             )}
