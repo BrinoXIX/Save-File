@@ -61,28 +61,9 @@ html #root main.admission[data-product] {
   --paper: #101b30;
   --field: #080f20;
   background:
-    linear-gradient(90deg, #061333ac, #080e23b0),
-    url("/webcity.webp") center/cover fixed;
-}
-html #root .admission[data-product] .posters i {
-  background-image: url("/operators.webp");
-  background-size: 303% auto;
-  background-position-y: 32%;
-  background-color: #131a32;
-}
-html #root .admission[data-product] .posters i:nth-child(2) {
-  background-image: var(--login-art, url("/operators.webp"));
-  background-position-x: center;
-}
-html #root .admission[data-product] .posters i:last-child {
-  background-position-x: 100%;
-}
-html
-  #root
-  .admission[data-product][style*="--login-art"]
-  .posters
-  i:nth-child(2) {
-  background-size: cover;
+    linear-gradient(#080e23ba, #080e23df),
+    var(--login-art, radial-gradient(ellipse at top, #25375e, #090f1d)) center/cover no-repeat;
+  background-color: #090f1d;
 }
 html #root .admission[data-product] .accessPass {
   background: #0a1428f7;

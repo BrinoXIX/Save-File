@@ -15,9 +15,7 @@ import {
   ArrowRight,
   ArrowLeft,
   ArrowUpRight,
-  Ticket,
   Gamepad2,
-  Snowflake,
   Film,
 } from "lucide-react";
 import { supabase, configured } from "./supabase";
@@ -247,17 +245,6 @@ function App() {
       data-product={screen ? "cinema" : "arcade"}
       style={art}
       className="admission"
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        e.currentTarget.style.setProperty(
-          "--drift",
-          (e.clientX / window.innerWidth - 0.5) * -22 + "px",
-        );
-        e.currentTarget.style.setProperty(
-          "--rise",
-          (e.clientY / window.innerHeight - 0.5) * -16 + "px",
-        );
-      }}
     >
       <header className="accessTop">
         <Brand screen={screen} />
@@ -271,13 +258,6 @@ function App() {
         )}
       </header>
       <div className="accessStage">
-        <div className="clubIntro">
-          <div className="posters" aria-hidden="true"><i/><i/><i/></div>
-          <div className="introText">
-          <h2>{screen?'Your watchlist,':'Your private'}<br/>{screen?'your way.':'universe.'}</h2>
-          <p>{screen?'Your films and series, in one collection.':'Games and cinema for you and your invited friends.'}</p>
-          </div>
-        </div>
         <section
           className="accessPass"
           data-joining={joining}

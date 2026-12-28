@@ -967,6 +967,27 @@ html[data-theme] #root .airport.network[data-room] {
   background: none;
   color: var(--text);
 }
+#root .network .gameArchive .gameProgress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font: 650 12px/1.4 var(--font);
+  color: var(--club-muted);
+}
+#root .network .gameArchive .gameProgress::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#root .network .gameArchive .gameProgress.completed {
+  color: var(--mark);
+}
+#root .network .gameArchive .gameProgress.playing {
+  color: var(--foil);
+}
 #root
   .network
   :is(.screenRow, .holiday-shelf, .cinemaBrowse, .holiday-welcome) {
@@ -1406,7 +1427,7 @@ html[data-theme] #root .network dialog.roomUI {
     transform: rotate(4deg);
   }
 }
-/* A floating stack of separate card planes, with the site's own login art on the front. */
+/* Shared account forms */
 html #root .admission[data-product] {
   --ink: #f9f8ff;
   --paper: #181721;
@@ -1430,10 +1451,12 @@ html #root .admission[data-product="cinema"] {
     radial-gradient(ellipse at 22% 42%, #16374a 0, transparent 51%), #0a0e15;
 }
 #root .admission .accessStage {
-  grid-template-columns: minmax(0, 1.35fr) minmax(385px, 0.9fr);
-  max-width: 1210px;
-  gap: 7%;
-  padding: 28px 0;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  max-width: 490px;
+  padding: clamp(16px, 3vh, 32px) 0;
 }
 #root .admission :is(.accessTop, .accessCopyright) {
   max-width: 1350px;
@@ -1466,90 +1489,8 @@ html #root .admission[data-product="cinema"] {
   color: #fff;
   background: #342f46;
 }
-#root .admission .clubIntro {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  align-items: center;
-  min-width: 0;
-  text-align: center;
-}
-#root .admission .posters {
-  width: min(100%, 65vh, 650px);
-  aspect-ratio: 1.38;
-  display: grid;
-  grid-template: 100% / 100%;
-  place-items: center;
-  perspective: 1050px;
-  transform-style: preserve-3d;
-  transition: transform 0.5s ease-out;
-  transform: translate3d(var(--drift, 0), var(--rise, 0), 0);
-}
-#root .posters i {
-  grid-area: 1/1;
-  width: 37%;
-  height: 86%;
-  border-radius: 18px;
-  background: url("/worlds.webp") 0% center/305% 100%;
-  box-shadow:
-    0 0 0 1px #ffffff52,
-    0 24px 44px #06021360,
-    0 5px 0 #322541;
-  transform: translateX(-72%) rotateY(23deg) rotateZ(-11deg);
-}
-#root .posters i:nth-child(2) {
-  background-image: var(--login-art, url("/worlds.webp"));
-  background-position: center;
-  z-index: 2;
-  transform: translateZ(72px);
-  animation: driftFront 7s ease-in-out infinite;
-}
-#root .admission[style*="--login-art"] .posters i:nth-child(2) {
-  background-size: cover;
-}
-#root .posters i:last-child {
-  background-position: 100% center;
-  transform: translateX(72%) rotateY(-23deg) rotateZ(11deg);
-}
-#root .admission[data-product="cinema"] .posters i:nth-child(2) {
-  background-position: 100% center;
-}
-#root .admission[data-product="cinema"] .posters i:last-child {
-  background-position: center;
-}
-#root .admission[style*="--login-art"] .posters i:nth-child(2) {
-  background-position: center;
-}
-#root .introText {
-  position: relative;
-  z-index: 3;
-}
-#root .admission .introText h2 {
-  color: #fff;
-  letter-spacing: -0.066em;
-  font:
-    850 clamp(40px, 4vw, 68px)/1.02 Manrope,
-    system-ui;
-  margin: 0;
-}
-#root .introText p {
-  color: #c9c6db;
-  margin: 14px auto 0;
-  max-width: 370px;
-  font-size: 16px;
-  line-height: 1.45;
-}
 #root .admission .accessCopyright {
   border-color: #ffffff1c;
-}
-@keyframes driftFront {
-  0%,
-  100% {
-    transform: translateZ(72px) rotateY(-6deg) rotateZ(2deg);
-  }
-  50% {
-    transform: translate3d(0, -10px, 90px) rotateY(6deg) rotateZ(-2deg);
-  }
 }
 @keyframes swingIn {
   from {
@@ -1832,9 +1773,6 @@ html #root .admission[data-product="cinema"] {
   #root .network .networkTop {
     gap: 8px;
   }
-  #root .admission .accessStage {
-    gap: 3%;
-  }
 }
 @media (max-width: 800px) {
   html[data-theme] #root .airport.network[data-room] {
@@ -1974,36 +1912,6 @@ html #root .admission[data-product="cinema"] {
       .cinemaPassportPage
     ) {
     padding-top: 18px !important;
-  }
-  #root .admission .accessStage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    max-width: 485px;
-    padding: 15px 0;
-  }
-  #root .admission .clubIntro {
-    flex-direction: row;
-    width: 100%;
-    padding: 4px 0;
-    justify-content: center;
-    gap: 14px;
-    text-align: left;
-  }
-  #root .admission .posters {
-    width: 39%;
-    max-width: 160px;
-    flex-shrink: 0;
-  }
-  #root .admission .posters i {
-    border-radius: 8px;
-  }
-  #root .admission .introText h2 {
-    font-size: clamp(24px, 5.7vw, 34px);
-  }
-  #root .introText p {
-    display: none;
   }
   #root .admission .accessTop .brandPair {
     width: 122px;

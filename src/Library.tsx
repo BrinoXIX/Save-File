@@ -11,7 +11,7 @@ import {supabase} from './supabase';
 import {appFetch} from './data';
 import {validateGame} from './validate.mjs';
 import {useEffect,useRef,useState} from 'react';
-import {Snowflake,Gift,Sparkles,Info,Pencil,Gamepad2,Library,Play,Check,Pause,Plus,Search,Settings,Sun,Moon,ChevronRight,ArrowUpRight,Star,Grid2X2,List,SlidersHorizontal,X,Save,ArrowLeft,Trash2,Download,Cloud,CheckCheck,KeyRound,ExternalLink,LoaderCircle,Heart,Menu} from 'lucide-react';
+import {Snowflake,Gift,Sparkles,Info,Pencil,Gamepad2,Check,Plus,Search,Settings,Sun,Moon,ChevronRight,ArrowUpRight,Star,Grid2X2,List,SlidersHorizontal,X,Save,ArrowLeft,Trash2,Download,Cloud,KeyRound,ExternalLink,LoaderCircle,Menu} from 'lucide-react';
 export type Game={id:string;rawgId?:number;title:string;poster:string;developer:string;release:string;genre:string;synopsis:string;status:string;rating:number|null;review?:string;platform?:string;shelf?:string;notes?:string;favorite?:boolean};
 const steam=(id:number)=>`https://cdn.akamai.steamstatic.com/steam/apps/${id}/library_600x900_2x.jpg`;
 const samples:Game[]=[
@@ -23,7 +23,6 @@ const samples:Game[]=[
 {id:'sample-6',title:'Ghost of Tsushima',poster:steam(2215430),developer:'Sucker Punch Productions',release:'2020-07-17',genre:'Action, Adventure',synopsis:'As Jin Sakai, forge a new path to defend Tsushima against invading forces in a cinematic open-world samurai adventure.',status:'hold',rating:null}
 ];
 const labels:Record<string,string>={all:'All games',playing:'Currently playing',completed:'Completed',hold:'On hold',backlog:'Backlog',wishlist:'Wishlist'};
-const statusIcons:Record<string,typeof Play>={all:Library,playing:Play,completed:CheckCheck,hold:Pause,backlog:Library,wishlist:Heart};
 const blank:Game={id:'',title:'',poster:'',developer:'',release:'',genre:'',synopsis:'',status:'playing',rating:null};
 import {fetchGames,cachedGames,remember} from './gameCache'
 export default function SaveFileLibrary({userId,email,banner}:{userId:string;email:string;banner?:unknown}){
@@ -88,7 +87,7 @@ const shelfTitles:Record<string,string>={playing:'Playing',completed:'Completed'
 const shelfDescriptions:Record<string,string>={playing:'Pick up right where the story left off.',completed:'Finished games. Unforgettable worlds.',hold:'Ready whenever you are.',backlog:'Owned and waiting to play.',wishlist:'On your radar.'};
 function surprise(){const pool=collection.filter(g=>g.status!=='completed');const choices=pool.length?pool:collection;if(choices.length)details(choices[Math.floor(Math.random()*choices.length)]);else open('search')}
 const showingGroups=grouped&&filter==='all'&&!query&&!genre&&!platform&&!shelf&&!fav&&sort==='recent'&&view==='grid'
-function card(g:Game){const Icon=statusIcons[g.status];return <button onPointerMove={tilt} onPointerLeave={resetTilt} className="film-card" key={g.id} onClick={()=>details(g)} aria-label={`View ${g.title}`}><div className="film-art"><img src={g.poster||'/favicon.svg'} alt={g.title+' cover'} loading={filtered.indexOf(g)<8?"eager":"lazy"} onError={e=>{if(e.currentTarget.classList.contains("fallback"))return;e.currentTarget.src='/favicon.svg';e.currentTarget.classList.add('fallback')}}/><span className={'film-status '+g.status}><Icon size={12}/>{g.status==='playing'?'Playing':labels[g.status]}</span><span className="film-open"><Info size={17}/>View details</span>{g.rating!==null&&<span className="film-rating"><Star size={12}/>{g.rating}<small>/10</small></span>}</div><div className="film-caption"><h3>{g.favorite?'♥ ':''}{g.title}</h3><p>{g.genre.split(',')[0]||'Game'}<span>·</span>{g.release.slice(0,4)||'TBA'}</p></div></button>}
+function card(g:Game){const status=shelfTitles[g.status]||labels[g.status];return <button onPointerMove={tilt} onPointerLeave={resetTilt} className="film-card" key={g.id} onClick={()=>details(g)} aria-label={`View ${g.title}, ${status}`}><div className="film-art"><img src={g.poster||'/favicon.svg'} alt={g.title+' cover'} loading={filtered.indexOf(g)<8?"eager":"lazy"} onError={e=>{if(e.currentTarget.classList.contains("fallback"))return;e.currentTarget.src='/favicon.svg';e.currentTarget.classList.add('fallback')}}/><span className="film-open"><Info size={17}/>View details</span>{g.rating!==null&&<span className="film-rating"><Star size={12}/>{g.rating}<small>/10</small></span>}</div><div className="film-caption"><h3>{g.favorite?'♥ ':''}{g.title}</h3><p>{g.genre.split(',')[0]||'Game'}<span>·</span>{g.release.slice(0,4)||'TBA'}</p><span className={'gameProgress '+g.status}>{status}</span></div></button>}
 useRestore('games')
 const target=location.hash.split('?')[0].split('/')[1], current=collection.find(g=>g.id===target)
 return <div className="holiday-app" data-effects="off">
