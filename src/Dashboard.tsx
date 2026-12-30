@@ -22,7 +22,8 @@ import './prism.css'
 import './planner.css'
 import './network.css'
 import './signal.css'
-import Base from './Base'
+import Base,{Insights} from './Base'
+import Lists from './Lists'
 import './shelf.css'
 const Discover=lazy(()=>import('./Discover'))
 const Operations=lazy(()=>import('./Operations'))
@@ -85,12 +86,13 @@ function Admin(){
  <button className="secondary" disabled={busy||page===1} onClick={()=>go(page-1)}>Previous</button> <button className="secondary" disabled={busy} onClick={()=>run()}>{busy?'Loading…':'Refresh'}</button> <button disabled={busy||rows.length<30} className="secondary" onClick={()=>go(page+1)}>Next</button></main>
 }
 export default function Dashboard({user,route}:{user:User;route:string}){
- if(!['#tonight','#friends','#passport','#discover','#games','#screenfile','#updates','#profile','#admin','#inbox','#player','#dashboard','#suggestions'].includes(route.split(/[/?]/)[0])||(route.startsWith('#admin')&&user.id!==owner))route='#dashboard'
+ if(!['#lists','#insights','#tonight','#friends','#passport','#discover','#games','#screenfile','#updates','#profile','#admin','#inbox','#player','#dashboard','#suggestions'].includes(route.split(/[/?]/)[0])||(route.startsWith('#admin')&&user.id!==owner))route='#dashboard'
  useEffect(()=>{primeGames(user.id,user.user_metadata?.savefile_banner);return ()=>clearGames(user.id)},[user.id])
 
  const admin=user.id===owner
  const [profile,set]=useState<Profile>({display_name:String(user.user_metadata?.display_name||user.email?.split('@')[0]||'Player').slice(0,50),username:'',avatar:''}),[editing,edit]=useState(false),[ready,loaded]=useState(false),[error,err]=useState('')
  const [light,toggle]=useState(document.documentElement.dataset.theme==='light')
+ function setTheme(t:string){document.documentElement.dataset.theme=t;localStorage.setItem('savefile-theme',t);toggle(t==='light')}
  useEffect(()=>{db.from('sf_profiles').select('*').eq('id',user.id).maybeSingle().then(async({data,error})=>{
  if(error)return err(error.message)
  const username=user.user_metadata?.username
@@ -108,10 +110,10 @@ export default function Dashboard({user,route}:{user:User;route:string}){
  loaded(true)})},[user.id])
  const avatar=profile.avatar?<img src={profile.avatar} alt=""/>:profile.display_name[0]
  return <div className="airport network"  data-room={route.split(/[/?]/)[0].slice(1)}><div aria-hidden="true" className="scrollMeter"/>
- <Dock route={route} uid={user.id} admin={admin} avatar={avatar} light={light}
- theme={()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('savefile-theme',t);toggle(t==='light')}}
+ <Dock name={profile.display_name} route={route} uid={user.id} admin={admin} avatar={avatar} light={light}
+ theme={()=>setTheme(light?'dark':'light')}
  logout={async()=>{await disconnect().catch(()=>{});await db.auth.signOut({scope:'local'})}}/>
- {route==='#discover'?<Suspense fallback={<main className="terminal">Opening Discover…</main>}><Discover key={user.id} uid={user.id}/></Suspense>:route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library banner={user.user_metadata?.savefile_banner} userId={user.id} email={user.email||''}/></Suspense>:route==='#screenfile/passport'?<Passport cinema uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar}/>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route.split('/')[0]==='#admin'?<Suspense fallback={null}><Operations key={route} members={<Admin/>}/></Suspense>:route.split('?')[0]==='#tonight'?<Tonight key={route} uid={user.id} initialPair={new URLSearchParams(route.split('?')[1]).get('pair')||''}/>:route==='#friends'?<Circle uid={user.id}/>:(route==='#passport'||route==='#passport/room')?<Passport uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar}/>:route==='#suggestions'?<main className="terminal"><a href="#dashboard">← Dashboard</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#profile'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
+ {route.split(/[/?]/)[0]==='#lists'?<Lists uid={user.id} key={route}/>:route.split('?')[0]==='#insights'?<Insights uid={user.id} key={route}/>:route==='#discover'?<Suspense fallback={<main className="terminal">Opening Discover…</main>}><Discover key={user.id} uid={user.id}/></Suspense>:route.split(/[/?]/)[0]==='#games'?<Suspense fallback={null}><Library theme={light?'light':'dark'} setTheme={setTheme} banner={user.user_metadata?.savefile_banner} userId={user.id} email={user.email||''}/></Suspense>:route==='#screenfile/passport'?<Passport cinema uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar}/>:route.split(/[/?]/)[0]==='#screenfile'?<Suspense fallback={null}><ScreenFile userId={user.id}/></Suspense>:route==='#updates'?<main className="terminal"><Updates userId={admin?user.id:undefined}/></main>:admin&&route.split('/')[0]==='#admin'?<Suspense fallback={null}><Operations key={route} members={<Admin/>}/></Suspense>:route.split('?')[0]==='#tonight'?<Tonight key={route} uid={user.id} initialPair={new URLSearchParams(route.split('?')[1]).get('pair')||''}/>:route==='#friends'?<Circle uid={user.id}/>:(route==='#passport'||route==='#passport/room')?<Passport uid={user.id} name={profile.display_name} handle={profile.username} photo={profile.avatar}/>:route==='#suggestions'?<main className="terminal"><a href="#dashboard">← Dashboard</a><Ideas/></main>:route==='#inbox'?<Inbox uid={user.id}/>:route==='#profile'||route.startsWith('#player/')?<Social key={route} uid={user.id} player={route.split('/')[1]}/>:
  <><Base uid={user.id} profile={profile} admin={admin} edit={()=>edit(true)} ready={ready}/>
  <div className="baseSettings">{error&&<p role="alert">{error}</p>}<details className="deskPanel"><summary>Account &amp; settings</summary>
  <div className="refine"><a className="primary" href="#passport">Player ID ↗</a><a href="#profile">Member profile</a><a href="#suggestions">Suggestions</a><a href="#inbox">Notifications</a><button onClick={async()=>{if(user.email&&confirm('Send a password reset link to your account email?')){const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin});err(error?.message||'Check your inbox.')}}}>Reset password</button></div></details></div>{editing&&<Editor id={user.id} profile={profile} finish={p=>{if(p)set(p);edit(false)}}/>}</>}

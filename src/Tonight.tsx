@@ -39,13 +39,13 @@ export default function Tonight({
   const active = pair ? friends.find((f) => f.id === pair) : friends[0];
   return (
     <main className="terminal nights">
-      <small>FRIENDS　/　PRIVATE POLLS</small>
-      <h1>Tonight 2.0</h1>
+      <header className="pollHead"><small>FRIENDS　/　PRIVATE POLLS</small>
+      <h1>Tonight</h1>
       <p>
         Swipe right for yes or left to pass. Vote to reveal your friend’s
         answer. Two yes votes make a match.
       </p>
-      {pairs.error || people.error ? (
+      </header>{pairs.error || people.error ? (
         <p role="alert">{pairs.error || people.error}</p>
       ) : pairs.loading || people.loading ? (
         <p>Finding friends…</p>

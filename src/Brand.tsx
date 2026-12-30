@@ -1,3 +1,4 @@
+import {Gamepad2, Clapperboard} from "lucide-react";
 import { useState, useEffect, useSyncExternalStore } from "react";
 import { supabase } from "./supabase";
 type Product = "screenfile" | "savefile";
@@ -60,7 +61,6 @@ export async function publishLogo(product: Product, image: string) {
 export default function Brand({ screen = false }: { screen?: boolean }) {
   const name = screen ? "ScreenFile" : "SaveFile",
     product = screen ? "screenfile" : "savefile";
-  const base = "/" + product;
   const logo = useLogo(product);
   const [bad, fail] = useState("");
   useEffect(() => {
@@ -77,10 +77,5 @@ export default function Brand({ screen = false }: { screen?: boolean }) {
         />
       </span>
     );
-  return (
-    <span className="brandPair">
-      <img className="boneLogo" src={base + ".svg?v=31"} alt={name} />
-      <img className="inkLogo" src={base + "-ink.svg?v=31"} alt={name} />
-    </span>
-  );
+  return <span className="brand19"><i>{screen?<Clapperboard size={23}/>:<Gamepad2 size={25}/>}</i><b>{name}</b></span>
 }

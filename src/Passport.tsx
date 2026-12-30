@@ -79,8 +79,8 @@ export function Passport({
       set(totals);
       const cfg = art.data?.settings || {};
       const [cover, face] = await Promise.all([
-        picture(cfg.background || "/webcity.webp").catch(() =>
-          picture("/webcity.webp"),
+        picture(cfg.background || (cinema?"/coast.webp":"/ridge.webp")).catch(() =>
+          picture((cinema?"/coast.webp":"/ridge.webp")),
         ),
         picture(photo || "/" + label.toLowerCase() + "-512.png").catch(
           () => null,
@@ -88,8 +88,8 @@ export function Passport({
       ]);
       if (!live) return;
       const g = canvas.current!.getContext("2d")!,
-        ink = cinema ? "#300d2a" : "#11132a",
-        accent = cinema ? "#ffba60" : "#ceff41";
+        ink = cinema ? "#1b112b" : "#211811",
+        accent = cinema ? "#ebccff" : "#ffcf8c";
       const block = (
         color: string,
         x: number,
@@ -115,7 +115,7 @@ export function Passport({
       block(ink, 0, 0, 1200, 738);
       const band = g.createLinearGradient(0, 0, 1150, 0);
       band.addColorStop(0, accent);
-      band.addColorStop(1, cinema ? "#ff5592" : "#60ffc4");
+      band.addColorStop(1, cinema ? "#b097ff" : "#ff8355");
       g.fillStyle = band;
       g.fillRect(0, 0, 1200, 738);
       const code = (cinema ? "CF" : "SF") + "-" + uid.slice(0, 8).toUpperCase();
@@ -126,7 +126,7 @@ export function Passport({
           block(accent, x, 471, 25, 16);
         }
       } else {
-        block("#3843f2", 0, 108, 1200, 390);
+        block("#d9572c", 0, 108, 1200, 390);
         for (let i = 0; i < 18; i++) {
           g.fillStyle = ink;
           g.beginPath();

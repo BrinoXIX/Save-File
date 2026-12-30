@@ -70,7 +70,7 @@ export function WebBot({ replay }: { replay: number }) {
         !document.hidden &&
         !motion.matches &&
         !document.querySelector(
-          "dialog[open],input:focus,textarea:focus,.bridge .switchboard",
+          "dialog[open],input:focus,textarea:focus,.pop19,.side19[data-open=true]",
         ) &&
         !location.hash.startsWith("#passport/")
       ) {

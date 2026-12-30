@@ -35,7 +35,7 @@ function Background({name}:{name:string}){
   setSaved(image);setDraft(image);notify(image?'Background published.':'Default restored.')
  }
  return <section className="artPanel"><h2>{name}</h2>
- <img alt={name+' login preview'} src={draft||'https://cdn.akamai.steamstatic.com/steam/apps/1174180/library_hero.jpg'}/>
+ <img alt={name+' login preview'} src={draft||(product==='screenfile'?'/coast.webp':'/ridge.webp')}/>
  <fieldset disabled={busy}><PhotoImport onApply={image=>{setDraft(image);notify('Preview only. Publish to make it live.')}} onBusy={cropping}/>
  <div className="refine"><button className="primary" disabled={crop||draft===saved} onClick={()=>publish(draft)}>Publish background</button>
  {draft!==saved&&<button disabled={crop} onClick={()=>{setDraft(saved);notify('')}}>Discard</button>}

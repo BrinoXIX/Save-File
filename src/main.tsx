@@ -36,6 +36,7 @@ import "./admission.css";
 import "./network.css";
 import "./signal.css";
 import "./shelf.css";
+import "./horizon.css";
 function Secret({
   label,
   value,
@@ -244,7 +245,7 @@ function App() {
     <main
       data-product={screen ? "cinema" : "arcade"}
       style={art}
-      className="admission"
+      className="admission horizonEntry"
     >
       <header className="accessTop">
         <Brand screen={screen} />
@@ -341,7 +342,6 @@ function App() {
                             max={120}
                             step={1}
                             inputMode="numeric"
-                            placeholder="Years"
                           />
                         </label>
                       </div>
@@ -460,7 +460,7 @@ function App() {
         </section>
       </div>
       <footer className="accessCopyright">
-        © {new Date().getFullYear()} SaveFile. All rights reserved.
+        © {new Date().getFullYear()} {screen?"ScreenFile":"SaveFile"}. All rights reserved.
       </footer>
     </main>
   );

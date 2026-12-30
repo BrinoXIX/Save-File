@@ -1,29 +1,23 @@
 import { useEffect, useState, useRef } from "react";
-import { Search, X, ArrowUpRight } from "lucide-react";
-import { useRows } from "./Archive";
+import { Search, X, ArrowUpRight, Gamepad2, Film } from "lucide-react";
+import { useCollection, typeName, refFor, Cover } from "./Lists";
+import type { pages as navPages } from "./Dock";
 export default function QuickFind({
+  pages,
   uid,
   close,
-  initial = "",
+  admin,
 }: {
+  pages: typeof navPages;
   uid: string;
-  initial?: string;
   close: () => void;
+  admin: boolean;
 }) {
-  const ref = useRef<HTMLDialogElement>(null),
-    [q, set] = useState(initial);
-  const games = useRows(
-      "savefile_games",
-      "updated_at",
-      "id,user_id,title:data->>title,poster:data->>poster",
-      uid,
-    ),
-    films = useRows(
-      "screenfile_titles",
-      "updated_at",
-      "id,user_id,title,poster,kind",
-      uid,
-    );
+  const ref = useRef<HTMLDialogElement>(null);
+  const [q, set] = useState(""),
+    [selected, pick] = useState(0),
+    [filter, choose] = useState("All");
+  const { all, error, busy } = useCollection(uid);
   useEffect(() => {
     const target = document.activeElement;
     ref.current?.showModal();
@@ -31,23 +25,64 @@ export default function QuickFind({
       if (target instanceof HTMLElement) target.focus();
     };
   }, []);
-  const results = [...games.rows, ...films.rows]
+  const term = q.trim().toLowerCase();
+  const results = all
     .filter(
       (x) =>
-        x.user_id === uid &&
-        x.title?.toLowerCase().includes(q.trim().toLowerCase()),
+        (filter === "All" || typeName(x) === filter) &&
+        [x.title, x.genre, x.release].join(" ").toLowerCase().includes(term),
     )
     .sort(
       (a, b) =>
-        Number(b.title.toLowerCase().startsWith(q.trim().toLowerCase())) -
-        Number(a.title.toLowerCase().startsWith(q.trim().toLowerCase())),
+        Number(b.title.toLowerCase().startsWith(term)) -
+        Number(a.title.toLowerCase().startsWith(term)),
     )
     .slice(0, 50);
+  const links =
+    filter === "All"
+      ? pages
+          .filter(
+            ([id, label]) =>
+              (admin || id !== "admin") && label.toLowerCase().includes(term),
+          )
+          .slice(0, term ? 8 : 4)
+      : [];
+  const rows = [
+    ...links.map(([id, label, Icon]) => ({
+      href: "#" + id,
+      label,
+      icon: <Icon />,
+      sub: "Go to page",
+    })),
+    ...results.map((x) => ({
+      href: "#" + refFor(x),
+      label: x.title,
+      icon: <Cover item={x} />,
+      sub: typeName(x) + " · " + (x.release?.slice(0, 4) || "In library"),
+    })),
+    ...(term
+      ? [
+          {
+            href: "#games?find=" + encodeURIComponent(q),
+            label: "Search RAWG for “" + q + "”",
+            icon: <Gamepad2 />,
+            sub: "Add game",
+          },
+          {
+            href: "#screenfile?find=" + encodeURIComponent(q),
+            label: "Search TMDB for “" + q + "”",
+            icon: <Film />,
+            sub: "Add movie or series",
+          },
+        ]
+      : []),
+  ];
+  const index = Math.min(selected, rows.length - 1);
   return (
     <dialog
       ref={ref}
-      className="quickFind"
-      aria-label="Search all collections"
+      className="find19"
+      aria-label="Search libraries and pages"
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close();
@@ -59,52 +94,67 @@ export default function QuickFind({
           <input
             autoFocus
             type="search"
-            placeholder="Search your games, films and series"
             aria-label="Search your libraries"
+            placeholder="Search titles, genres, years or pages"
             value={q}
-            onChange={(e) => set(e.target.value)}
+            onChange={(e) => {
+              set(e.target.value);
+              pick(0);
+            }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.nativeEvent.isComposing)
-                ref.current?.querySelector("a")?.click();
+              if (e.nativeEvent.isComposing || !rows.length) return;
+              if (e.key === "Enter") {
+                e.preventDefault();
+                ref.current?.querySelectorAll("a")[index]?.click();
+              }
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                const n =
+                  (index + (e.key === "ArrowDown" ? 1 : -1) + rows.length) %
+                  rows.length;
+                pick(n);
+                ref.current
+                  ?.querySelectorAll("a")
+                  [n]?.scrollIntoView({ block: "nearest" });
+              }
             }}
           />
           <button aria-label="Close search" onClick={close}>
             <X />
           </button>
         </header>
-        {games.error || films.error ? (
-          <p role="alert">{games.error || films.error}</p>
-        ) : games.loading || films.loading ? (
-          <p>Checking your collections…</p>
-        ) : !results.length ? (
-          <p>No matches in your libraries.</p>
-        ) : (
-          results.map((x) => (
-            <a
-              key={(x.kind || "game") + x.id}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                e.preventDefault();
-                location.hash = e.currentTarget.hash;
-                close();
+        <div className="tabs19">
+          {["All", "Game", "Movie", "Series"].map((k) => (
+            <button
+              key={k}
+              aria-pressed={filter === k}
+              onClick={() => {
+                choose(k);
+                pick(0);
               }}
-              href={"#" + (x.kind ? "screenfile" : "games") + "/" + x.id}
             >
-              <img
-                src={x.poster || "/savefile-mark.svg"}
-                loading="lazy"
-                alt=""
-              />
+              {k}
+            </button>
+          ))}
+        </div>
+        <section key={filter + term}>
+          {(error || busy || !rows.length) && (
+            <p>
+              {error || (busy ? "Searching…" : "No matches in this library.")}
+            </p>
+          )}
+          {rows.map(({ href, label, icon, sub }, i) => (
+            <a key={href} data-focus={index === i} onClick={close} href={href}>
+              {icon}
               <span>
-                {x.title}
-                <small>
-                  {x.kind === "tv" ? "Series" : x.kind ? "Movie" : "Game"}
-                </small>
+                {label}
+                <small>{sub}</small>
               </span>
               <ArrowUpRight />
             </a>
-          ))
-        )}
+          ))}
+        </section>
+        <footer>↑ ↓ Navigate　 Enter Open　 Esc Close</footer>
       </div>
     </dialog>
   );

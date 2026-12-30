@@ -1,6 +1,7 @@
 import { useTitle, EditShared, Connections } from "./TitleDesk";
 import { founder } from "./Circle";
 import "./detail.css";
+import {ListButton} from "./Lists"
 import { tilt, resetTilt } from "./depth";
 import { Extras, Game } from "./Archive";
 import { useEffect, useState, useRef } from "react";
@@ -423,6 +424,7 @@ export default function Feature({
                       ? "Edit title"
                       : "Edit game"}
                 </button>
+                {!sample && <ListButton uid={uid} entry={group+"/"+e.id}/> }
                 {uid === founder && <EditShared t={t} />}
                 {!sample && (
                   <a

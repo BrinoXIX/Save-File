@@ -25,22 +25,22 @@ const samples:Game[]=[
 const labels:Record<string,string>={all:'All games',playing:'Currently playing',completed:'Completed',hold:'On hold',backlog:'Backlog',wishlist:'Wishlist'};
 const blank:Game={id:'',title:'',poster:'',developer:'',release:'',genre:'',synopsis:'',status:'playing',rating:null};
 import {fetchGames,cachedGames,remember} from './gameCache'
-export default function SaveFileLibrary({userId,email,banner}:{userId:string;email:string;banner?:unknown}){
+export default function SaveFileLibrary({userId,email,banner,theme,setTheme}:{userId:string;email:string;banner?:unknown;theme:string;setTheme:(value:string)=>void}){
 const initial=cachedGames(userId)
-const [games,setGames]=useState<Game[]>(initial||[]),[loaded,setLoaded]=useState(!!initial),[loadError,setLoadError]=useState(''),[demo,setDemo]=useState(false),[filter,setFilter]=useState('all'),[query,setQuery]=useState(''),[sort,setSort]=useState('recent'),[view,setView]=useState('grid'),[grouped,group]=useState(false),[theme,setTheme]=useState(()=>localStorage.getItem('savefile-theme')||'dark'),[modal,setModal]=useState<'search'|'edit'|'details'|'settings'|null>(null),[editing,setEditing]=useState<Game>(blank),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[search,setSearch]=useState(''),[results,setResults]=useState<any[]>([]),[searching,setSearching]=useState(false),[searched,setSearched]=useState(false),[removing,setRemoving]=useState(false);
+const [games,setGames]=useState<Game[]>(initial||[]),[loaded,setLoaded]=useState(!!initial),[loadError,setLoadError]=useState(''),[demo,setDemo]=useState(false),[filter,setFilter]=useState('all'),[query,setQuery]=useState(''),[sort,setSort]=useState('recent'),[view,setView]=useState(()=>localStorage.getItem('sf-game-layout')==='list'?'list':'grid'),[grouped,group]=useState(()=>localStorage.getItem('sf-game-layout')==='group'),[modal,setModal]=useState<'search'|'edit'|'details'|'settings'|null>(null),[editing,setEditing]=useState<Game>(blank),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[search,setSearch]=useState(''),[results,setResults]=useState<any[]>([]),[searching,setSearching]=useState(false),[searched,setSearched]=useState(false),[removing,setRemoving]=useState(false);
 const dialog=useRef<HTMLDialogElement>(null),searchVersion=useRef(0),loadVersion=useRef(0);
 const [syncState,setSyncState]=useState('Connecting'),[importing,setImporting]=useState(false);
 const backupInput=useRef<HTMLInputElement>(null);
 async function load(quiet=false){const version=++loadVersion.current;if(!quiet&&!initial)setLoaded(false);try{const d=await fetchGames(userId);if(version!==loadVersion.current)return;setGames(d);setLoadError('');if(d.length)setDemo(false);}catch(e:any){if(version===loadVersion.current)setLoadError(e.message);}finally{if(version===loadVersion.current)setLoaded(true);}}
 useEffect(()=>{
- setTheme(localStorage.getItem('savefile-theme')||'dark');setDemo(false);load();
+ setDemo(false);load();
  const refresh=()=>{if(document.visibilityState==='visible')load(true)};
  const channel=supabase!.channel('library-'+userId).on('postgres_changes',{event:'*',schema:'public',table:'savefile_games'},()=>load(true)).subscribe(status=>{setSyncState(status==='SUBSCRIBED'?'Live sync':'Sync every 30s');if(status==='SUBSCRIBED')load(true)});
  window.addEventListener('focus',refresh);window.addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh);const timer=setInterval(refresh,30000);
  return()=>{loadVersion.current++;supabase!.removeChannel(channel);window.removeEventListener('focus',refresh);window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',refresh);clearInterval(timer)};
 },[userId]);
 useEffect(()=>{const scroll=()=>{if(location.hash==='#updates')requestAnimationFrame(()=>document.querySelector(location.hash)?.scrollIntoView({block:'start'}))};scroll();window.addEventListener('hashchange',scroll);return()=>window.removeEventListener('hashchange',scroll)},[]);
-useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem('savefile-theme',theme)},[theme]);
+useEffect(()=>{localStorage.setItem('sf-game-layout',view==='grid'&&grouped?'group':view)},[view,grouped]);
 useEffect(()=>{if(modal){dialog.current?.showModal();document.body.style.overflow='hidden'}else{dialog.current?.close();document.body.style.overflow=''}return()=>{document.body.style.overflow=''}},[modal]);
 useEffect(()=>{if(message){const t=setTimeout(()=>setMessage(''),4000);return()=>clearTimeout(t)}},[message]);
 const [genre,byGenre]=useState(''),[platform,byPlatform]=useState(''),[shelf,byShelf]=useState(''),[fav,byFav]=useState(false)
@@ -52,6 +52,12 @@ useEffect(()=>{
  if(params.has('find')){const term=params.get('find')||'';setSearch(term);open('search');void find(undefined,term)}
  if(params.has('shelf'))byShelf(params.get('shelf')||'')
  const status=params.get('status');if(status&&Object.hasOwn(labels,status))setFilter(status)
+},[location.hash])
+useEffect(()=>{
+ const add=()=>{setSearch('');setResults([]);setSearched(false);open('search')}
+ if(location.hash==='#games?add')add()
+ window.addEventListener('sf-add',add)
+ return()=>window.removeEventListener('sf-add',add)
 },[location.hash])
 const isDemo=games.length===0&&demo;
 const collection=isDemo?samples:games;
@@ -95,7 +101,7 @@ return <div className="holiday-app" data-effects="off">
 
 {target&&(current?<Feature uid={userId} key={current.id} entry={current} status={labels[current.status]} edit={()=>edit(current)} others={collection.filter(g=>g.id!==target)}/>:<main className="terminal">{!loaded?'Loading…':loadError||'Game unavailable.'} <a href="#games">Back to games</a></main>)}
 <main className="cinema-main" hidden={!!target}>
-<section className="gameMast"><h1>Game library</h1><button aria-label="Library settings" title="Library settings" onClick={()=>open('settings')}><Settings size={20}/></button><button className="randomPlay" onClick={surprise} disabled={!collection.length}><Sparkles size={17}/>Shuffle library</button><a className="findNext" href="#discover">Discover ↗</a></section><CinematicHero uid={userId} banner={banner} pending={!collection.length&&(!loaded||!!loadError)} games={collection} isDemo={isDemo} onAdd={()=>open('search')} onDetails={details}/>
+<section className="gameMast"><h1>Games</h1><button aria-label="Library settings" title="Library settings" onClick={()=>open('settings')}><Settings size={20}/></button><button className="randomPlay" title="Shuffle library" aria-label="Shuffle library" onClick={surprise} disabled={!collection.length}><Sparkles size={17}/>Shuffle library</button><a className="findNext" href="#discover">Discover ↗</a></section><CinematicHero uid={userId} banner={banner} pending={!collection.length&&(!loaded||!!loadError)} games={collection} isDemo={isDemo} onAdd={()=>open('search')} onDetails={details}/>
 <div className="cinema-content gameArchive"><a className="blog-nav blog-mobile-link" href="#updates">◉ Updates</a><section className="holiday-welcome"><div><h2>Collection</h2></div><span className="holiday-sync"><Cloud size={16}/>{isDemo?'Preview collection':!loaded?'Loading…':loadError?'Not connected':syncState}</span></section>
 <div className="gameControls"><div className="collection-chips">{Object.keys(labels).map(status=><button key={status} className={filter===status?'active':''} onClick={()=>setFilter(status)}>{status==='playing'?'Playing':labels[status]}<span>{count(status)}</span></button>)}</div><div className="cinema-tools"><label className="cinema-search"><Search size={17}/><input aria-label="Search your collection" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a game in your collection"/>{query&&<button aria-label="Clear search" onClick={()=>setQuery('')}><X size={15}/></button>}</label><select className="cinema-sort" aria-label="Sort games" value={sort} onChange={e=>setSort(e.target.value)}><option value="recent">Last updated</option><option value="title">Title A–Z</option><option value="rating">Highest rated</option><option value="release">Release date</option></select><button className="moreFilters" aria-expanded={refining} aria-controls="gameFilters" onClick={()=>showFilters(!refining)}><SlidersHorizontal size={17}/>Filters{[genre,platform,shelf,fav].filter(Boolean).length?' ('+[genre,platform,shelf,fav].filter(Boolean).length+')':''}</button><div className="cinema-view">{filter==='all'&&!query&&!genre&&!platform&&!shelf&&!fav&&sort==='recent'&&<button aria-label="Group by status" title="Group by status" className={grouped&&view==='grid'?'active':''} onClick={()=>{group(true);setView('grid')}}><ShelfLayers size={18}/></button>}<button className={view==='grid'&&!showingGroups?'active':''} aria-label="Poster view" onClick={()=>{group(false);setView('grid')}}><Grid2X2 size={18}/></button><button className={view==='list'?'active':''} aria-label="List view" onClick={()=>setView('list')}><List size={19}/></button></div></div></div>
 {loadError&&<div className="notice error" role="alert">{loadError} <button onClick={()=>load()}>Retry</button></div>}

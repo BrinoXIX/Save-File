@@ -1,3 +1,4 @@
+import {useSwipe} from "./swipe";
 import { useEffect, useState } from "react";
 import { Plus, Info, Gamepad2, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "./supabase";
@@ -101,6 +102,9 @@ export default function CinematicHero<T extends Game>({
     "library_hero.jpg",
   );
   const index = games.findIndex((g) => g.id === game?.id);
+  const swipe = useSwipe(delta=>{
+    if(games.length>1)pick(games[(index+delta+games.length)%games.length].id)
+  })
   async function pinGame(id: string, logo: string) {
     if (!supabase) return;
     const saved = { gameId: id, logo: logo.startsWith("https://") ? logo : "" };
@@ -130,7 +134,7 @@ export default function CinematicHero<T extends Game>({
           >
             {(a, edit, preview) => (
               <section
-                className="gameBill"
+                className="gameBill" {...(!preview?swipe:{})}
                 aria-label="Featured game"
                 style={
                   {
@@ -141,7 +145,7 @@ export default function CinematicHero<T extends Game>({
               >
                 <Backdrop
                   art={a}
-                  url={poster || "/webcity.webp"}
+                  url={poster || "/ridge.webp"}
                   fallback={game?.poster}
                 />
                 {edit}
